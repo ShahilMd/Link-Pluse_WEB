@@ -336,3 +336,137 @@ export function FeatureSections() {
     </>
   );
 }
+export function GettingStarted() {
+  return (
+    <section className="section steps-section frame-section" id="how-it-works">
+      <div className="container">
+        <div className="section-intro centered">
+          <SectionLabel icon="spark">Simple by design</SectionLabel>
+          <h2>
+            From your first link to
+            <br className="desktop-break" /> your next milestone.
+          </h2>
+          <p>
+            No code. No complicated setup. Just a place to bring your online
+            world together.
+          </p>
+        </div>
+        <div className="steps-grid">
+          {[
+            {
+              num: "01",
+              icon: "user",
+              title: "Create your account",
+              body: "Start with a creator workspace that belongs to you.",
+            },
+            {
+              num: "02",
+              icon: "palette",
+              title: "Make it yours",
+              body: "Add your favorite links, choose a theme, and create smart links.",
+            },
+            {
+              num: "03",
+              icon: "diagonal",
+              title: "Share and grow",
+              body: "Put your page in your bio and learn what your audience taps.",
+            },
+          ].map((s) => (
+            <article className="step-card" key={s.num}>
+              <div>
+                <span className="step-icon">
+                  <Icon name={s.icon} size={27} />
+                </span>
+                <span className="step-number">{s.num}</span>
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.body}</p>
+            </article>
+          ))}
+        </div>
+        <div className="center-action">
+          <StartButton>Get started for free</StartButton>
+        </div>
+      </div>
+    </section>
+  );
+}
+const planFeatures = [
+  [
+    "Your own creator bio page",
+    "Smart short links",
+    "Starter themes and customization",
+    "Essential link and page analytics",
+  ],
+  [
+    "Everything in Free",
+    "More smart links and design options",
+    "Expanded analytics and reporting",
+    "CSV analytics exports",
+  ],
+];
+export function Pricing() {
+  return (
+    <section className="section pricing-section frame-section" id="pricing">
+      <div className="container">
+        <div className="section-intro centered">
+          <SectionLabel icon="spark">Made for every stage</SectionLabel>
+          <h2>Start free. Grow at your pace.</h2>
+          <p>
+            Get the creator essentials first. Upgrade when you’re ready for
+            more.
+          </p>
+        </div>
+        <div className="pricing-grid">
+          {[false, true].map((paid, i) => (
+            <article
+              className={"price-card " + (paid ? "featured" : "")}
+              key={i}
+            >
+              {paid && <span className="price-badge">Room to grow</span>}
+              <div className="price-heading">
+                <span className="price-icon">
+                  <Icon name={paid ? "spark" : "link"} size={23} />
+                </span>
+                <div>
+                  <h3>{paid ? "Creator" : "Free"}</h3>
+                  <p>
+                    {paid
+                      ? "More tools for your next chapter."
+                      : "Build your online presence."}
+                  </p>
+                </div>
+              </div>
+              <div className={"price-value " + (paid ? "planned" : "")}>
+                <strong>{paid ? "Premium" : "$0"}</strong>
+                <span>{paid ? "Planned upgrade" : "to get started"}</span>
+              </div>
+              <a
+                href={signupUrl}
+                className={
+                  "button price-button " + (paid ? "primary" : "outline")
+                }
+              >
+                {paid ? "Start with Free" : "Get started for free"}
+                <Icon name="arrow" size={17} />
+              </a>
+              <div className="price-divider" />
+              <h4>{paid ? "More creator control" : "Creator essentials"}</h4>
+              <ul>
+                {planFeatures[i].map((f) => (
+                  <li key={f}>
+                    <Icon name="check" size={17} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <p className="pricing-note">
+          Paid plan pricing and exact limits will be announced at launch.
+        </p>
+      </div>
+    </section>
+  );
+}
