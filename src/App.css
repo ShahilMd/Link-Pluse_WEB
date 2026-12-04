@@ -998,5 +998,237 @@
   height: 6px;
   box-shadow: none;
 }
+/* Bio page mock-up */
+.hero-phone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+}
+.phone-preview-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border: 1px solid #cfdcf8;
+  background: #f9fbff;
+  border-radius: 6px;
+  color: #3e557e;
+  font-size: 11px;
+  box-shadow: 0 2px 8px #214a9e0c;
+}
+.bio-phone {
+  width: 220px;
+  max-width: 100%;
+  padding: 3px;
+  border: 5px solid #252a39;
+  border-radius: 29px;
+  background: #252a39;
+  box-shadow:
+    0 15px 32px #1427472b,
+    0 2px 6px #142c4c30;
+  --phone-bg: #f3e7d4;
+  --phone-ink: #392c24;
+  --phone-card: #fffaef;
+  --phone-border: #decebb;
+  --phone-fade: #dec8ad;
+  color: var(--phone-ink);
+}
+.theme-studio {
+  --phone-bg: #dfeaff;
+  --phone-ink: #23439b;
+  --phone-card: #f5f8ff;
+  --phone-border: #bfd1f5;
+  --phone-fade: #c6d7fa;
+}
+.theme-midnight {
+  --phone-bg: #2b304d;
+  --phone-ink: #f0f3ff;
+  --phone-card: #3a4263;
+  --phone-border: #566084;
+  --phone-fade: #48567c;
+}
+.phone-shell {
+  border-radius: 21px;
+  overflow: hidden;
+  background: var(--phone-bg);
+  transition: background 220ms var(--ease);
+}
+.phone-top {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  font-size: 8px;
+  font-weight: 600;
+  position: relative;
+}
+.phone-notch {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #252a39;
+  width: 53px;
+  height: 14px;
+  border-radius: 12px;
+}
+.phone-content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  padding: 12px 11px 13px;
+  min-height: 365px;
+  background: var(--phone-bg);
+  transition: background 220ms var(--ease);
+}
+.phone-decoration {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 110px;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0px,
+    transparent 9px,
+    var(--phone-fade) 9px,
+    var(--phone-fade) 10px
+  );
+  mask-image: linear-gradient(#000, transparent);
+  opacity: 0.45;
+  z-index: -1;
+}
+.phone-content > svg {
+  border: 2px solid var(--phone-card);
+  border-radius: 50%;
+}
+.phone-name {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.phone-name span {
+  color: #688bdc;
+  font-size: 15px;
+}
+.phone-tagline {
+  font-size: 9px;
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.84;
+}
+.phone-socials {
+  display: flex;
+  gap: 7px;
+  margin: 2px 0 6px;
+}
+.phone-feature,
+.phone-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 39px;
+  padding: 6px;
+  border: 1px solid var(--phone-border);
+  border-radius: 6px;
+  background: var(--phone-card);
+  transition:
+    background 220ms var(--ease),
+    border-color 220ms var(--ease);
+  min-width: 0;
+}
+.phone-feature {
+  min-height: 57px;
+  padding: 5px;
+}
+.phone-feature > svg:first-child {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.phone-feature > div {
+  flex: 1;
+  min-width: 0;
+}
+.phone-feature strong,
+.phone-feature small {
+  display: block;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.phone-feature small {
+  font-size: 8px;
+  opacity: 0.7;
+  margin-top: 3px;
+}
+.phone-link > svg:first-child {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+}
+.phone-link > span {
+  flex: 1;
+  min-width: 0;
+  font-size: 9px;
+  font-weight: 500;
+}
+.phone-feature > svg:last-child,
+.phone-link > svg:last-child {
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+.phone-footer {
+  margin-top: auto;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 8px;
+  opacity: 0.72;
+  padding-top: 6px;
+}
+.phone-floating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #d2def1;
+  border-radius: 8px;
+  padding: 9px;
+  position: relative;
+  margin-top: -5px;
+  box-shadow: 0 7px 23px #1d428f22;
+  color: #238355;
+  white-space: nowrap;
+}
+.float-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #e5f7ef;
+  color: #20916a;
+}
+.phone-floating strong,
+.phone-floating small {
+  display: block;
+}
+.phone-floating strong {
+  font-size: 11px;
+  color: #34435b;
+}
+.phone-floating small {
+  font-size: 9px;
+  color: #738199;
+  margin-top: 3px;
+}
 
 .brand-logo{ width: 30px; height: 30px; }

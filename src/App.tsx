@@ -1,4 +1,5 @@
 import { Icon } from "./components/Icons";
+import { ProductPreview } from "./components/ProductPreview";
 import { FrameRow } from "./components/FrameRow";
 import {
   Header,
@@ -47,6 +48,7 @@ export default function App() {
               </div>
             </div>
           </FrameRow>
+          <ProductPreview />
         </section>
       </main>
     </div>
