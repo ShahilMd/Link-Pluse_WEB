@@ -6,6 +6,7 @@ import {
   StartButton,
   PlatformStrip,
   ProblemSection,
+  FeatureSections,
 } from "./components/LandingSections";
 import "./App.css";
 import "./frame.css";
@@ -54,6 +55,7 @@ export default function App() {
         </section>
         <PlatformStrip />
         <ProblemSection />
+        <FeatureSections />
       </main>
     </div>
   );

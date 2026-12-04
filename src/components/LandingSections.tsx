@@ -2,7 +2,12 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Brand, Icon, PlatformIcon } from "./Icons";
 import { FrameRow } from "./FrameRow";
-import { RoutingDemo } from "./Demos";
+import {
+  AnalyticsShowcase,
+  BioShowcase,
+  RoutingDemo,
+  ShortLinkDemo,
+} from "./Demos";
 import { signupUrl, loginUrl, navLinks, platforms } from "../config";
 
 export function StartButton({
@@ -120,6 +125,27 @@ function SectionLabel({
     </span>
   );
 }
+function FeatureList({
+  items,
+}: {
+  items: { icon: string; title: string; body: string }[];
+}) {
+  return (
+    <div className="feature-list">
+      {items.map((i) => (
+        <div className="feature-list-item" key={i.title}>
+          <span className="feature-list-icon">
+            <Icon name={i.icon} size={19} />
+          </span>
+          <span>
+            <strong>{i.title}</strong>
+            <p>{i.body}</p>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 export function ProblemSection() {
   return (
     <section className="section problem-section frame-section" id="app-routing">
@@ -171,5 +197,142 @@ export function ProblemSection() {
         </div>
       </div>
     </section>
+  );
+}
+const features = [
+  {
+    id: "smart-links",
+    className: "smart-section",
+    icon: "link",
+    label: "Smart links",
+    heading: (
+      <>
+        Shorter links. <br />
+        Smoother journeys.
+      </>
+    ),
+    body: "Give every piece of content a shareable short link that helps people reach the right destination, in the app or on the web.",
+    list: [
+      {
+        icon: "bolt",
+        title: "App opening, built in",
+        body: "Route supported destinations to their native apps when available.",
+      },
+      {
+        icon: "link",
+        title: "Make links your own",
+        body: "Create memorable aliases instead of sharing long, messy URLs.",
+      },
+      {
+        icon: "shield",
+        title: "A reliable fallback",
+        body: "Keep your content reachable even when an app can’t open.",
+      },
+    ],
+    button: "Start creating links",
+    visual: <ShortLinkDemo />,
+    caption: "Paste a URL. Preview your smart link.",
+  },
+  {
+    id: "bio-pages",
+    className: "bio-section",
+    icon: "phone",
+    label: "Link-in-bio",
+    heading: (
+      <>
+        Your content. <br />
+        Your little corner
+        <br className="desktop-break" /> of the internet.
+      </>
+    ),
+    body: "Bring everything you make, sell and share into one creator page. Make it feel like you, then put one link in every bio.",
+    list: [
+      {
+        icon: "palette",
+        title: "Designed for your identity",
+        body: "Choose a theme, arrange your content, and add your own colors.",
+      },
+      {
+        icon: "grid",
+        title: "Room for everything",
+        body: "Showcase videos, socials, products and the links that matter.",
+      },
+      {
+        icon: "phone",
+        title: "Looks good on any screen",
+        body: "A lightweight, mobile-friendly page for your audience.",
+      },
+    ],
+    button: "Create your bio page",
+    visual: <BioShowcase />,
+  },
+  {
+    id: "analytics",
+    className: "analytics-section",
+    icon: "chart",
+    label: "Creator analytics",
+    heading: (
+      <>
+        Know what clicks <br />
+        with your audience.
+      </>
+    ),
+    body: "See where attention comes from and which links people actually use. Spend less time guessing and more time creating what works.",
+    list: [
+      {
+        icon: "cursor",
+        title: "Follow every recorded tap",
+        body: "See clicks and page activity over time, broken down by link.",
+      },
+      {
+        icon: "globe",
+        title: "Understand your traffic",
+        body: "Explore referring apps, devices and traffic sources.",
+      },
+      {
+        icon: "trend",
+        title: "Learn from link routing",
+        body: "See recorded app-open attempts and web fallbacks.",
+      },
+    ],
+    button: "Start tracking your links",
+    visual: <AnalyticsShowcase />,
+  },
+];
+export function FeatureSections() {
+  return (
+    <>
+      {features.map((f, i) => (
+        <section
+          className={"section feature-section frame-section " + f.className}
+          id={f.id}
+          key={f.id}
+        >
+          <div
+            className={"container feature-grid " + (i === 1 ? "reverse" : "")}
+          >
+            <div className="feature-copy">
+              <SectionLabel icon={f.icon}>{f.label}</SectionLabel>
+              <h2>{f.heading}</h2>
+              <p className="section-description">{f.body}</p>
+              <FeatureList items={f.list} />
+              <StartButton>{f.button}</StartButton>
+            </div>
+            <div className="feature-visual">
+              <span className="visual-mark" aria-hidden="true">
+                <Icon name={f.icon} size={160} />
+              </span>
+              {f.visual}
+              {f.caption && (
+                <span className="visual-caption">
+                  <Icon name="spark" size={14} />
+                  {f.caption}
+                </span>
+              )}
+            </div>
+          </div>
+        </section>
+      ))}
+    </>
   );
 }
