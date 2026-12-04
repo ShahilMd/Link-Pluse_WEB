@@ -1,0 +1,153 @@
+/* Continuous architectural rails. All rows share one center track and the
+   thin space between rounded cells exposes the muted frame background. */
+.landing {
+  --frame-max: 1312px;
+  --frame-inset: clamp(16px, 2.5vw, 44px);
+  --frame-width: min(var(--frame-max), calc(100% - var(--frame-inset) - var(--frame-inset)));
+  --frame-divider: #e8e9ec;
+  --frame-corner: 4px;
+  --frame-gutter: #f8f8fa;
+  --frame-cell-surface: #fff;
+  --frame-content-padding: clamp(18px, 2.5vw, 32px);
+  --frame-section-space: 83px;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  background: var(--frame-divider);
+}
+
+/* A row is made of three cells, not overlaid strokes. Each adjacent pair of
+   half-pixel spaces produces one hairline between rows; corner cutouts form
+   the small, softened intersections without images or extra markup. */
+.frame-row,
+.frame-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--frame-width)) minmax(0, 1fr);
+  gap: 1px;
+  padding: 0.5px;
+  border: 0;
+  background: var(--frame-divider);
+}
+.frame-row::before,
+.frame-row::after,
+.frame-section::before,
+.frame-section::after {
+  content: "";
+  grid-row: 1;
+  min-width: 0;
+  border-radius: var(--frame-corner);
+  background: var(--frame-gutter);
+  pointer-events: none;
+}
+.frame-row::before,
+.frame-section::before { grid-column: 1; }
+.frame-row::after,
+.frame-section::after { grid-column: 3; }
+.frame-row > .frame-cell,
+.frame-section > .container {
+  grid-row: 1;
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border-radius: var(--frame-corner);
+  background: var(--frame-cell-surface);
+}
+.frame-section > .container {
+  max-width: none;
+  padding-inline: var(--frame-content-padding);
+}
+
+/* Header and hero use exactly the same center track as the preview. */
+.announcement { border-bottom: 0; }
+.header { background: var(--frame-divider); border-bottom: 0; }
+.header-frame { --frame-cell-surface: #fbfbfc; }
+.header-inner {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding-inline: var(--frame-content-padding);
+}
+.hero { padding: 0; border: 0; background: var(--frame-divider); }
+.hero-frame { --frame-cell-surface: #f9fafb; }
+.hero-frame > .frame-cell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* The tab bar is another row of small panels. One-pixel gaps and rounded
+   corners meet the page rails above and below instead of floating separately. */
+.product-preview {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  background: var(--frame-divider);
+  animation: none;
+}
+.preview-nav-frame { --frame-cell-surface: var(--frame-divider); }
+.preview-toolbar {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 1px;
+  align-items: stretch;
+}
+.preview-tabs {
+  flex: 1;
+  width: auto;
+  gap: 1px;
+}
+.preview-tabs button {
+  border: 0;
+  border-radius: var(--frame-corner);
+  background: #fff;
+  position: relative;
+}
+.preview-tabs button.selected { background: #f6f8fd; }
+.preview-tabs button:focus-visible { outline-offset: -3px; z-index: 1; }
+.preview-toolbar > .live-label {
+  flex: 0 0 auto;
+  justify-content: center;
+  border-radius: var(--frame-corner);
+  background: #fff;
+}
+.preview-stage {
+  border-radius: var(--frame-corner);
+  overflow: hidden;
+}
+.preview-caption { border-radius: var(--frame-corner); }
+
+/* Every following section continues the same outer rails and junctions;
+   keep its original content and vertical spacing inside the center cell. */
+.frame-section.section > .container { padding-block: var(--frame-section-space); }
+.frame-section.problem-section,
+.frame-section.bio-section,
+.frame-section.faq-section { --frame-cell-surface: #fafafb; }
+.frame-section.steps-section { --frame-cell-surface: #f8faff; }
+.frame-section.final-section > .container { padding-block: 60px; }
+.frame-section.footer { --frame-cell-surface: #f9fafb; }
+.frame-section.footer > .container { padding-top: 42px; }
+
+@media (max-width: 900px) {
+  .landing {
+    --frame-inset: 18px;
+    --frame-content-padding: 20px;
+    --frame-section-space: 70px;
+  }
+  .preview-toolbar > .live-label { display: none; }
+}
+@media (max-width: 600px) {
+  .landing {
+    --frame-inset: 8px;
+    --frame-content-padding: 8px;
+    --frame-section-space: 53px;
+  }
+  .preview-tabs button { font-size: 10px; }
+  .frame-section.final-section > .container { padding-block: 26px; }
+  .frame-section.footer > .container { padding-top: 30px; }
+  .header-inner { padding-inline: 8px; }
+  .hero-frame .hero-copy { padding-inline: 10px; }
+}
