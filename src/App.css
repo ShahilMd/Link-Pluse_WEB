@@ -3578,5 +3578,176 @@
     padding: 18px;
   }
 }
+/* Final visual QA refinements. */
+@media (min-width: 901px) {
+  .hero-copy {
+    padding-top: 48px;
+    padding-bottom: 34px;
+  }
+  .hero-kicker {
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 5vw, 72px);
+  }
+  .hero-copy > p {
+    margin-top: 17px;
+  }
+  .hero-actions {
+    margin-top: 21px;
+  }
+  .compact-chart {
+    height: auto;
+    max-height: 174px;
+  }
+  .dashboard-chart .traffic-chart {
+    width: 100%;
+  }
+  .dashboard-main {
+    padding: 15px 16px;
+  }
+  .preview-stage {
+    align-items: center;
+  }
+  .price-card.featured .price-heading {
+    padding-right: 62px;
+  }
+}
+@media (max-width: 900px) {
+  .compact-chart {
+    height: auto;
+  }
+  .feature-copy h2 br:not(.desktop-break) {
+    display: initial;
+  }
+  .platform-inner > p strong {
+    margin-left: 0.2em;
+  }
+}
+@media (max-width: 600px) {
+  .feature-copy h2 br:not(.desktop-break) {
+    display: none;
+  }
+  .feature-copy h2 {
+    line-height: 1.18;
+  }
+  .segmented button {
+    min-height: 34px;
+  }
+  .platform-options button {
+    min-height: 37px;
+  }
+  .short-result .icon-button {
+    width: 39px;
+    height: 39px;
+  }
+}
 
+/* Visual refinement: a restrained editorial frame for LinkPulse.
+   Original creator-product visuals, quiet neutral surfaces and crisp controls. */
+.landing {
+  max-width: 1536px;
+  margin-inline: auto;
+  background: #fff;
+  border-inline: 1px solid #e8e9ed;
+}
+body { background: #f7f7f9; }
+.announcement {
+  background: #f4f5f7;
+  border-bottom-color: #e6e7eb;
+  color: #484d57;
+  min-height: 31px;
+  font-weight: 450;
+}
+.header { background: #fffffff8; }
+.header-inner { min-height: 65px; }
+.brand { font-weight: 650; letter-spacing: -.85px; }
 .brand-logo{ width: 30px; height: 30px; }
+.desktop-nav a, .login-link { color: #525862; font-weight: 450; }
+.button {
+  border-radius: 7px;
+  min-height: 40px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.primary {
+  background: #245de8;
+  border-color: #1e54d6;
+  box-shadow: inset 0 1px 0 #ffffff2a, 0 1px 2px #14284a1a;
+}
+.primary:hover { background: #194bc9; }
+.outline { color: #252831; border-color: #dfe2e8; }
+.small-button { min-height: 34px; padding: 7px 13px; font-size: 12px; }
+.hero {
+  background: linear-gradient(180deg, #f9fafb 0, #f9fafb 48%, #fff 75%);
+  padding-bottom: 30px;
+}
+.hero-copy { padding: 56px 12px 46px; max-width: 860px; }
+.hero-kicker { background: #fff; color: #4f5f79; box-shadow: none; border-color: #e0e5ee; }
+.hero h1 { font-weight: 550; letter-spacing: -.04em; line-height: 1.13; color: #14161b; }
+.hero h1 > .hero-accent {
+  color: #1c5fed;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  position: relative;
+}
+.hero-copy > p { color: #505762; font-size: 18px; line-height: 1.55; max-width: 625px; }
+.hero-actions .button { min-height: 42px; }
+.hero-note { color: #676e79; margin-top: 17px; }
+.product-preview { border-radius: 9px; border-color: #dfe4ed; box-shadow: 0 3px 9px #17264a09; }
+.preview-toolbar { padding: 0; gap: 0; border-bottom-color: #e0e5ed; }
+.preview-tabs { width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; }
+.preview-tabs button { min-height: 49px; border-radius: 0; border-width: 0 1px 0 0; border-color: #e9ebf0; padding: 11px 14px; font-weight: 500; color: #69717e; position: relative; }
+.preview-tabs button.selected { color: #255de8; background: #f8faff; border-color: #e4e9f6; }
+.preview-tabs button.selected::after { content: ''; height: 2px; background: #255de8; position: absolute; bottom: 0; left: 20%; right: 20%; }
+.preview-tabs button:hover { background: #f4f6fc; }
+.preview-toolbar > .live-label { padding-inline: 16px; }
+.preview-stage {
+  background: radial-gradient(ellipse at 91% 73%,#b7cffd 0%, transparent 52%), radial-gradient(ellipse at 0% 10%,#c7d9ff 0%,transparent 44%), #f3f6fc;
+  padding: 30px 30px 27px;
+}
+.stage-dots { opacity: .18; background-size: 7px 7px; }
+.dashboard { border-color: #d2d9e5; box-shadow: 0 12px 27px #17396c1c; }
+.platform-strip, .pricing-section { background: #fff; }
+.platform-inner { gap: 30px; }
+.section { border-bottom-color: #e7e8eb; }
+.section h2, .feature-copy h2 { font-weight: 550; letter-spacing: -.035em; line-height: 1.15; }
+.section-label { font-size: 12px; font-weight: 500; }
+.section-description, .section-intro > p { color: #555d69; }
+.problem-section, .bio-section, .faq-section { background: #fafafb; }
+.feature-visual { border-color: #e0e4ec; border-radius: 10px; background: radial-gradient(ellipse at 8% 95%,#d3e1ff,transparent 65%), #f5f7fb; }
+.bio-section .feature-visual { background: radial-gradient(ellipse at 90% 82%,#cddcff,transparent 63%), #f5f7fb; }
+.analytics-section .feature-visual { background: radial-gradient(ellipse at 5% 85%,#dbe6ff,transparent 65%), #f5f7fb; }
+.demo-panel { border-radius: 9px; box-shadow: 0 6px 22px #223b6e12; }
+.problem-card, .step-card, .price-card { border-radius: 8px; }
+.footer { background: #f9fafb; }
+@media (min-width: 901px) {
+  .hero h1 { font-size: clamp(49px, 4.4vw, 64px); }
+  .hero-copy { padding-top: 58px; padding-bottom: 42px; }
+  .hero-kicker { margin-bottom: 20px; }
+  .hero-copy > p { margin-top: 19px; }
+  .hero-actions { margin-top: 24px; }
+  .hero-note { margin-top: 16px; }
+  .section { padding-block: 83px; }
+  .section h2, .feature-copy h2 { font-size: clamp(36px, 3.4vw, 49px); }
+  .final-cta h2 { font-size: clamp(39px, 4.5vw, 59px); font-weight: 550; letter-spacing: -.04em; }
+}
+@media (max-width: 900px) {
+  .hero h1 { font-size: clamp(43px, 6.6vw, 58px); }
+  .preview-toolbar > .live-label { display: none; }
+  .preview-stage { padding: 20px 14px; }
+}
+@media (max-width: 600px) {
+  .landing { border: 0; }
+  .hero-copy { padding: 44px 0 31px; }
+  .hero h1 { font-size: clamp(36px, 9.2vw, 49px); letter-spacing: -.04em; }
+  .hero-copy > p { font-size: 15px; margin-top: 18px; }
+  .hero-actions .button { min-height: 43px; font-size: 12px; padding-inline: 11px; }
+  .preview-tabs button { font-size: 10px; padding: 7px 3px; min-height: 47px; }
+  .preview-stage { padding: 12px 9px 15px; }
+  .header-inner { min-height: 60px; }
+  .platform-inner { gap: 15px; }
+  .section h2, .feature-copy h2 { font-size: clamp(31px, 8.1vw, 41px); }
+  .hero-note { margin-top: 13px; }
+}
