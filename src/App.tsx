@@ -1,6 +1,7 @@
 import { Icon } from "./components/Icons";
 import { ProductPreview } from "./components/ProductPreview";
 import { FrameRow } from "./components/FrameRow";
+import { HeroDither } from "./components/HeroDither";
 import {
   Header,
   StartButton,
@@ -25,6 +26,7 @@ export default function App() {
       <main id="main">
         <section className="hero" aria-labelledby="hero-title">
           <FrameRow className="hero-frame">
+            <HeroDither />
             <div className="hero-copy">
               <span className="hero-kicker">
                 <span>

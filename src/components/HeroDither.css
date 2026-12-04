@@ -1,0 +1,60 @@
+/* The Magic UI grids are purely decorative. Two different cell sizes and
+   separate, offset masks create irregular regions rather than a uniform grid. */
+.hero-dither {
+  position: absolute;
+  inset: 0;
+  max-width: 1280px;
+  margin-inline: auto;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.flickering-grid {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.flickering-grid-canvas {
+  display: block;
+  pointer-events: none;
+}
+
+.hero-dither-fine,
+.hero-dither-coarse {
+  position: absolute;
+  height: 100%;
+  top: 0;
+  /* Fade the individual patches naturally; no visible hard clipping. */
+  mask-repeat: no-repeat;
+}
+
+.hero-dither-fine {
+  left: 1%;
+  width: 60%;
+  mask-image:
+    radial-gradient(ellipse 33% 47% at 34% 54%, #000 9%, #000c 30%, #0005 64%, transparent 100%),
+    radial-gradient(ellipse 36% 29% at 57% 73%, #0007 5%, #0004 45%, transparent 100%),
+    radial-gradient(ellipse 23% 25% at 19% 38%, #0003, transparent 100%);
+}
+
+.hero-dither-coarse {
+  right: 0;
+  width: 67%;
+  mask-image:
+    radial-gradient(ellipse 39% 45% at 64% 45%, #000 8%, #000c 34%, #0005 67%, transparent 100%),
+    radial-gradient(ellipse 29% 33% at 35% 65%, #0008 5%, #0004 45%, transparent 100%),
+    radial-gradient(ellipse 22% 27% at 77% 66%, #0004 5%, transparent 100%);
+}
+
+.hero-frame .hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .hero-dither { opacity: 0.88; }
+  .hero-dither-fine { left: -17%; width: 84%; }
+  .hero-dither-coarse { right: -19%; width: 88%; }
+}
