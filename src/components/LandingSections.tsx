@@ -470,3 +470,153 @@ export function Pricing() {
     </section>
   );
 }
+const faqs = [
+  {
+    q: "What is LinkPulse?",
+    a: "LinkPulse is a creator-first platform for smart short links, customizable link-in-bio pages and analytics. It brings your online content and link performance together in one place.",
+  },
+  {
+    q: "How do smart links work?",
+    a: "A smart link detects supported destinations and attempts to open the native app based on the visitor’s device and browser context. If the app isn’t available or opening is blocked, the destination remains accessible on the web.",
+  },
+  {
+    q: "Will every link always open in an app?",
+    a: "No. App opening depends on the destination, app availability, device settings and browser restrictions. LinkPulse provides a web fallback rather than guaranteeing an app open.",
+  },
+  {
+    q: "Can I customize my bio page?",
+    a: "Yes. Add your profile, links and content blocks, choose from themes, and arrange what you share to reflect your own style.",
+  },
+  {
+    q: "What analytics can I see?",
+    a: "LinkPulse is designed to report recorded link taps, bio page activity, traffic sources, devices and smart-link routing outcomes. App-open attempts are estimates of routing activity, not verified followers or sales.",
+  },
+  {
+    q: "Can I use LinkPulse for free?",
+    a: "Yes. LinkPulse is a freemium product. Start with the free creator essentials. An optional paid plan with expanded features is planned.",
+  },
+  {
+    q: "Do I need coding skills?",
+    a: "No. Create and customize links and bio pages in your workspace, then share your page anywhere you normally share a link.",
+  },
+];
+export function FAQ() {
+  return (
+    <section className="section faq-section frame-section" id="faq">
+      <div className="container faq-grid">
+        <div>
+          <SectionLabel icon="spark">The details</SectionLabel>
+          <h2>
+            Good questions. <br />
+            Clear answers.
+          </h2>
+          <p className="section-description">
+            Everything you need to know before making LinkPulse your home on the
+            internet.
+          </p>
+          <a className="text-link" href="#smart-links">
+            Explore smart links <Icon name="arrow" size={16} />
+          </a>
+        </div>
+        <div className="faq-list">
+          {faqs.map((f) => (
+            <details key={f.q}>
+              <summary>
+                {f.q}
+                <span>
+                  <Icon name="plus" size={18} />
+                </span>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+export function FinalCTA() {
+  return (
+    <section className="final-section frame-section">
+      <div className="container">
+        <div className="final-cta">
+          <div className="rings" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+          <div>
+            <span className="final-label">
+              <i /> Your creator journey starts here
+            </span>
+            <h2>
+              Your next big thing <br />
+              starts with one link.
+            </h2>
+            <p>
+              Bring your content together, share a little smarter,{" "}
+              <br className="desktop-break" /> and make every click count.
+            </p>
+            <a href={signupUrl} className="button white">
+              Create your page for free <Icon name="arrow" size={18} />
+            </a>
+            <small>Free to start · Made for creators</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+export function Footer() {
+  return (
+    <footer className="footer frame-section">
+      <div className="container">
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <a href="#top" aria-label="LinkPulse home">
+              <Brand />
+            </a>
+            <p>
+              One page. Smarter links. <br />
+              More meaningful connections.
+            </p>
+            <span className="live-label">
+              <i /> Built for creators everywhere.
+            </span>
+          </div>
+          <div className="footer-links">
+            <h3>Product</h3>
+            {navLinks.map((n) => (
+              <a href={n.href} key={n.href}>
+                {n.label}
+              </a>
+            ))}
+          </div>
+          <div className="footer-links">
+            <h3>Explore</h3>
+            <a href="#app-routing">How app routing works</a>
+            <a href="#how-it-works">Getting started</a>
+            <a href="#product-preview">Product preview</a>
+            <a href="#faq">Frequently asked questions</a>
+          </div>
+          <div className="footer-links">
+            <h3>Get started</h3>
+            <a href={signupUrl}>Create your account</a>
+            <a href={loginUrl}>Sign in</a>
+            <a href="#pricing">Plans</a>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} LinkPulse. All rights reserved.
+          </span>
+          <span>Built for the internet you create.</span>
+          <a href="#top">
+            Back to top <Icon name="diagonal" size={14} />
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}

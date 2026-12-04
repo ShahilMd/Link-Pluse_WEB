@@ -9,6 +9,9 @@ import {
   FeatureSections,
   GettingStarted,
   Pricing,
+  FAQ,
+  FinalCTA,
+  Footer,
 } from "./components/LandingSections";
 import "./App.css";
 import "./frame.css";
@@ -60,7 +63,10 @@ export default function App() {
         <FeatureSections />
         <GettingStarted />
         <Pricing />
+        <FAQ />
+        <FinalCTA />
       </main>
+      <Footer />
     </div>
   );
 }
