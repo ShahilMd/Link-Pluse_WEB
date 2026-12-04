@@ -2527,5 +2527,359 @@
 .footer-bottom > a:hover {
   color: var(--blue);
 }
+/* Responsive UI: demo content is reflowed, not scaled off-screen. */
+@media (max-width: 1130px) {
+  .container {
+    width: min(var(--page-width), calc(100% - 54px));
+  }
+  .desktop-nav {
+    gap: 19px;
+  }
+  .header-actions {
+    gap: 16px;
+  }
+  .preview-stage {
+    grid-template-columns: minmax(0, 1fr) 196px;
+    gap: 14px;
+    padding: 23px 20px;
+    min-height: 490px;
+  }
+  .dashboard-body {
+    grid-template-columns: 122px minmax(0, 1fr);
+  }
+  .dashboard-side {
+    padding-inline: 7px;
+  }
+  .dashboard-main {
+    padding-inline: 13px;
+  }
+  .hero-phone .bio-phone {
+    width: 194px;
+  }
+  .hero-phone .phone-content {
+    min-height: 345px;
+    padding-inline: 8px;
+  }
+  .phone-floating {
+    gap: 5px;
+    padding: 8px 6px;
+  }
+  .phone-floating small {
+    font-size: 8px;
+  }
+  .phone-floating .float-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .platform-inner {
+    gap: 20px;
+  }
+  .platform-list {
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .platform-brand {
+    font-size: 15px;
+    gap: 4px;
+  }
+  .platform-brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  .feature-grid {
+    gap: 40px;
+  }
+  .feature-visual {
+    padding: 24px 22px;
+  }
+  .route-controls {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .bio-canvas {
+    padding-inline: 13px;
+    gap: 11px;
+  }
+  .large-choices button {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .source-row {
+    grid-template-columns: 17px minmax(0, 57px) 1fr 25px;
+    gap: 4px;
+  }
+  .source-row > svg {
+    width: 17px;
+    height: 17px;
+  }
+  .faq-grid {
+    gap: 40px;
+  }
+  .price-badge {
+    top: 12px;
+    right: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .desktop-nav,
+  .header-actions {
+    display: none;
+  }
+  .mobile-menu {
+    display: grid;
+  }
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 10px 15px #253d7f0a;
+    padding: 12px 27px 20px;
+  }
+  .mobile-nav > a:not(.button) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    color: #58677e;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  .mobile-nav > a:not(.button):hover {
+    background: #eff4ff;
+    color: var(--blue);
+  }
+  .mobile-nav .button {
+    justify-content: space-between;
+  }
+  .header-inner {
+    min-height: 65px;
+  }
+  .hero-copy {
+    padding-top: 55px;
+  }
+  .hero h1 {
+    font-size: clamp(43px, 7.6vw, 66px);
+  }
+  .hero-copy > p {
+    font-size: 17px;
+  }
+  .preview-stage {
+    grid-template-columns: minmax(0, 1fr) 173px;
+    gap: 10px;
+    padding: 19px 14px;
+    min-height: 460px;
+  }
+  .dashboard-body {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+  .dashboard-side > .brand {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .dashboard-side > .brand svg {
+    width: 20px;
+    height: 20px;
+  }
+  .workspace {
+    padding: 6px 3px;
+  }
+  .workspace > svg:nth-child(3),
+  .workspace small {
+    display: none;
+  }
+  .workspace > svg:first-child {
+    width: 19px;
+    height: 19px;
+  }
+  .workspace strong {
+    font-size: 9px;
+  }
+  .dashboard-side > button {
+    font-size: 10px;
+    padding: 8px 4px;
+    gap: 3px;
+  }
+  .dashboard-side > button svg {
+    width: 12px;
+    height: 12px;
+  }
+  .dashboard-main {
+    padding: 11px 10px;
+    min-height: 420px;
+  }
+  .demo-heading h3 {
+    font-size: 16px;
+  }
+  .demo-heading p {
+    font-size: 9px;
+  }
+  .metrics {
+    gap: 5px;
+  }
+  .metric {
+    padding: 7px 6px;
+  }
+  .metric > strong {
+    font-size: 19px;
+  }
+  .metric > span {
+    font-size: 8px;
+    white-space: normal;
+  }
+  .metric > span svg,
+  .metric em {
+    display: none;
+  }
+  .preview-tabs button {
+    padding: 9px 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .preview-toolbar > .live-label {
+    font-size: 10px;
+  }
+  .hero-phone .bio-phone {
+    width: 172px;
+    border-width: 4px;
+  }
+  .hero-phone .phone-content {
+    min-height: 330px;
+    padding-inline: 7px;
+  }
+  .hero-phone .phone-tagline {
+    font-size: 8px;
+  }
+  .hero-phone .phone-name {
+    font-size: 14px;
+  }
+  .hero-phone .phone-content > svg {
+    width: 48px;
+    height: 48px;
+  }
+  .phone-floating strong {
+    font-size: 9px;
+  }
+  .phone-floating > svg {
+    display: none;
+  }
+  .phone-preview-label {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  .platform-inner {
+    display: block;
+    padding-block: 23px;
+  }
+  .platform-inner > p {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  .platform-inner > p br {
+    display: none;
+  }
+  .platform-list {
+    justify-content: center;
+    gap: 16px 23px;
+  }
+  .section {
+    padding-block: 70px;
+  }
+  .problem-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .problem-explanation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .problem-bottom {
+    grid-column: 1/-1;
+  }
+  .route-controls {
+    flex-wrap: nowrap;
+  }
+  .feature-grid,
+  .feature-grid.reverse {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .reverse .feature-copy,
+  .reverse .feature-visual {
+    grid-area: auto;
+  }
+  .feature-copy {
+    max-width: 670px;
+  }
+  .feature-copy h2 br {
+    display: none;
+  }
+  .feature-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+  }
+  .feature-list-item {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .feature-list-item p {
+    font-size: 13px;
+  }
+  .feature-list-item strong {
+    font-size: 14px;
+  }
+  .feature-visual {
+    padding: 30px;
+  }
+  .feature-visual .demo-panel {
+    max-width: 590px;
+  }
+  .bio-canvas {
+    grid-template-columns: 1fr 1fr;
+    padding: 24px;
+    gap: 24px;
+  }
+  .large-choices button {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .source-row {
+    grid-template-columns: 20px 70px 1fr 28px;
+    gap: 6px;
+  }
+  .source-row > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .steps-grid {
+    gap: 10px;
+  }
+  .step-card {
+    padding: 20px 17px;
+  }
+  .step-card h3 {
+    font-size: 18px;
+  }
+  .price-card {
+    padding: 24px;
+  }
+  .price-badge {
+    font-size: 9px;
+  }
+  .price-value.planned strong {
+    font-size: 28px;
+  }
+  .price-heading p {
+    font-size: 12px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+  }
+  .footer-brand {
+    grid-column: 1/-1;
+  }
+}
 
 .brand-logo{ width: 30px; height: 30px; }
