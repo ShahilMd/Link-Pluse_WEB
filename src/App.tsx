@@ -4,6 +4,8 @@ import { FrameRow } from "./components/FrameRow";
 import {
   Header,
   StartButton,
+  PlatformStrip,
+  ProblemSection,
 } from "./components/LandingSections";
 import "./App.css";
 import "./frame.css";
@@ -50,6 +52,8 @@ export default function App() {
           </FrameRow>
           <ProductPreview />
         </section>
+        <PlatformStrip />
+        <ProblemSection />
       </main>
     </div>
   );
