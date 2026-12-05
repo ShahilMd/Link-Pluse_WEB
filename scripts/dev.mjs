@@ -57,7 +57,7 @@ try {
   if (await isHealthy(config.port)) {
     throw new Error(`Port ${config.port} already has a responding service. Stop it before running pnpm dev, or use pnpm dev:web if the identity service is already running.`);
   }
-  launch("LinkPulse identity service", ["auth-service/server.mjs"]);
+  launch("LinkPulse identity service", ["--watch", "auth-service/server.mjs"]);
   const deadline = Date.now() + 12000;
   while (!stopping && Date.now() < deadline) {
     if (await isHealthy(config.port)) break;

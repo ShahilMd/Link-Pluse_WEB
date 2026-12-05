@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
+import { handleResource, handlePublicResource } from "./resource-bridge.mjs";
 import { isIP } from "node:net";
+import { handlePublicPage } from "./public-bio.mjs";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 
 function json(res, status, body) {
@@ -17,6 +19,9 @@ export function createIdentityServer(auth, config) {
       const forwarded = req.headers["x-forwarded-for"];
       req.headers["x-linkpulse-client-ip"] = peer && peer === config.trustedProxyIP &&
         typeof forwarded === "string" && isIP(forwarded.trim()) ? forwarded.trim() : peer || "127.0.0.1";
+      if (req.url?.startsWith("/api/resource")) return await handleResource(req, res, auth, config, json);
+      if (req.url?.startsWith("/api/public")) return await handlePublicResource(req, res, config, json);
+      if (["GET","HEAD"].includes(req.method) && /^\/(?:@|u\/)/.test(req.url ?? "")) return await handlePublicPage(req,res,config);
       const path = new URL(req.url ?? "/", "http://localhost").pathname;
       if (req.method === "GET" && path === "/health") return json(res, 200, { status: "OK" });
       if (req.method === "GET" && path === "/api/account/capabilities") return json(res, 200, { google: config.google !== null, magicLink: !!config.resend });
