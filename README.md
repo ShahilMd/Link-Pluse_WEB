@@ -100,7 +100,7 @@ For local development:
 3. Configure the Python backend environment: `AUTH_JWKS_URL=http://localhost:3000/api/auth/jwks`,
    `AUTH_ISSUER=http://localhost:3000`, and `AUTH_AUDIENCE=http://localhost:3000`.
    Then start FastAPI independently on port 5001.
-4. Run `pnpm dev` here. This starts Better Auth, waits for its health endpoint, then starts Vite. The Vite proxy sends `/api/auth` and `/api/account` to the identity service. Stop both with Ctrl+C. For separate terminals, use `pnpm dev:auth` and `pnpm dev:web`.
+4. Run `pnpm dev` here. This starts Better Auth, waits for its health endpoint, then starts Vite. The Vite proxy sends `/api/auth`, `/api/account`, `/api/resource` and `/api/public` to the identity service. The identity service watches source changes in development. Stop both with Ctrl+C. For separate terminals, use `pnpm dev:auth` and `pnpm dev:web`.
 
 Identity database migrations are independent of Alembic. Run
 `pnpm --dir auth-service migrate` to review the SQL; only after confirming
@@ -137,9 +137,9 @@ bio pages, redirects, and analytics; no resource API changes are needed.
   use the direct socket IP. Do not log magic-link query strings at the
   reverse proxy or analytics layer.
 
-For deployment serve the SPA and proxy `/api/auth/*` and `/api/account/*`
+For deployment serve the SPA and proxy `/api/auth/*`, `/api/account/*`, `/api/resource/*` and `/api/public/*`
 to the identity service on the same public HTTPS origin, with SPA fallback
-for `/login`, `/signup`, and `/account`. Use the public HTTPS origin for
+for `/login`, `/signup`, and `/account`. Route `/@*` and `/u/*` to the identity service before SPA fallback for server-rendered public bio pages. Serve `/bio-public.css`, `/bio-public.js`, the logo and fonts from Vite dist. If short links share the domain, send their short-code paths to FastAPI. Use the public HTTPS origin for
 `BETTER_AUTH_URL` and `FRONTEND_ORIGIN`, and set the Python issuer and audience
 to that same exact origin. Do not put server secrets in VITE_* variables.
 
@@ -261,3 +261,22 @@ ECharts 6.1.0 dependencies, adapted to the daily report series and LinkPulse
 colors. The chart is lazy-loaded; the daily-values table remains accessible.
 Example CSV export is local and clearly labeled; live export is disabled.
 No real analytics APIs, event production, or database changes are performed.
+
+
+### Public bio pages (FE-05)
+
+Publish a saved page from **Dashboard → Bio page**, then use **View page**
+or **Copy link**. The canonical visitor URL is `http://localhost:5173/@username`
+in development. No login is required. Drafts and unknown handles return
+HTTP 404; uppercase/legacy `/u/username` routes redirect to the canonical
+handle. The identity service renders public HTML and metadata from FastAPI,
+with separate lightweight CSS/JS; the React editor remains separate.
+
+Same-origin POST analytics flow through `/api/public/bio/{username}/page-view`
+and `/block-click` to FastAPI, without credentials. Direct cross-origin beacon
+CORS setup is not needed for this implementation. Configure the trusted proxy
+as described above for accurate per-visitor rate limiting. The server does
+not fetch creator media or destinations. No-store HTML avoids serving stale
+unpublished pages; future CDN caching requires explicit invalidation.
+Run `node auth-service/public-bio.test.mjs` for socket-free renderer and
+visitor-tracking checks.
