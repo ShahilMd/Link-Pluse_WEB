@@ -1,27 +1,23 @@
 import { parseDraftUrl } from "./overview-model";
 import { canUseBioTheme, getBioTheme, type BioThemeId } from "./bio-themes";
 
-export const BIO_BLOCK_TYPES = ["link", "header", "text", "image", "video_embed", "social_icons", "divider"] as const;
+export const BIO_BLOCK_TYPES = ["link", "smart_link_ref", "header", "text", "image", "video_embed", "social_icons", "divider"] as const;
 export type BioBlockType = (typeof BIO_BLOCK_TYPES)[number];
 export const SOCIAL_PLATFORMS = ["instagram", "youtube", "tiktok", "x", "facebook", "spotify", "telegram", "whatsapp", "email", "website"] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 export const VIDEO_PROVIDERS = ["youtube", "instagram", "tiktok"] as const;
 export type VideoProvider = (typeof VIDEO_PROVIDERS)[number];
-export type BioBlock = {
-  id: string;
-  type: BioBlockType;
-  is_visible: boolean;
-  title: string;
-  url: string;
-  text: string;
-  thumbnail: string;
-  style: "normal" | "featured";
-  image_url: string;
-  alt: string;
-  link_url: string;
-  provider: VideoProvider;
-  video_url: string;
+type BlockBase = { id: string; is_visible: boolean };
+export type LinkBlock = BlockBase & {
+  type: "link"; title: string; url: string; thumbnail: string; style: "normal" | "featured";
 };
+export type SmartLinkBlock = BlockBase & { type: "smart_link_ref"; short_link_id: number | null; title: string };
+type TextBlock = BlockBase & { type: "header" | "text"; text: string };
+type ImageBlock = BlockBase & { type: "image"; image_url: string; alt: string; link_url: string };
+type VideoBlock = BlockBase & { type: "video_embed"; provider: VideoProvider; video_url: string };
+type StaticBlock = BlockBase & { type: "social_icons" | "divider" };
+
+export type BioBlock = LinkBlock | SmartLinkBlock | TextBlock | ImageBlock | VideoBlock | StaticBlock;
 export type BioSocial = { id: string; platform: SocialPlatform; url: string };
 export type BioDraft = {
   username: string;
@@ -39,7 +35,17 @@ export function emptyBioDraft(): BioDraft {
   return { username: "", display_name: "", bio: "", avatar_url: "", seo_title: "", seo_description: "", preset: "midnight", socials: [], blocks: [] };
 }
 export function newBioBlock(type: BioBlockType, id: string): BioBlock {
-  return { id, type, is_visible: true, title: "", url: "", text: "", thumbnail: "", style: "normal", image_url: "", alt: "", link_url: "", provider: "youtube", video_url: "" };
+  const base = { id, is_visible: true };
+  switch (type) {
+    case "link": return { ...base, type, title: "", url: "", thumbnail: "", style: "normal" };
+    case "smart_link_ref": return { ...base, type, short_link_id: null, title: "" };
+    case "header":
+    case "text": return { ...base, type, text: "" };
+    case "image": return { ...base, type, image_url: "", alt: "", link_url: "" };
+    case "video_embed": return { ...base, type, provider: "youtube", video_url: "" };
+    case "social_icons":
+    case "divider": return { ...base, type };
+  }
 }
 export function moveBioBlock(blocks: BioBlock[], id: string, direction: -1 | 1) {
   const index = blocks.findIndex(block => block.id === id);
@@ -50,6 +56,7 @@ export function moveBioBlock(blocks: BioBlock[], id: string, direction: -1 | 1) 
   return result;
 }
 export function bioBlockLabel(block: BioBlock) {
+  if (block.type === "smart_link_ref") return block.title || "Smart link";
   if (block.type === "link") return block.title.trim() || "Untitled link";
   if (block.type === "header") return block.text.trim() || "Section heading";
   if (block.type === "text") return block.text.trim() || "Text block";
@@ -71,21 +78,22 @@ export function socialUrl(platform: SocialPlatform, value: string) {
   return parseDraftUrl(trimmed);
 }
 export type BioValidation = { ok: true; draft: BioDraft } | { ok: false; tab: "profile" | "content" | "appearance"; message: string; blockId?: string };
-export function validateBioDraft(draft: BioDraft, plan?: string): BioValidation {
+export function validateBioDraft(draft: BioDraft, plan?: string, themes?: readonly import("./bio-themes").BioTheme[]): BioValidation {
   const username = draft.username.trim().toLowerCase();
-  // Blank handles are allowed in a local draft. Availability is authoritative only on the backend.
-  if (username && !/^[a-z0-9_.]{3,30}$/.test(username)) return { ok: false, tab: "profile", message: "Use 3–30 letters, numbers, periods or underscores for your username." };
+  // A handle is required to persist a profile; availability is authoritative on the backend.
+  if (!username || !/^[a-z0-9_.]{3,30}$/.test(username)) return { ok: false, tab: "profile", message: "Use 3–30 letters, numbers, periods or underscores for your username." };
   if (RESERVED_USERNAMES.has(username)) return { ok: false, tab: "profile", message: "This username is reserved. Choose another." };
   for (const [field, max] of [["display_name", 60], ["bio", 160], ["seo_title", 70], ["seo_description", 160]] as const) {
     if (!validText(draft[field], max)) return { ok: false, tab: "profile", message: `Keep ${field.replaceAll("_", " ")} within ${max} characters.` };
   }
   if (!optionalUrl(draft.avatar_url)) return { ok: false, tab: "profile", message: "Use a valid HTTP or HTTPS avatar URL." };
   if (draft.socials.length > 8 || draft.socials.some(social => !socialUrl(social.platform, social.url))) return { ok: false, tab: "profile", message: "Use up to eight valid social destinations, including a valid email address for email." };
-  if (!canUseBioTheme(getBioTheme(draft.preset), plan)) return { ok: false, tab: "appearance", message: "Choose a theme available for your current plan." };
+  if (!canUseBioTheme(getBioTheme(draft.preset, themes), plan)) return { ok: false, tab: "appearance", message: "Choose a theme available for your current plan." };
   if (draft.blocks.length > 50 || draft.blocks.filter(block => block.type === "social_icons").length > 1) return { ok: false, tab: "content", message: "Use at most 50 blocks and one social icons block." };
   for (const block of draft.blocks) {
     const invalid =
       block.type === "link" ? !validText(block.title, 120, true) || !parseDraftUrl(block.url) || !optionalUrl(block.thumbnail) :
+      block.type === "smart_link_ref" ? block.short_link_id == null && (block.is_visible || !/^\d+$/.test(block.id)) :
       block.type === "header" ? !validText(block.text, 120, true) :
       block.type === "text" ? !validText(block.text, 300, true) :
       block.type === "image" ? !parseDraftUrl(block.image_url) || !validText(block.alt, 300, true) || !optionalUrl(block.link_url) :

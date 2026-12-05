@@ -32,7 +32,8 @@ function SocialRow({ draft }: { draft: BioDraft }) {
 
 function PreviewBlock({ block, theme, draft }: { block: BioBlock; theme: BioTheme; draft: BioDraft }) {
   switch (block.type) {
-    case "link": return <div style={themeButton(theme)} className={`flex min-h-11 items-center gap-2 px-3 py-2 text-left text-[12px] font-semibold ${block.style === "featured" ? "min-h-16" : ""}`}><Link2 size={15} className="shrink-0"/><span className="min-w-0 flex-1 break-words">{block.title || "Your link title"}</span><ArrowUpRight size={14} className="shrink-0"/></div>;
+    case "smart_link_ref":
+    case "link": return <div style={themeButton(theme)} className={`flex min-h-11 items-center gap-2 px-3 py-2 text-left text-[12px] font-semibold ${block.type === "link" && block.style === "featured" ? "min-h-16" : ""}`}><Link2 size={15} className="shrink-0"/><span className="min-w-0 flex-1 break-words">{block.title || "Your link title"}</span><ArrowUpRight size={14} className="shrink-0"/></div>;
     case "header": return <h3 className="break-words pt-2 text-[14px] font-semibold">{block.text || "Section heading"}</h3>;
     case "text": return <p className="break-words whitespace-pre-wrap text-[12px] leading-5">{block.text || "Your text goes here."}</p>;
     case "image": return <div style={themeButton(theme)} className="flex min-h-[88px] flex-col items-center justify-center gap-2 px-3 py-3 text-xs"><ImageIcon size={23}/><span className="break-words text-center">{block.alt || "Image preview"}</span><span className="text-[9px] opacity-70">Media not loaded</span></div>;
@@ -42,9 +43,9 @@ function PreviewBlock({ block, theme, draft }: { block: BioBlock; theme: BioThem
   }
 }
 
-export function BioPagePreview({ draft }: { draft: BioDraft }) {
+export function BioPagePreview({ draft, themes }: { draft: BioDraft; themes?: BioTheme[] }) {
   const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
-  const theme = getBioTheme(draft.preset);
+  const theme = getBioTheme(draft.preset, themes);
   const visible = draft.blocks.filter(block => block.is_visible);
   const bg = theme.background_to ? `linear-gradient(160deg,${theme.background_from},${theme.background_to})` : theme.background_from;
   const screen = (

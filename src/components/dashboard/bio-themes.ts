@@ -1,4 +1,4 @@
-// Snapshot of the backend app/themes.py preset catalogue. Replace with GET /api/v1/bio/themes on integration.
+// Built-in preset IDs and preview defaults; the editor uses the live catalogue.
 export const BIO_THEMES = [
   {
     "id": "midnight",
@@ -172,7 +172,13 @@ export const BIO_THEMES = [
   }
 ] as const;
 
-export type BioTheme = (typeof BIO_THEMES)[number];
-export type BioThemeId = BioTheme["id"];
-export function getBioTheme(id: BioThemeId) { return BIO_THEMES.find(theme => theme.id === id) ?? BIO_THEMES[0]; }
+export type BioThemeId = (typeof BIO_THEMES)[number]["id"];
+export type BioTheme = {
+  id: BioThemeId; name: string; mood: string; free: boolean;
+  background_type: string; background_from: string; background_to: string | null;
+  text: string; button_bg: string; button_text: string; accent: string;
+  button_style: string; button_radius: "none" | "sm" | "md" | "full";
+  font: string; pattern: string;
+};
+export function getBioTheme(id: BioThemeId, themes: readonly BioTheme[] = BIO_THEMES) { return themes.find(theme => theme.id === id) ?? themes[0] ?? BIO_THEMES[0]; }
 export function canUseBioTheme(theme: BioTheme, plan?: string) { return theme.free || plan === "creator" || plan === "pro"; }
