@@ -1,9 +1,5 @@
-const origin = (
-  import.meta.env.VITE_APP_URL ||
-  (import.meta.env.DEV ? "http://localhost:3000" : "")
-).replace(/\/+$/, "");
-export const signupUrl = origin + "/signup";
-export const loginUrl = origin + "/login";
+export const signupUrl = "/signup";
+export const loginUrl = "/login";
 export const navLinks = [
   { label: "Smart links", href: "#smart-links" },
   { label: "Bio pages", href: "#bio-pages" },

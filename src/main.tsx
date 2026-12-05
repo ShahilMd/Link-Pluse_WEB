@@ -1,10 +1,23 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
+import './tailwind.css'
 import App from './App.tsx'
+import { AuthPage } from './AuthPage'
+// Entry-only route boundary; the dashboard component itself keeps its own refresh boundary.
+// eslint-disable-next-line react-refresh/only-export-components
+const DashboardPage = lazy(() => import('./DashboardPage').then(module => ({ default: module.DashboardPage })))
+import { isDashboardPath } from './components/dashboard/navigation'
+import { AppToaster } from './components/AppToaster'
+
+if (window.location.pathname.replace(/\/+$/, '') === '/account') {
+  window.history.replaceState(window.history.state, '', '/dashboard')
+}
+const path = window.location.pathname.replace(/\/+$/, '')
+const page = path === '/signup' ? <AuthPage mode="signup" /> : path === '/login' ? <AuthPage mode="login" /> : isDashboardPath(path) ? <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center text-sm text-muted-foreground">Loading workspace…</div>}><DashboardPage /></Suspense> : <App />
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {page}
+    <AppToaster />
   </StrictMode>,
 )

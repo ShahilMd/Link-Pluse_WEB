@@ -1,0 +1,165 @@
+import { useState, type MouseEvent } from "react";
+import {
+  ArrowUpRight, BarChart3, FolderKanban, LayoutDashboard, Link2, LogOut,
+  Plus, Settings2, Smartphone, UserRound, X, type LucideIcon,
+} from "lucide-react";
+import {
+  AnimatedSidebar, AnimatedSidebarClose, AnimatedSidebarContent,
+  AnimatedSidebarFooter, AnimatedSidebarGroup, AnimatedSidebarGroupContent,
+  AnimatedSidebarGroupLabel, AnimatedSidebarHeader, AnimatedSidebarMenu,
+  AnimatedSidebarMenuButton, AnimatedSidebarMenuItem, AnimatedSidebarMenuSub,
+  AnimatedSidebarMenuSubButton, AnimatedSidebarMenuSubItem, AnimatedSidebarRail,
+  useAnimatedSidebar,
+} from "../motion/animated-sidebar";
+import type { Account } from "../../lib/auth-client";
+import { cn } from "../../lib/utils";
+import { accountInitials, DASHBOARD_SECTIONS, type DashboardSectionId } from "./navigation";
+
+const icons: Record<DashboardSectionId, LucideIcon> = {
+  overview: LayoutDashboard,
+  links: Link2,
+  bio: Smartphone,
+  campaigns: FolderKanban,
+  analytics: BarChart3,
+  settings: Settings2,
+};
+
+const groups = [
+  { id: "workspace", label: "Workspace" },
+  { id: "insights", label: "Performance" },
+  { id: "account", label: "Manage" },
+] as const;
+
+const createOptions = [
+  { id: "links", label: "Smart link" },
+  { id: "bio", label: "Bio page" },
+  { id: "campaigns", label: "Campaign" },
+] as const;
+
+type DashboardSidebarProps = {
+  active: DashboardSectionId | undefined;
+  account: Account | undefined;
+  onNavigate: (path: string) => void;
+  onSignOut: () => void;
+  signingOut: boolean;
+};
+
+export function DashboardSidebar({ active, account, onNavigate, onSignOut, signingOut }: DashboardSidebarProps) {
+  const sidebar = useAnimatedSidebar();
+  const collapsed = !sidebar.isMobile && !sidebar.open;
+  const [createOpen, setCreateOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const user = account?.user;
+  const name = user?.name?.trim() || user?.email || "Your workspace";
+  const plan = account?.profile?.plan;
+  const planLabel = plan ? plan.charAt(0).toUpperCase() + plan.slice(1) + " plan" : user ? "Creator account" : "Connecting…";
+
+  function go(path: string, event?: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) {
+    if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey) return;
+    event?.preventDefault();
+    setCreateOpen(false);
+    setAccountOpen(false);
+    onNavigate(path);
+    if (sidebar.isMobile) sidebar.setOpenMobile(false);
+  }
+
+  return (
+    <AnimatedSidebar ariaLabel="Dashboard navigation" variant="sidebar" collapsible="icon" panelClassName="bg-background">
+      <AnimatedSidebarHeader className={cn("h-[72px] flex-row items-center justify-between border-b border-border", collapsed ? "justify-center px-2" : "px-5")}>
+        <a href="/dashboard" aria-label="LinkPulse dashboard" onClick={event => go("/dashboard", event)} className="flex min-w-0 items-center gap-2.5">
+          <img src="/logo.svg" alt="" className="size-8 shrink-0 rounded-[9px]" />
+          {!collapsed && <span className="truncate font-display text-[21px] font-extrabold tracking-[-0.06em]">LinkPulse</span>}
+        </a>
+        {sidebar.isMobile && <AnimatedSidebarClose className="size-8 rounded-md border-0 bg-transparent p-0 text-muted-foreground hover:bg-muted"><X size={18} /></AnimatedSidebarClose>}
+      </AnimatedSidebarHeader>
+
+      <AnimatedSidebarContent className="gap-3 px-3 py-5">
+        <AnimatedSidebarGroup className="p-0">
+          <AnimatedSidebarGroupLabel className={cn("h-auto normal-case tracking-normal", collapsed && "hidden")}>Creator workspace</AnimatedSidebarGroupLabel>
+          <AnimatedSidebarMenu className="m-0 list-none p-0">
+            <AnimatedSidebarMenuItem>
+              <AnimatedSidebarMenuButton
+                icon={<Plus size={19} />}
+                ariaExpanded={createOpen && !collapsed}
+                onSelect={() => setCreateOpen(value => collapsed || !value)}
+                className="min-h-10 rounded-[9px] border border-primary bg-primary font-semibold text-white shadow-[inset_0_0_0_1px_#ffffff26,0_2px_3px_#255de81a] hover:text-white hover:brightness-95 [&>span:last-child]:text-white/80"
+              >
+                Create new
+              </AnimatedSidebarMenuButton>
+              <AnimatedSidebarMenuSub open={createOpen} className="mb-0 list-none py-1">
+                {createOptions.map(option => {
+                  const ItemIcon = icons[option.id];
+                  const path = DASHBOARD_SECTIONS.find(section => section.id === option.id)!.path;
+                  return (
+                    <AnimatedSidebarMenuSubItem key={option.id}>
+                      <AnimatedSidebarMenuSubButton href={path} icon={<ItemIcon size={15} />} onSelect={event => go(path, event)}>{option.label}</AnimatedSidebarMenuSubButton>
+                    </AnimatedSidebarMenuSubItem>
+                  );
+                })}
+              </AnimatedSidebarMenuSub>
+            </AnimatedSidebarMenuItem>
+          </AnimatedSidebarMenu>
+        </AnimatedSidebarGroup>
+
+        <nav aria-label="Workspace sections" className="space-y-3">
+          {groups.map((group, index) => (
+            <AnimatedSidebarGroup key={group.id} className={cn("p-0", collapsed && index > 0 && "border-t border-border pt-3")}>
+              <AnimatedSidebarGroupLabel className={cn("h-auto px-2 normal-case tracking-normal", collapsed && "hidden")}>{group.label}</AnimatedSidebarGroupLabel>
+              <AnimatedSidebarGroupContent>
+                <AnimatedSidebarMenu className="m-0 list-none p-0">
+                  {DASHBOARD_SECTIONS.filter(section => section.group === group.id).map(section => {
+                    const SectionIcon = icons[section.id];
+                    return (
+                      <AnimatedSidebarMenuItem key={section.id}>
+                        <AnimatedSidebarMenuButton
+                          href={section.path}
+                          icon={<SectionIcon size={18} strokeWidth={1.8} />}
+                          isActive={active === section.id}
+                          onSelect={event => go(section.path, event)}
+                          className="min-h-10"
+                        >
+                          {section.label}
+                        </AnimatedSidebarMenuButton>
+                      </AnimatedSidebarMenuItem>
+                    );
+                  })}
+                </AnimatedSidebarMenu>
+              </AnimatedSidebarGroupContent>
+            </AnimatedSidebarGroup>
+          ))}
+        </nav>
+      </AnimatedSidebarContent>
+
+      <AnimatedSidebarFooter className="px-3">
+        <AnimatedSidebarMenu className="m-0 list-none p-0">
+          <AnimatedSidebarMenuItem>
+            <AnimatedSidebarMenuSub open={accountOpen} className="mt-0 mb-2 list-none">
+              <AnimatedSidebarMenuSubItem>
+                <AnimatedSidebarMenuSubButton href="/dashboard/settings" icon={<Settings2 size={15}/>} onSelect={event => go("/dashboard/settings", event)}>
+                  <span className="flex items-center gap-1.5">Account settings <ArrowUpRight size={12} /></span>
+                </AnimatedSidebarMenuSubButton>
+              </AnimatedSidebarMenuSubItem>
+              <AnimatedSidebarMenuSubItem>
+                <AnimatedSidebarMenuSubButton disabled={signingOut || !user} icon={<LogOut size={15}/>} onSelect={() => { setAccountOpen(false); onSignOut(); }} className="hover:text-destructive">
+                  {signingOut ? "Signing out…" : "Sign out"}
+                </AnimatedSidebarMenuSubButton>
+              </AnimatedSidebarMenuSubItem>
+            </AnimatedSidebarMenuSub>
+            <AnimatedSidebarMenuButton
+              ariaLabel={user ? `Account menu for ${name}` : "Account menu"}
+              ariaExpanded={accountOpen && !collapsed}
+              disabled={!user}
+              onSelect={() => setAccountOpen(value => collapsed || !value)}
+              icon={<span className="grid size-8 place-items-center rounded-lg border border-[#dbe5fb] bg-accent text-xs font-semibold text-primary">{user ? accountInitials(name, user.email) : <UserRound size={16} />}</span>}
+              className="min-h-[50px] rounded-lg px-2 [&>span:first-child]:size-8"
+            >
+              <span className="block truncate text-[13px] font-semibold text-foreground">{name}</span>
+              <span className="block truncate text-[11px] text-muted-foreground">{planLabel}</span>
+            </AnimatedSidebarMenuButton>
+          </AnimatedSidebarMenuItem>
+        </AnimatedSidebarMenu>
+      </AnimatedSidebarFooter>
+      <AnimatedSidebarRail className="border-0 bg-transparent p-0" />
+    </AnimatedSidebar>
+  );
+}
