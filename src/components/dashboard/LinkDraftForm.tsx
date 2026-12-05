@@ -1,18 +1,20 @@
 import { useRef, useState, type FormEvent } from "react";
-import { ChevronDown, Globe2, Link2, Smartphone, X } from "lucide-react";
+import { ChevronDown, Globe2, Link2, Smartphone, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { BrandSpinner } from "@/components/ui/brand-loader";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/lib/toast";
-import { emptyLinkDraft, validateLinkDraft, type LinkDraft, type LinkDraftFields } from "./smart-links-model";
+import { emptyLinkDraft, generateLinkAlias, validateLinkDraft, type LinkDraftFields } from "./smart-links-model";
 
-type Props = { destination?: string; draft?: LinkDraft; onSave: (fields: LinkDraftFields) => void; onClose: () => void };
+import { shortLinkDomain } from "./short-link-domain";
 
-export function LinkDraftForm({ destination, draft, onSave, onClose }: Props) {
-  const [fields, setFields] = useState<LinkDraftFields>(() => draft ? { original_url: draft.original_url, title: draft.title, alias: draft.alias, deep_link_enabled: draft.deep_link_enabled, og_title: draft.og_title, og_description: draft.og_description, og_image: draft.og_image } : emptyLinkDraft(destination));
+type Props = { destination?: string; initialAlias?: string; shortUrl?: string; defaultRouting?: boolean; draft?: LinkDraftFields; busy?: boolean; saving?: boolean; onSave: (fields: LinkDraftFields) => Promise<void>; onClose: () => void };
+
+export function LinkDraftForm({ destination, initialAlias = "", shortUrl, defaultRouting = true, draft, busy = false, saving = busy, onSave, onClose }: Props) {
+  const [fields, setFields] = useState<LinkDraftFields>(() => draft ? { original_url: draft.original_url, title: draft.title, alias: draft.alias, deep_link_enabled: draft.deep_link_enabled, og_title: draft.og_title, og_description: draft.og_description, og_image: draft.og_image } : { ...emptyLinkDraft(destination), alias: initialAlias, deep_link_enabled: defaultRouting });
   const [invalid, setInvalid] = useState<keyof LinkDraftFields | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -23,7 +25,8 @@ export function LinkDraftForm({ destination, draft, onSave, onClose }: Props) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const result = validateLinkDraft(fields);
+    if (busy) return;
+    const result = validateLinkDraft(draft ? { ...fields, alias: "" } : fields);
     if (!result.ok) {
       setInvalid(result.field);
       toast.error("Check your link details", result.message);
@@ -35,42 +38,47 @@ export function LinkDraftForm({ destination, draft, onSave, onClose }: Props) {
       }
       return;
     }
-    onSave(result.fields);
+    void onSave(result.fields);
   }
 
   return (
     <Card className="gap-0 overflow-hidden border-[#dce5fa] py-0 shadow-none">
       <CardHeader className="flex flex-row items-start justify-between gap-3 border-b border-border bg-[#fbfcff] px-4 py-5 sm:px-6">
-        <div className="flex min-w-0 items-start gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-[#d8e5ff] bg-[#edf3ff] text-primary"><Link2 size={20} /></span>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2"><CardTitle className="font-display text-lg tracking-[-0.035em]">{draft ? "Edit link draft" : "Create a smart link"}</CardTitle><Badge variant="outline" className="border-[#dce6fa] text-primary">Draft only</Badge></div>
-            <CardDescription className="mt-1.5 text-xs leading-5">Prepare your destination and routing preferences. Publishing will be enabled with the API.</CardDescription>
+            <div className="gap-2"><CardTitle className="font-display text-lg tracking-[-0.035em]">{draft ? "Edit smart link" : "Create a smart link"}</CardTitle></div>
           </div>
         </div>
-        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close link editor"><X /></Button>
+        <Button disabled={busy} variant="destructive" size="icon-sm" onClick={onClose} aria-label="Close link editor"><X /></Button>
       </CardHeader>
-      <form ref={formRef} onSubmit={submit} noValidate>
-        <CardContent className="space-y-5 px-4 py-5 sm:px-6">
+      <form ref={formRef} onSubmit={submit} aria-busy={saving} noValidate>
+        <CardContent className="px-4 py-5 sm:px-6"><fieldset disabled={busy} className="m-0 min-w-0 space-y-5 border-0 p-0">
           <div className="space-y-2">
             <label className="block text-sm font-semibold" htmlFor="link-destination">Destination URL <span className="text-destructive">*</span></label>
-            <div className="relative">
-              <Globe2 aria-hidden="true" size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input id="link-destination" name="original_url" type="url" required inputMode="url" autoComplete="url" maxLength={2048} value={fields.original_url} onChange={event => change("original_url", event.target.value)} aria-invalid={invalid === "original_url"} placeholder="https://www.youtube.com/watch?v=..." className="h-11 pl-10" />
-            </div>
-            <p className="text-xs text-muted-foreground">The original address your audience should reach.</p>
+            <Input id="link-destination" name="original_url" type="url" required inputMode="url" autoComplete="url" maxLength={2048} value={fields.original_url} onChange={event => change("original_url", event.target.value)} aria-invalid={invalid === "original_url"} placeholder="https://example.com/my-long-url" className="h-11 bg-white" />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <label htmlFor="link-title" className="block text-sm font-semibold">Link title <span className="text-xs font-normal text-muted-foreground">(optional)</span></label>
-              <Input id="link-title" name="title" maxLength={120} value={fields.title} onChange={event => change("title", event.target.value)} aria-invalid={invalid === "title"} placeholder="My latest video" />
-              <p className="text-xs leading-5 text-muted-foreground">A friendly name for your workspace.</p>
+          <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-4">
+            <div className="min-w-0 space-y-2">
+              <div className="flex h-8 items-center"><label htmlFor="link-domain" className="block text-sm font-semibold">Short link domain</label></div>
+              <div className="relative">
+                <Globe2 aria-hidden="true" size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input id="link-domain" value={shortLinkDomain(shortUrl)} readOnly className="h-11 bg-[#f8faff] pl-10" />
+              </div>
             </div>
-            <div className="space-y-2">
-              <label htmlFor="link-alias" className="block text-sm font-semibold">Custom alias <span className="text-xs font-normal text-muted-foreground">(optional)</span></label>
-              <Input id="link-alias" name="alias" maxLength={12} value={fields.alias} onChange={event => change("alias", event.target.value)} aria-invalid={invalid === "alias"} placeholder="latest-video" spellCheck={false} autoCapitalize="none" />
-              <p className="text-xs leading-5 text-muted-foreground">3–12 letters, digits or hyphens. Availability checked at publishing.</p>
+            <span aria-hidden="true" className="mt-[50px] hidden text-xl font-medium text-muted-foreground sm:block">/</span>
+            <div className="min-w-0 space-y-2">
+              <div className="flex h-8 items-center justify-between gap-2">
+                <label htmlFor="link-alias" className="block text-sm font-semibold">Custom alias <span className="text-xs font-normal text-muted-foreground">(optional)</span></label>
+                {!draft && <Button variant="outline" size="sm" onClick={() => change("alias", generateLinkAlias())} className="border-[#d6e2ff] text-primary"><Sparkles /> Generate</Button>}
+              </div>
+              <Input id="link-alias" name="alias" readOnly={!!draft} maxLength={12} value={fields.alias} onChange={event => change("alias", event.target.value)} aria-invalid={invalid === "alias"} placeholder="latest-video" spellCheck={false} autoCapitalize="none" className="h-11 bg-white" />
+              <p className="text-xs leading-5 text-muted-foreground">{draft ? "A published short code cannot be changed." : "3–12 letters, digits or hyphens. Availability checked at publishing."}</p>
             </div>
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="link-title" className="block text-sm font-semibold">Link title <span className="text-xs font-normal text-muted-foreground">(optional)</span></label>
+            <Input id="link-title" name="title" maxLength={120} value={fields.title} onChange={event => change("title", event.target.value)} aria-invalid={invalid === "title"} placeholder="My latest video" className="h-11 bg-white" />
           </div>
           <Separator />
           <div>
@@ -100,10 +108,9 @@ export function LinkDraftForm({ destination, draft, onSave, onClose }: Props) {
               </div>
             </div>
           </details>
-        </CardContent>
-        <CardFooter className="flex flex-wrap justify-between gap-3 border-t border-border bg-[#fbfcff] px-4 py-4 sm:px-6">
-          <p className="text-xs text-muted-foreground">Drafts stay in this tab until refresh.</p>
-          <div className="flex gap-2"><Button variant="outline" onClick={onClose}>Cancel</Button><Button type="submit">{draft ? "Save changes" : "Save draft"}</Button></div>
+        </fieldset></CardContent>
+        <CardFooter className="flex flex-wrap justify-end gap-3 border-t border-border bg-[#fbfcff] px-4 py-4 sm:px-6">
+          <div className="flex gap-2"><Button disabled={busy} variant="outline" onClick={onClose}>Cancel</Button><Button disabled={busy} type="submit">{saving ? <><BrandSpinner size="sm" /> Saving…</> : draft ? "Save changes" : "Create link"}</Button></div>
         </CardFooter>
       </form>
     </Card>
