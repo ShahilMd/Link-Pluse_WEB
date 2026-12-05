@@ -31,7 +31,8 @@ export async function startMagicLink(email: string, mode: "login" | "signup") {
 }
 
 export async function getAccount(signal?: AbortSignal): Promise<Account | null> {
-  const response = await fetch("/api/account/me", { credentials: "same-origin", signal, cache: "no-store" });
+  const timeout = AbortSignal.timeout(15000);
+  const response = await fetch("/api/account/me", { credentials: "same-origin", signal: signal ? AbortSignal.any([signal, timeout]) : timeout, cache: "no-store" });
   if (response.status === 401) return null;
   const data = await response.json().catch(() => null);
   if (!data?.user || (!response.ok && response.status !== 503)) throw new Error("Could not load your account. Please try again.");

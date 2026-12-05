@@ -7,6 +7,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test:resource": "node scripts/test-resource-client.mjs",
     "preview": "vite preview",
     "dev:web": "vite",
     "dev:auth": "node --watch auth-service/server.mjs"
