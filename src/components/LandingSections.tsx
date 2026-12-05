@@ -9,6 +9,7 @@ import {
   ShortLinkDemo,
 } from "./Demos";
 import { signupUrl, loginUrl, navLinks, platforms } from "../config";
+import { Highlighter } from "./ui/highlighter";
 
 export function StartButton({
   children = "Create your page",
@@ -556,7 +557,10 @@ export function FinalCTA() {
             </h2>
             <p>
               Bring your content together, share a little smarter,{" "}
-              <br className="desktop-break" /> and make every click count.
+              <br className="desktop-break" /> and make every 
+              <Highlighter action="underline" color="#8cabf5">
+                click count.
+              </Highlighter>
             </p>
             <a href={signupUrl} className="button white">
               Create your page for free <Icon name="arrow" size={18} />
