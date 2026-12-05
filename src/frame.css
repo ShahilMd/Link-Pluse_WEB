@@ -1,13 +1,17 @@
 /* Continuous architectural rails. All rows share one center track and the
    thin space between rounded cells exposes the muted frame background. */
-.landing {
-  --frame-max: 1312px;
-  --frame-inset: clamp(16px, 2.5vw, 44px);
-  --frame-width: min(var(--frame-max), calc(100% - var(--frame-inset) - var(--frame-inset)));
+.landing,
+.auth-rail {
   --frame-divider: #e8e9ec;
   --frame-corner: 4px;
   --frame-gutter: #f8f8fa;
   --frame-cell-surface: #fff;
+}
+
+.landing {
+  --frame-max: 1312px;
+  --frame-inset: clamp(16px, 2.5vw, 44px);
+  --frame-width: min(var(--frame-max), calc(100% - var(--frame-inset) - var(--frame-inset)));
   --frame-content-padding: clamp(18px, 2.5vw, 32px);
   --frame-section-space: 83px;
   max-width: none;
@@ -150,4 +154,19 @@
   .frame-section.footer > .container { padding-top: 30px; }
   .header-inner { padding-inline: 8px; }
   .hero-frame .hero-copy { padding-inline: 10px; }
+}
+
+/* The auth screen uses the same three-cell rails as the landing page. */
+.auth-rail {
+  --frame-width: min(500px, calc(100% - 48px));
+  isolation: isolate;
+  background: var(--frame-divider);
+  border-right: 1px solid var(--frame-divider);
+}
+.auth-rail > .hero-dither { z-index: 1; }
+.auth-rail .frame-row { min-width: 0; }
+.auth-brand-row, .auth-footer-row { --frame-cell-surface: var(--frame-gutter); }
+.auth-form-row > .frame-cell { position: relative; z-index: 2; }
+@media (max-width: 600px) {
+  .auth-rail { --frame-width: calc(100% - 20px); border-right: 0; }
 }
