@@ -1,0 +1,86 @@
+/* Tailwind v4 without Preflight: keep the existing landing-page reset. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./index.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source("./");
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Legacy screens are intentionally not scanned until they are migrated.
+   New components, pages, and feature modules are scanned automatically. */
+@source not "./App.tsx";
+@source not "./components/Demos.tsx";
+/* Accessible validation detail in the legacy demo. */
+@source inline("sr-only");
+@source not "./components/FrameRow.tsx";
+@source not "./components/HeroDither.tsx";
+@source not "./components/Icons.tsx";
+@source not "./components/LandingSections.tsx";
+@source not "./components/ProductPreview.tsx";
+@source not "./components/magicui/flickering-grid.tsx";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-primary);
+  --font-display: var(--font-emphasis);
+  --color-background: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+  --color-card: var(--ui-card);
+  --color-card-foreground: var(--ui-foreground);
+  --color-popover: var(--ui-popover);
+  --color-popover-foreground: var(--ui-foreground);
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-primary-foreground);
+  --color-secondary: var(--ui-secondary);
+  --color-secondary-foreground: var(--ui-foreground);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-accent: var(--ui-accent);
+  --color-accent-foreground: var(--ui-foreground);
+  --color-destructive: var(--ui-destructive);
+  --color-destructive-foreground: var(--ui-primary-foreground);
+  --color-border: var(--ui-border);
+  --color-input: var(--ui-border);
+  --color-ring: var(--ui-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--ui-secondary);
+  --color-sidebar-foreground: var(--ui-foreground);
+  --color-sidebar-primary: var(--ui-primary);
+  --color-sidebar-primary-foreground: var(--ui-primary-foreground);
+  --color-sidebar-accent: var(--ui-accent);
+  --color-sidebar-accent-foreground: var(--ui-foreground);
+  --color-sidebar-border: var(--ui-border);
+  --color-sidebar-ring: var(--ui-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  /* Namespaced UI tokens avoid changing existing CSS variables such as --muted. */
+  --ui-background: #ffffff;
+  --ui-foreground: var(--ink);
+  --ui-card: #ffffff;
+  --ui-popover: #ffffff;
+  --ui-primary: var(--blue);
+  --ui-primary-foreground: #ffffff;
+  --ui-secondary: var(--surface);
+  --ui-muted: var(--surface);
+  --ui-muted-foreground: var(--muted);
+  --ui-accent: #edf3ff;
+  --ui-destructive: #dc2626;
+  --ui-border: var(--line);
+  --ui-ring: #80a4ff;
+  --radius: 0.5rem;
+  --chart-1: #255de8;
+  --chart-2: #16a085;
+  --chart-3: #d97706;
+  --chart-4: #8b5cf6;
+  --chart-5: #db2777;
+}
