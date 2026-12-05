@@ -4,6 +4,7 @@ import { Avatar, Icon, Mark, PlatformIcon } from "./Icons";
 import { BioPhone, ThemeChoices, TrafficChart } from "./ProductPreview";
 import { detectPlatform } from "../config";
 import type { Platform, ThemeId } from "../config";
+import { toast } from "../lib/toast";
 
 function Panel({
   title,
@@ -189,11 +190,11 @@ export function ShortLinkDemo() {
   });
   const [smart, setSmart] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const shortUrl = `https://linkpulse.example/${result.code}`;
   function preview(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage("");
+    setCopiedUrl(null);
     try {
       const u = new URL(url.trim());
       if (
@@ -205,29 +206,28 @@ export function ShortLinkDemo() {
         throw Error();
       setResult({ code: alias(u.href), platform: detectPlatform(u) });
       setError("");
-      setMessage("Preview created. This is not a live redirect.");
+      toast.success("Preview created", "This is not a live redirect.");
     } catch {
-      setError("Enter a valid web address beginning with https:// or http://.");
+      const reason = "Enter a valid web address beginning with https:// or http://.";
+      setError(reason);
+      toast.error("Invalid destination URL", reason);
     }
   }
   async function copy() {
     try {
       await navigator.clipboard.writeText(shortUrl);
-      setMessage("Example link copied.");
+      setCopiedUrl(shortUrl);
+      toast.success("Example link copied");
     } catch {
-      setMessage("Select the example URL to copy it manually.");
+      setCopiedUrl(null);
+      toast.warning("Could not copy the link", "Select the example URL to copy it manually.");
     }
   }
   return (
     <Panel
       title="Create a smart link"
       icon="link"
-      note={
-        <span aria-live="polite">
-          {message ||
-            "Try a URL. This preview does not create a live redirect."}
-        </span>
-      }
+      note="Try a URL. This preview does not create a live redirect."
     >
       <form className="short-form" onSubmit={preview} noValidate>
         <label htmlFor="destination-url">Destination URL</label>
@@ -245,15 +245,13 @@ export function ShortLinkDemo() {
             aria-describedby={error ? "url-error" : undefined}
             onChange={(e) => {
               setUrl(e.target.value);
+              setCopiedUrl(null);
               setError("");
-              setMessage("");
             }}
           />
         </div>
         {error && (
-          <p className="form-error" id="url-error" role="alert">
-            {error}
-          </p>
+          <p id="url-error" className="sr-only">{error}</p>
         )}
         <div className="smart-toggle">
           <span className="feature-mini-icon">
@@ -310,7 +308,7 @@ export function ShortLinkDemo() {
             onClick={copy}
           >
             <Icon
-              name={message.includes("copied") ? "check" : "copy"}
+              name={copiedUrl === shortUrl ? "check" : "copy"}
               size={18}
             />
           </button>
