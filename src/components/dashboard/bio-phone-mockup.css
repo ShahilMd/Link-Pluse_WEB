@@ -1,0 +1,81 @@
+/* DaisyUI phone mockup — official phone-only source (MIT).
+ * https://raw.githubusercontent.com/saadeghi/daisyui/refs/heads/master/packages/daisyui/src/components/mockup.css
+ * Reused without importing the global DaisyUI theme.
+ */
+.mockup-phone {
+  @layer daisyui.l1.l2.l3 {
+    display: inline-grid;
+    justify-items: center;
+    border: 5px solid #6b6b6b;
+    border-radius: 65px;
+    background-color: #000;
+    padding: 6px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 462px;
+    aspect-ratio: 462 / 978;
+    @supports (corner-shape: superellipse(1.45)) {
+      border-radius: 90px;
+      corner-shape: superellipse(1.45);
+    }
+  }
+}
+.mockup-phone-camera {
+  @layer daisyui.l1.l2.l3 {
+    grid-column: 1/1;
+    grid-row: 1/1;
+    background: #000;
+    height: 3.7%;
+    width: 28%;
+    border-radius: 17px;
+    z-index: 1;
+    margin-top: 3%;
+  }
+}
+.mockup-phone-display {
+  @layer daisyui.l1.l2.l3 {
+    border-radius: 54px;
+    grid-column: 1/1;
+    grid-row: 1/1;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    @supports (corner-shape: superellipse(1.87)) {
+      border-radius: 101px;
+      corner-shape: superellipse(1.87);
+    }
+    & > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
+/* Fit the official frame to this smaller editor panel and keep its display scrollable. */
+.bio-phone-preview.mockup-phone {
+  display: grid;
+  max-width: 274px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  border-radius: 14.1% / 6.65%;
+}
+
+.bio-phone-preview .mockup-phone-camera {
+  pointer-events: none;
+}
+
+.bio-phone-preview .mockup-phone-display {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 12.3% / 5.65%;
+}
+
+@supports (corner-shape: superellipse(1.45)) {
+  .bio-phone-preview.mockup-phone {
+    border-radius: 19.5% / 9.2%;
+  }
+  .bio-phone-preview .mockup-phone-display {
+    border-radius: 23% / 10.6%;
+  }
+}

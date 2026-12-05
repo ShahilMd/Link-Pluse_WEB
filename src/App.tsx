@@ -2,6 +2,7 @@ import { Icon } from "./components/Icons";
 import { ProductPreview } from "./components/ProductPreview";
 import { FrameRow } from "./components/FrameRow";
 import { HeroDither } from "./components/HeroDither";
+import { Highlighter } from "./components/ui/highlighter";
 import {
   Header,
   StartButton,
@@ -37,7 +38,12 @@ export default function App() {
               <h1 id="hero-title">
                 Create more.
                 <br />
-                Make every <span className="hero-accent">click count.</span>
+                Make every{" "}
+                <span className="hero-accent">
+                  <Highlighter action="underline" color="blue">
+                    click count.
+                  </Highlighter>
+                </span>
               </h1>
               <p>
                 One beautiful bio page, smarter links that open in apps, and

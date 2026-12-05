@@ -1,0 +1,96 @@
+import { parseDraftUrl } from "./overview-model";
+import { canUseBioTheme, getBioTheme, type BioThemeId } from "./bio-themes";
+
+export const BIO_BLOCK_TYPES = ["link", "header", "text", "image", "video_embed", "social_icons", "divider"] as const;
+export type BioBlockType = (typeof BIO_BLOCK_TYPES)[number];
+export const SOCIAL_PLATFORMS = ["instagram", "youtube", "tiktok", "x", "facebook", "spotify", "telegram", "whatsapp", "email", "website"] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+export const VIDEO_PROVIDERS = ["youtube", "instagram", "tiktok"] as const;
+export type VideoProvider = (typeof VIDEO_PROVIDERS)[number];
+export type BioBlock = {
+  id: string;
+  type: BioBlockType;
+  is_visible: boolean;
+  title: string;
+  url: string;
+  text: string;
+  thumbnail: string;
+  style: "normal" | "featured";
+  image_url: string;
+  alt: string;
+  link_url: string;
+  provider: VideoProvider;
+  video_url: string;
+};
+export type BioSocial = { id: string; platform: SocialPlatform; url: string };
+export type BioDraft = {
+  username: string;
+  display_name: string;
+  bio: string;
+  avatar_url: string;
+  seo_title: string;
+  seo_description: string;
+  preset: BioThemeId;
+  socials: BioSocial[];
+  blocks: BioBlock[];
+};
+
+export function emptyBioDraft(): BioDraft {
+  return { username: "", display_name: "", bio: "", avatar_url: "", seo_title: "", seo_description: "", preset: "midnight", socials: [], blocks: [] };
+}
+export function newBioBlock(type: BioBlockType, id: string): BioBlock {
+  return { id, type, is_visible: true, title: "", url: "", text: "", thumbnail: "", style: "normal", image_url: "", alt: "", link_url: "", provider: "youtube", video_url: "" };
+}
+export function moveBioBlock(blocks: BioBlock[], id: string, direction: -1 | 1) {
+  const index = blocks.findIndex(block => block.id === id);
+  const next = index + direction;
+  if (index < 0 || next < 0 || next >= blocks.length) return blocks;
+  const result = [...blocks];
+  [result[index], result[next]] = [result[next], result[index]];
+  return result;
+}
+export function bioBlockLabel(block: BioBlock) {
+  if (block.type === "link") return block.title.trim() || "Untitled link";
+  if (block.type === "header") return block.text.trim() || "Section heading";
+  if (block.type === "text") return block.text.trim() || "Text block";
+  if (block.type === "image") return block.alt.trim() || "Image";
+  if (block.type === "video_embed") return block.provider.charAt(0).toUpperCase() + block.provider.slice(1) + " video";
+  return block.type === "social_icons" ? "Social icons" : "Divider";
+}
+
+const RESERVED_USERNAMES = new Set(["admin", "api", "app", "assets", "dashboard", "docs", "favicon", "health", "login", "logout", "opengraph", "pricing", "robots", "r", "settings", "signup", "sitemap", "static", "support", "u", "well-known", "about", "analytics", "bio", "blog", "campaigns", "events", "help", "links", "mail", "me", "privacy", "status", "terms", "www"]);
+const validText = (value: string, max: number, required = false) => (!required || !!value.trim()) && value.trim().length <= max;
+const optionalUrl = (value: string) => !value.trim() || !!parseDraftUrl(value);
+export function socialUrl(platform: SocialPlatform, value: string) {
+  const trimmed = value.trim();
+  if (trimmed.length > 2048) return null;
+  if (platform === "email") {
+    const address = trimmed.replace(/^mailto:/i, "");
+    return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address) ? `mailto:${address}` : null;
+  }
+  return parseDraftUrl(trimmed);
+}
+export type BioValidation = { ok: true; draft: BioDraft } | { ok: false; tab: "profile" | "content" | "appearance"; message: string; blockId?: string };
+export function validateBioDraft(draft: BioDraft, plan?: string): BioValidation {
+  const username = draft.username.trim().toLowerCase();
+  // Blank handles are allowed in a local draft. Availability is authoritative only on the backend.
+  if (username && !/^[a-z0-9_.]{3,30}$/.test(username)) return { ok: false, tab: "profile", message: "Use 3–30 letters, numbers, periods or underscores for your username." };
+  if (RESERVED_USERNAMES.has(username)) return { ok: false, tab: "profile", message: "This username is reserved. Choose another." };
+  for (const [field, max] of [["display_name", 60], ["bio", 160], ["seo_title", 70], ["seo_description", 160]] as const) {
+    if (!validText(draft[field], max)) return { ok: false, tab: "profile", message: `Keep ${field.replaceAll("_", " ")} within ${max} characters.` };
+  }
+  if (!optionalUrl(draft.avatar_url)) return { ok: false, tab: "profile", message: "Use a valid HTTP or HTTPS avatar URL." };
+  if (draft.socials.length > 8 || draft.socials.some(social => !socialUrl(social.platform, social.url))) return { ok: false, tab: "profile", message: "Use up to eight valid social destinations, including a valid email address for email." };
+  if (!canUseBioTheme(getBioTheme(draft.preset), plan)) return { ok: false, tab: "appearance", message: "Choose a theme available for your current plan." };
+  if (draft.blocks.length > 50 || draft.blocks.filter(block => block.type === "social_icons").length > 1) return { ok: false, tab: "content", message: "Use at most 50 blocks and one social icons block." };
+  for (const block of draft.blocks) {
+    const invalid =
+      block.type === "link" ? !validText(block.title, 120, true) || !parseDraftUrl(block.url) || !optionalUrl(block.thumbnail) :
+      block.type === "header" ? !validText(block.text, 120, true) :
+      block.type === "text" ? !validText(block.text, 300, true) :
+      block.type === "image" ? !parseDraftUrl(block.image_url) || !validText(block.alt, 300, true) || !optionalUrl(block.link_url) :
+      block.type === "video_embed" ? !parseDraftUrl(block.video_url) : false;
+    if (invalid) return { ok: false, tab: "content", blockId: block.id, message: `Complete the required text and valid URLs for “${bioBlockLabel(block).slice(0, 55)}”.` };
+  }
+  return { ok: true, draft: { ...draft, username, display_name: draft.display_name.trim(), bio: draft.bio.trim(), seo_title: draft.seo_title.trim(), seo_description: draft.seo_description.trim(), avatar_url: draft.avatar_url.trim() ? parseDraftUrl(draft.avatar_url)! : "", socials: draft.socials.map(social => ({ ...social, url: socialUrl(social.platform, social.url)! })) } };
+}
