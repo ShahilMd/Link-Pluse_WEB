@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { AlertCircle, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { DashboardSidebar } from "./components/dashboard/DashboardSidebar";
 import { OverviewPage } from "./components/dashboard/OverviewPage";
 import { SmartLinksPage } from "./components/dashboard/SmartLinksPage";
-import { BioPageEditor } from "./components/dashboard/BioPageEditor";
+import { BioPageWorkspace } from "./components/dashboard/BioPageWorkspace";
 import { CampaignsPage } from "./components/dashboard/CampaignsPage";
+import { SettingsPage } from "./components/dashboard/SettingsPage";
+import { DEFAULT_DASHBOARD_PREFERENCES } from "./components/dashboard/settings-model";
 import { AnalyticsPage } from "./components/dashboard/AnalyticsPage";
-import { assignCampaignLinks, ungroupCampaignLinks, type CampaignDraft } from "./components/dashboard/campaigns-model";
-import { emptyBioDraft } from "./components/dashboard/bio-model";
-import type { LinkDraft, LinkDraftFields } from "./components/dashboard/smart-links-model";
 import { Button } from "./components/ui/button";
-import { AlertCircle } from "lucide-react";
+import { BrandLoader, BrandSpinner } from "./components/ui/brand-loader";
 import { getDashboardSection } from "./components/dashboard/navigation";
 import { getAccount, signOut, type Account } from "./lib/auth-client";
 import { toast } from "./lib/toast";
@@ -30,37 +29,12 @@ export function DashboardPage() {
   const [account, setAccount] = useState<Account>();
   const [accountError, setAccountError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [retryingAccount, setRetryingAccount] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [linkDraft, setLinkDraft] = useState("");
-  const [linkDrafts, setLinkDrafts] = useState<LinkDraft[]>([]);
-  const [bioDraft, setBioDraft] = useState(emptyBioDraft);
-  const [savedBioDraft, setSavedBioDraft] = useState(emptyBioDraft);
-  const [campaigns, setCampaigns] = useState<CampaignDraft[]>([]);
+  const [linkDraftAlias, setLinkDraftAlias] = useState("");
+  const [preferences, setPreferences] = useState(DEFAULT_DASHBOARD_PREFERENCES);
 
-  function saveCampaign(name: string, selectedIds: string[], id?: string) {
-    const campaignId = id ?? crypto.randomUUID();
-    if (id) setCampaigns(previous => previous.map(campaign => campaign.id === id ? { ...campaign, name } : campaign));
-    else {
-      const newCampaign = { id: campaignId, name, createdAt: new Date().toISOString() };
-      setCampaigns(previous => [newCampaign, ...previous]);
-    }
-    setLinkDrafts(previous => assignCampaignLinks(previous, campaignId, selectedIds));
-  }
-
-  function removeCampaign(id: string) {
-    setCampaigns(previous => previous.filter(campaign => campaign.id !== id));
-    setLinkDrafts(previous => ungroupCampaignLinks(previous, id));
-  }
-
-  function saveLinkDraft(fields: LinkDraftFields, id?: string) {
-    const timestamp = new Date().toISOString();
-    if (id) {
-      setLinkDrafts(previous => previous.map(draft => draft.id === id ? { ...draft, ...fields, updatedAt: timestamp } : draft));
-    } else {
-      const newDraft = { ...fields, id: crypto.randomUUID(), createdAt: timestamp, updatedAt: timestamp };
-      setLinkDrafts(previous => [newDraft, ...previous]);
-    }
-  }
   const section = getDashboardSection(path);
   const label = section?.label ?? "Page not found";
 
@@ -73,14 +47,39 @@ export function DashboardPage() {
         return;
       }
       setAccount(data);
+      setRetryingAccount(false);
       if (!data.profile) toast.warning("Creator profile unavailable", "Your session is active. Please try again later.");
     }).catch(() => {
       if (controller.signal.aborted) return;
       setAccountError(true);
+      setRetryingAccount(false);
       toast.error("Could not load your account", "Please try again.");
     });
     return () => controller.abort();
   }, [retry]);
+
+  // A session can change in another tab. Never retain that account's
+  // dashboard state after a detected identity change.
+  useEffect(() => {
+    if (!account) return;
+    let controller: AbortController | undefined;
+    const revalidate = () => {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      getAccount(current.signal).then(fresh => {
+        if (current.signal.aborted) return;
+        if (!fresh) { window.location.replace("/login"); return; }
+        if (fresh.user.email !== account.user.email || (fresh.profile && account.profile && fresh.profile.id !== account.profile.id)) {
+          window.location.reload();
+        } else {
+          setAccount(fresh);
+        }
+      }).catch(() => { /* Keep the last session state; private API calls fail closed. */ });
+    };
+    window.addEventListener("focus", revalidate);
+    return () => { window.removeEventListener("focus", revalidate); controller?.abort(); };
+  }, [account]);
 
   useEffect(() => {
     const update = () => setPath(window.location.pathname);
@@ -102,7 +101,13 @@ export function DashboardPage() {
     catch { toast.error("Could not sign out", "Please try again."); setSigningOut(false); }
   }
 
+  if (!account && !accountError) return <BrandLoader variant="page" label="Loading your workspace…" />;
+
   const common = { active: section?.id, account, onNavigate: navigate, onSignOut: logout, signingOut };
+  const profile = account?.profile;
+  const creatorUnavailable = retryingAccount
+    ? <BrandLoader label="Connecting your creator account…" />
+    : <p className="text-sm text-muted-foreground">Creator profile unavailable. Retry account connection.</p>;
   return (
     <div className="min-h-dvh bg-[#f8f9fb] text-foreground">
       <a href="#dashboard-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-white focus:p-3">Skip to dashboard content</a>
@@ -116,23 +121,25 @@ export function DashboardPage() {
               <span className="hidden text-muted-foreground/45 sm:inline" aria-hidden="true">/</span>
               <span className="truncate font-medium">{label}</span>
             </div>
-            <a href="/" className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-primary">Website <ArrowRight size={13} /></a>
+
           </header>
 
-          <section aria-label="Dashboard content" id="dashboard-main" tabIndex={-1} className="mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-8 sm:py-9">
-            {accountError && (
-              <div className="mb-5 flex justify-end"><Button variant="outline" onClick={() => { setAccountError(false); setRetry(value => value + 1); }}><AlertCircle /> Retry account connection</Button></div>
+          <section aria-label="Dashboard content" id="dashboard-main" tabIndex={-1} className={"mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-8 sm:py-9" + (section?.id === "bio" ? " flex flex-1 flex-col" : "")}>
+            {(accountError || (account && !account.profile)) && (
+              <div className="mb-5 flex justify-end"><Button variant="outline" disabled={retryingAccount} onClick={() => { setAccountError(false); setRetryingAccount(true); setRetry(value => value + 1); }}>{retryingAccount ? <><BrandSpinner size="sm" /> Connecting…</> : <><AlertCircle /> Retry account connection</>}</Button></div>
             )}
             {section?.id === "overview" ? (
-              <OverviewPage account={account} accountError={accountError} draft={linkDraft} onNavigate={navigate} onPrepareLink={destination => { setLinkDraft(destination); navigate("/dashboard/links"); }} />
+              <OverviewPage account={account} accountError={accountError} draft={linkDraft} draftAlias={linkDraftAlias} defaultRouting={preferences.smartRouting} onLinkCreated={() => { setLinkDraft(""); setLinkDraftAlias(""); }} onNavigate={navigate} onPrepareLink={(destination, alias) => { setLinkDraft(destination); setLinkDraftAlias(alias); navigate("/dashboard/links"); }} />
             ) : section?.id === "links" ? (
-              <SmartLinksPage initialDestination={linkDraft} drafts={linkDrafts} onSave={saveLinkDraft} onRemove={id => setLinkDrafts(previous => previous.filter(draft => draft.id !== id))} onClearDestination={() => setLinkDraft("")} />
+              profile ? <SmartLinksPage key={profile.id} defaultRouting={preferences.smartRouting} initialDestination={linkDraft} initialAlias={linkDraftAlias} verified={profile.email_verified} onClearDestination={() => { setLinkDraft(""); setLinkDraftAlias(""); }} /> : creatorUnavailable
             ) : section?.id === "bio" ? (
-              <BioPageEditor draft={bioDraft} saved={savedBioDraft} onChange={setBioDraft} onSave={draft => { setBioDraft(draft); setSavedBioDraft(draft); }} plan={account?.profile?.plan} />
+              profile ? <BioPageWorkspace key={profile.id} plan={profile.plan} verified={profile.email_verified} /> : creatorUnavailable
             ) : section?.id === "campaigns" ? (
-              <CampaignsPage campaigns={campaigns} links={linkDrafts} onSave={saveCampaign} onRemove={removeCampaign} onNavigate={navigate} />
+              profile ? <CampaignsPage key={profile.id} verified={profile.email_verified} onNavigate={navigate} /> : creatorUnavailable
             ) : section?.id === "analytics" ? (
-              <AnalyticsPage onNavigate={navigate} />
+              <AnalyticsPage onNavigate={navigate} defaultRange={preferences.analyticsRange} defaultIncludeBots={preferences.includeBots} />
+            ) : section?.id === "settings" ? (
+              <SettingsPage account={account} accountError={accountError} preferences={preferences} onSavePreferences={setPreferences} onNavigate={navigate} onSignOut={logout} signingOut={signingOut} />
             ) : (
               <>
                 <p className="mb-2 text-[11px] font-semibold tracking-[0.1em] uppercase text-primary">Your workspace</p>

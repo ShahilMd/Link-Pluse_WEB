@@ -48,7 +48,8 @@ export type StatusFilter = "all" | "active" | "disabled";
 
 export type LinkListRow = {
   id: string;
-  source: "draft" | "example";
+  source: "draft" | "example" | "live";
+  clicks?: number;
   title: string;
   destination: string;
   shortLabel: string;
@@ -75,4 +76,12 @@ export function filterLinkRows(rows: LinkListRow[], query: string, routing: Rout
     (routing === "all" || (routing === "smart" ? row.smart : !row.smart)) &&
     (!term || [row.title, row.destination, row.shortLabel].some(value => value.toLocaleLowerCase().includes(term)))
   ).sort((a, b) => sort === "name" ? a.title.localeCompare(b.title) : sort === "oldest" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+}
+
+/** A local suggestion, not an availability reservation. Server enforces uniqueness. */
+export function generateLinkAlias(): string {
+  const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const values = new Uint8Array(8);
+  crypto.getRandomValues(values);
+  return Array.from(values, value => alphabet[value % alphabet.length]).join("");
 }

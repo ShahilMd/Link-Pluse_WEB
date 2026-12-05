@@ -7,11 +7,16 @@ export default defineConfig(({ mode }) => {
   const port = Number(process.env.AUTH_PORT ?? env.AUTH_PORT ?? 3000)
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('AUTH_PORT must be a valid port.')
   const identityProxy = { target: `http://127.0.0.1:${port}`, changeOrigin: true }
+  // Only valid bio-handle paths may reach the SSR service. Vite also uses /@
+  // for its own modules (notably /@react-refresh, /@vite/client and /@fs/*).
+  const proxy = { '/api/auth': identityProxy, '/api/account': identityProxy, '/api/resource': identityProxy, '/api/public': identityProxy,
+    '^/(?:@|u/)[a-zA-Z0-9_.]{3,30}(?:/)?(?:\\?.*)?$': identityProxy }
   return {
     plugins: [react()],
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     },
-    server: { port: 5173, strictPort: true, proxy: { '/api/auth': identityProxy, '/api/account': identityProxy } },
+    server: { port: 5173, strictPort: true, proxy },
+    preview: { proxy },
   }
 })

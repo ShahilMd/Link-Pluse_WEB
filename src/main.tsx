@@ -8,12 +8,13 @@ import { AuthPage } from './AuthPage'
 const DashboardPage = lazy(() => import('./DashboardPage').then(module => ({ default: module.DashboardPage })))
 import { isDashboardPath } from './components/dashboard/navigation'
 import { AppToaster } from './components/AppToaster'
+import { BrandLoader } from './components/ui/brand-loader'
 
 if (window.location.pathname.replace(/\/+$/, '') === '/account') {
   window.history.replaceState(window.history.state, '', '/dashboard')
 }
 const path = window.location.pathname.replace(/\/+$/, '')
-const page = path === '/signup' ? <AuthPage mode="signup" /> : path === '/login' ? <AuthPage mode="login" /> : isDashboardPath(path) ? <Suspense fallback={<div role="status" className="grid min-h-dvh place-items-center text-sm text-muted-foreground">Loading workspace…</div>}><DashboardPage /></Suspense> : <App />
+const page = path === '/signup' ? <AuthPage mode="signup" /> : path === '/login' ? <AuthPage mode="login" /> : isDashboardPath(path) ? <Suspense fallback={<BrandLoader variant="page" label="Loading your workspace…" />}><DashboardPage /></Suspense> : <App />
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

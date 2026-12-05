@@ -25,12 +25,12 @@ function BreakdownCard({ title, description, icon, rows, total }: { title: strin
   </Card>;
 }
 
-export function AnalyticsPage({onNavigate}: {onNavigate:(path:string)=>void}) {
+export function AnalyticsPage({onNavigate, defaultRange = 30, defaultIncludeBots = false}: {onNavigate:(path:string)=>void; defaultRange?: AnalyticsRange; defaultIncludeBots?: boolean}) {
   const [preview,setPreview] = useState(false);
   const [scope,setScope] = useState<AnalyticsScope>("links");
-  const [range,setRange] = useState<AnalyticsRange>(30);
+  const [range,setRange] = useState<AnalyticsRange>(defaultRange);
   const [entity,setEntity] = useState("all");
-  const [includeBots,setIncludeBots] = useState(false);
+  const [includeBots,setIncludeBots] = useState(defaultIncludeBots);
   const filters: AnalyticsFilters = {scope,range,entity,includeBots};
   const report = useMemo(()=>preview?getExampleAnalytics({scope,range,entity,includeBots}):undefined,[preview,scope,range,entity,includeBots]);
   const isBio = scope==="bio";

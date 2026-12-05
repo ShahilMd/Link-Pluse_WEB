@@ -84,3 +84,12 @@
   --chart-4: #8b5cf6;
   --chart-5: #db2777;
 }
+
+/* Animate the normalized SVG contour, never rotate the logo itself. */
+@theme {
+  --animate-linkpulse-trace: linkpulse-trace 1.85s linear infinite;
+  @keyframes linkpulse-trace {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+  }
+}
