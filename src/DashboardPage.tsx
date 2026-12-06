@@ -33,6 +33,7 @@ export function DashboardPage() {
   const [signingOut, setSigningOut] = useState(false);
   const [linkDraft, setLinkDraft] = useState("");
   const [linkDraftAlias, setLinkDraftAlias] = useState("");
+  const [reportRevision, setReportRevision] = useState(0);
   const [preferences, setPreferences] = useState(DEFAULT_DASHBOARD_PREFERENCES);
 
   const section = getDashboardSection(path);
@@ -74,6 +75,7 @@ export function DashboardPage() {
           window.location.reload();
         } else {
           setAccount(fresh);
+          setReportRevision(value => value + 1);
         }
       }).catch(() => { /* Keep the last session state; private API calls fail closed. */ });
     };
@@ -129,7 +131,7 @@ export function DashboardPage() {
               <div className="mb-5 flex justify-end"><Button variant="outline" disabled={retryingAccount} onClick={() => { setAccountError(false); setRetryingAccount(true); setRetry(value => value + 1); }}>{retryingAccount ? <><BrandSpinner size="sm" /> Connecting…</> : <><AlertCircle /> Retry account connection</>}</Button></div>
             )}
             {section?.id === "overview" ? (
-              <OverviewPage account={account} accountError={accountError} draft={linkDraft} draftAlias={linkDraftAlias} defaultRouting={preferences.smartRouting} onLinkCreated={() => { setLinkDraft(""); setLinkDraftAlias(""); }} onNavigate={navigate} onPrepareLink={(destination, alias) => { setLinkDraft(destination); setLinkDraftAlias(alias); navigate("/dashboard/links"); }} />
+              <OverviewPage key={profile?.id ?? "unavailable"} refreshRevision={reportRevision} account={account} accountError={accountError} draft={linkDraft} draftAlias={linkDraftAlias} defaultRouting={preferences.smartRouting} onLinkCreated={() => { setLinkDraft(""); setLinkDraftAlias(""); }} onNavigate={navigate} onPrepareLink={(destination, alias) => { setLinkDraft(destination); setLinkDraftAlias(alias); navigate("/dashboard/links"); }} />
             ) : section?.id === "links" ? (
               profile ? <SmartLinksPage key={profile.id} defaultRouting={preferences.smartRouting} initialDestination={linkDraft} initialAlias={linkDraftAlias} verified={profile.email_verified} onClearDestination={() => { setLinkDraft(""); setLinkDraftAlias(""); }} /> : creatorUnavailable
             ) : section?.id === "bio" ? (
@@ -137,7 +139,7 @@ export function DashboardPage() {
             ) : section?.id === "campaigns" ? (
               profile ? <CampaignsPage key={profile.id} verified={profile.email_verified} onNavigate={navigate} /> : creatorUnavailable
             ) : section?.id === "analytics" ? (
-              <AnalyticsPage onNavigate={navigate} defaultRange={preferences.analyticsRange} defaultIncludeBots={preferences.includeBots} />
+              profile ? <AnalyticsPage key={profile.id} ownerKey={profile.id} refreshRevision={reportRevision} onNavigate={navigate} defaultRange={preferences.analyticsRange} defaultIncludeBots={preferences.includeBots} /> : creatorUnavailable
             ) : section?.id === "settings" ? (
               <SettingsPage account={account} accountError={accountError} preferences={preferences} onSavePreferences={setPreferences} onNavigate={navigate} onSignOut={logout} signingOut={signingOut} />
             ) : (

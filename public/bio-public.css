@@ -44,7 +44,7 @@ body{margin:0;font-family:Geist,system-ui,sans-serif}
 .bio-player iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#111}
 .bio-player[data-portrait] iframe{aspect-ratio:9/16;max-width:360px;margin:auto}
 .bio-footer{margin-top:auto;padding-top:3rem;text-align:center}
-.bio-footer a{color:inherit;display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;text-decoration:none}
+.bio-footer-brand{color:inherit;display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;text-decoration:none}
 .bio-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .bio-error{min-height:100vh;max-width:440px;margin:auto;padding:5rem 1.5rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#172033;gap:16px}
 .bio-error h1{font-size:1.9rem;line-height:1.2;letter-spacing:-.04em;margin:0}
@@ -54,3 +54,11 @@ body{margin:0;font-family:Geist,system-ui,sans-serif}
 .bio-error .bio-error-action{padding:14px 24px;background:#255de8;color:white;border-radius:10px;font-weight:600}
 @media(hover:hover){.bio-button:hover{filter:brightness(.96);transform:translateY(-2px)}.bio-footer a:hover,.bio-error a:hover{text-decoration:underline}}
 @media(prefers-reduced-motion:reduce){.bio-button{transition:none}}
+
+/* Inert local preview surfaces use the same dimensions and theme tokens. */
+.bio-media-placeholder{display:grid;place-items:center;padding:8px;text-align:center;font-size:.75rem;background:var(--lp-btn-bg);color:var(--lp-btn-text);border:1px dashed currentColor;overflow:hidden}
+.bio-thumbnail.bio-media-placeholder{font-size:.625rem}
+.bio-image.bio-media-placeholder{display:grid;min-height:120px}
+.bio-preview-trigger{display:grid;place-items:center;cursor:default}
+.bio-page[data-preview] .bio-button{cursor:default;pointer-events:none}
+.bio-empty{border:1px dashed currentColor;border-radius:var(--lp-radius);padding:16px;opacity:.75}

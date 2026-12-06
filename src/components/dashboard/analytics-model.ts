@@ -1,8 +1,6 @@
-export type AnalyticsScope = "links" | "campaigns" | "bio";
-export type AnalyticsRange = 7 | 30 | 90;
-export type AnalyticsFilters = { scope: AnalyticsScope; range: AnalyticsRange; entity: string; includeBots: boolean };
-export type Breakdown = { label: string; value: number };
-export type DailyPoint = { date: string; primary: number; secondary: number };
+import type { Breakdown, DailyPoint, ReportFilters } from "@/lib/analytics-client";
+export type { AnalyticsScope, AnalyticsRange, Breakdown, DailyPoint } from "@/lib/analytics-client";
+export type AnalyticsFilters = ReportFilters;
 
 export const SAMPLE_LINKS = [
   { id: "video", label: "Latest video", campaign: "launch" },
@@ -22,10 +20,10 @@ const ANCHOR = Date.UTC(2026, 10, 30);
 const DAY = 86400000;
 const dateFormatter = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export function formatSampleDate(date: string) { return dateFormatter.format(new Date(date + "T00:00:00Z")); }
+export function formatReportDate(date: string) { return dateFormatter.format(new Date(date + "T00:00:00Z")); }
 
 function bucket(map: Map<string, number>, label: string, value: number) { map.set(label, (map.get(label) || 0) + value); }
-function ordered(map: Map<string, number>): Breakdown[] { return [...map].map(([label,value]) => ({label,value})).sort((a,b) => b.value-a.value || a.label.localeCompare(b.label)); }
+function ordered(map: Map<string, number>): Breakdown[] { return [...map].map(([label,value]) => ({key:label,label,value})).sort((a,b) => b.value-a.value || a.label.localeCompare(b.label)); }
 
 /** A deterministic, synthetic dataset. No user events or network requests are read. */
 export function getExampleAnalytics(filters: AnalyticsFilters) {
@@ -61,7 +59,7 @@ export function getExampleAnalytics(filters: AnalyticsFilters) {
           const botClicks = (dayIndex+linkIndex+sourceIndex)%3;
           const android = Math.floor(clicks*0.35), ios = Math.floor(clicks*0.25);
           const total = clicks + (includeBots ? botClicks : 0);
-          knownBots += botClicks; androidIntent += android; iosInterstitial += ios; web += total-android-ios;
+          knownBots += botClicks; androidIntent += android; iosInterstitial += ios; web += clicks-android-ios;
           point.primary += total;
           point.secondary += android+ios;
           bucket(sources,source,total);
@@ -98,3 +96,6 @@ export function exampleAnalyticsCsv(filters: AnalyticsFilters, report: ExampleAn
   ];
   return rows.map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
+
+export const analyticsNumber = new Intl.NumberFormat("en");
+export const formatRate = (value: number | null) => value === null ? "—" : `${value.toFixed(1)}%`;

@@ -22,7 +22,7 @@ import { useBioLinkReferences } from "./bio-link-references";
 import { canUseBioTheme, type BioTheme } from "./bio-themes";
 import { bioBlockLabel, moveBioBlock, newBioBlock, SOCIAL_PLATFORMS, VIDEO_PROVIDERS, validateBioDraft, type BioBlock, type BioBlockType, type BioDraft, type BioSocial, type SocialPlatform } from "./bio-model";
 
-type Props = { draft: BioDraft; saved: BioDraft; onChange: Dispatch<SetStateAction<BioDraft>>; onSave: (draft: BioDraft, publish: boolean) => Promise<void>; plan?: string; themes: BioTheme[]; busy: boolean; blocked: boolean; status?: "draft" | "published"; claimed: boolean; hasOverrides: boolean; onUnpublish: () => Promise<void> };
+type Props = { draft: BioDraft; saved: BioDraft; onChange: Dispatch<SetStateAction<BioDraft>>; onSave: (draft: BioDraft, publish: boolean) => Promise<void>; plan?: string; themes: BioTheme[]; busy: boolean; blocked: boolean; status?: "draft" | "published"; claimed: boolean; overrides?: Record<string, unknown>; onUnpublish: () => Promise<void> };
 type Tab = "profile" | "content" | "appearance";
 const tabs: { id: Tab; title: string; icon: LucideIcon }[] = [
   { id: "profile", title: "Profile", icon: CircleUserRound },
@@ -188,7 +188,7 @@ function AppearanceEditor({ draft, plan, themes, onChange }: Pick<Props,"draft"|
   </Card>;
 }
 
-export function BioPageEditor({ draft, saved, onChange, onSave, plan, themes, busy, blocked, status, claimed, hasOverrides, onUnpublish }: Props) {
+export function BioPageEditor({ draft, saved, onChange, onSave, plan, themes, busy, blocked, status, claimed, overrides, onUnpublish }: Props) {
   const [tab, setTab] = useState<Tab>(claimed ? "content" : "profile");
   const [selected, setSelected] = useState<string | null>(null);
   const links = useBioLinkReferences(draft.blocks);
@@ -222,7 +222,7 @@ export function BioPageEditor({ draft, saved, onChange, onSave, plan, themes, bu
       <div className="flex flex-wrap items-center gap-2">{status === "published" ? <Button variant="outline" disabled={blocked} onClick={() => void onUnpublish()}><Globe2/> Unpublish</Button> : <Button variant="outline" disabled={blocked} onClick={() => save(true)}><Globe2/> Publish page</Button>}<Button size="lg" onClick={() => save()} disabled={blocked || (!dirty && claimed)}>{busy ? <><BrandSpinner size="sm"/> Saving…</> : <><Save/> {status === "published" ? "Save changes" : "Save draft"}</>}</Button></div>
     </div>
     <Card className="gap-0 border-[#dce5fa] bg-[#f5f8ff] py-0 shadow-none"><CardContent className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5"><div className="flex min-w-0 items-center gap-2.5"><span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#dce5fa] bg-white text-primary"><Link2 size={16}/></span><div className="min-w-0"><p className="break-all text-sm font-semibold">{publishedPath || "/@" + (draft.username || "username")}</p><p className="mt-0.5 text-xs text-muted-foreground">{status === "published" ? "Your published page is live. Unsaved edits stay in this editor." : claimed ? "Username reserved. Page is not published." : "Username is reserved when you save."}</p></div></div><div className="flex flex-wrap items-center gap-2"><Badge variant="secondary" className="bg-white">{dirty ? "Unsaved changes" : claimed ? "Saved" : "Not claimed"}</Badge>{publishedPath && <><Button variant="outline" size="sm" onClick={() => void copyPublicPage()}><Copy/> Copy link</Button><a className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-2 text-xs font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary" href={publishedPath} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/> View page</a></>}</div></CardContent></Card>
-    {hasOverrides && <p className="text-xs text-muted-foreground">Your existing custom theme overrides are retained until you choose another preset. Preview shows the base preset.</p>}
+    {overrides && Object.keys(overrides).length > 0 && <p className="text-xs text-muted-foreground">Your custom theme overrides are retained and previewed until you choose another preset.</p>}
     {status === "published" && <p className="text-xs text-muted-foreground">Saved changes update your published page together.</p>}
     <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <fieldset disabled={busy} className="m-0 min-w-0 space-y-4 border-0 p-0">
@@ -233,7 +233,7 @@ export function BioPageEditor({ draft, saved, onChange, onSave, plan, themes, bu
         {tab === "content" && <ContentEditor draft={draft} links={links} onChange={onChange} selected={selected} onSelect={setSelected}/>}
         {tab === "appearance" && <AppearanceEditor draft={draft} themes={themes} plan={plan} onChange={onChange}/>}
       </fieldset>
-      <BioPagePreview draft={{...draft,blocks:draft.blocks.map(block=>{const link=block.type === "smart_link_ref" && block.short_link_id !== null ? links.get(block.short_link_id) : undefined;return block.type==="smart_link_ref" && link ? {...block,title:link.title||link.short_code} : block;})}} themes={themes}/>
+      <BioPagePreview draft={draft} themes={themes} links={links} plan={plan} overrides={draft.preset === saved.preset ? overrides : undefined}/>
     </div>
   </div>;
 }

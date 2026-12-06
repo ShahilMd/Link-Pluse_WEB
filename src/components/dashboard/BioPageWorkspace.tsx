@@ -62,6 +62,6 @@ export function BioPageWorkspace({plan,verified}:{plan?:string;verified:boolean}
   return <div className="space-y-4">
     {!verified&&<p className="text-sm text-muted-foreground">Verify your email before saving or publishing.</p>}
     {(uncertain||error)&&<div className="rounded-lg border border-border bg-white p-4"><p className="text-sm font-medium">{uncertain?"Your saved Bio page changed. Reload it before continuing.":error}</p><p className="mt-1 text-xs text-muted-foreground">Your current edits are retained until you choose to discard them.</p><Button className="mt-3" variant="outline" disabled={busy} onClick={()=>{if(window.confirm("Discard unsaved edits and reload the saved bio page?"))reload();}}>Reload saved version</Button></div>}
-    <BioPageEditor key={resetVersion} draft={draft} saved={profile?.draft??emptyBioDraft()} onChange={setDraft} onSave={save} onUnpublish={unpublish} plan={plan} themes={themes} busy={busy} blocked={busy||!verified||uncertain||!!error} status={profile?.status} claimed={!!profile} hasOverrides={!!profile&&Object.keys(profile.overrides).length>0}/>
+    <BioPageEditor key={resetVersion} draft={draft} saved={profile?.draft??emptyBioDraft()} onChange={setDraft} onSave={save} onUnpublish={unpublish} plan={plan} themes={themes} busy={busy} blocked={busy||!verified||uncertain||!!error} status={profile?.status} claimed={!!profile} overrides={profile?.overrides}/>
   </div>;
 }
