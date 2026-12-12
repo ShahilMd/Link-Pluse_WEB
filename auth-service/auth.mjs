@@ -32,6 +32,6 @@ export const config = readConfig({ ...emailEnv, ...process.env });
 export const pool = new Pool({
   connectionString: config.databaseURL,
   connectionTimeoutMillis: 5000,
-  max: 10,
+  max: process.env.VERCEL === "1" ? 2 : 10,
 });
 export const auth = createAuth(config, pool);

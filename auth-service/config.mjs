@@ -77,6 +77,7 @@ export function readConfig(env) {
     trustedProxyIP,
     host: env.AUTH_BIND_HOST ?? "127.0.0.1",
     databaseURL: env.AUTH_DATABASE_URL,
+    rateLimitStorage: env.VERCEL === "1" ? "database" : "memory",
     secret: env.BETTER_AUTH_SECRET,
     resend: resendKey ? { apiKey: resendKey, from: resendFrom } : null,
     google: env.GOOGLE_CLIENT_ID

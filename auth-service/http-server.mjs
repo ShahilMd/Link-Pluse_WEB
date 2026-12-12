@@ -12,22 +12,14 @@ function json(res, status, body) {
   });
   res.end(JSON.stringify(body));
 }
-export function createIdentityServer(auth, config) {
+export function createIdentityHandler(auth, config, { clientIp = getClientIp } = {}) {
   const authHandler = toNodeHandler(auth);
   const trustedOrigins = new Set([config.baseURL, config.frontendOrigin]);
-  const server = createServer(async (req, res) => {
+  return async (req, res) => {
     try {
       // Only an explicitly trusted reverse proxy may supply the client IP.
       // Always overwrite the private header before passing it to Better Auth.
-      const peer = req.socket.remoteAddress?.replace(/^::ffff:/, "");
-      const forwarded = req.headers["x-forwarded-for"];
-      req.headers["x-linkpulse-client-ip"] =
-        peer &&
-        peer === config.trustedProxyIP &&
-        typeof forwarded === "string" &&
-        isIP(forwarded.trim())
-          ? forwarded.trim()
-          : peer || "127.0.0.1";
+      req.headers["x-linkpulse-client-ip"] = clientIp(req, config);
       if (req.url?.startsWith("/api/resource")) {
         return await handleResource(req, res, auth, config, json);
       }
@@ -129,7 +121,20 @@ export function createIdentityServer(auth, config) {
         res.end();
       }
     }
-  });
+  };
+}
+
+function getClientIp(req, config) {
+  const peer = req.socket.remoteAddress?.replace(/^::ffff:/, "");
+  const forwarded = req.headers["x-forwarded-for"];
+  if (peer && peer === config.trustedProxyIP && typeof forwarded === "string" && isIP(forwarded.trim())) {
+    return forwarded.trim();
+  }
+  return peer || "127.0.0.1";
+}
+
+export function createIdentityServer(auth, config) {
+  const server = createServer(createIdentityHandler(auth, config));
   server.requestTimeout = 20000;
   server.headersTimeout = 10000;
   return server;
