@@ -23,11 +23,11 @@ function resolveRequestTarget(raw) {
 }
 
 async function createHandler() {
-  const { auth, config } = await import("../auth-service/auth.mjs");
+  const { auth, config, pool } = await import("../auth-service/auth.mjs");
   if (!config.baseURL.startsWith("https:") || !config.apiBaseURL.startsWith("https:")) {
     throw new Error("Set the public HTTPS origin and Render API origin before deploying identity.");
   }
-  return createIdentityHandler(auth, config, {
+  const handle = createIdentityHandler(auth, config, {
     clientIp(req) {
       // Vercel supplies this header at the edge. Standalone Node uses the
       // explicit trusted-proxy configuration instead.
@@ -37,6 +37,34 @@ async function createHandler() {
         : req.socket.remoteAddress || "127.0.0.1";
     },
   });
+  return { handle, pool };
+}
+
+// Log only a fixed category. Driver messages can contain connection details.
+function databaseFailure(error) {
+  const code = error?.code ?? error?.cause?.code;
+  if (code === "42P01" || code === "42703") return "schema-incomplete";
+  if (code === "28P01" || code === "28000" || code === "42501") return "access-rejected";
+  if (["ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH", "ECONNREFUSED", "ETIMEDOUT"].includes(code)) {
+    return "connection-unreachable";
+  }
+  if (["SELF_SIGNED_CERT_IN_CHAIN", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY", "ERR_TLS_CERT_ALTNAME_INVALID"].includes(code)) {
+    return "tls-verification-failed";
+  }
+  return "database-error";
+}
+
+async function reportAuthFailure(path, status, pool) {
+  let database = "reachable";
+  try {
+    await pool.query({
+      text: 'SELECT "key" FROM "auth_rate_limit" LIMIT 0',
+      query_timeout: 3000,
+    });
+  } catch (error) {
+    database = databaseFailure(error);
+  }
+  console.error("LinkPulse auth failure", { path, status, database });
 }
 
 export default async function handler(req, res) {
@@ -46,10 +74,10 @@ export default async function handler(req, res) {
     res.end();
     return;
   }
-  let handle;
+  let runtime;
   try {
     identityHandler ??= createHandler();
-    handle = await identityHandler;
+    runtime = await identityHandler;
   } catch {
     res.writeHead(503, {
       "Content-Type": "application/json; charset=utf-8",
@@ -61,5 +89,12 @@ export default async function handler(req, res) {
   req.url = target.replace(rewrittenBioPath, (_, route, username) =>
     route === "at" ? `/@${username}` : `/u/${username}`,
   );
-  return handle(req, res);
+  await runtime.handle(req, res);
+  const path = req.url.split("?", 1)[0];
+  if (
+    res.statusCode >= 400 &&
+    (path === "/api/auth/sign-in/social" || path === "/api/auth/jwks")
+  ) {
+    await reportAuthFailure(path, res.statusCode, runtime.pool);
+  }
 }
