@@ -1,4 +1,4 @@
-# Frontend API integration — FE-01 through FE-05
+# Frontend API integration — FE-01 through FE-06
 
 Source of truth: backend `FRONTEND_INTEGRATION.md`, actual FastAPI route/schema source,
 and generated OpenAPI (verified locally without connecting to a database).
@@ -33,7 +33,7 @@ This slice preserves the existing dashboard design and the identity service.
 | Campaign membership | Atomic campaign POST/PATCH | FE-03 integrated; persistent assignments |
 | Bio editor | Profile/theme reads + versioned document PUT | FE-04 integrated; live verification pending |
 | Public bio renderer | Published JSON + public beacons | FE-05 integrated, server-rendered HTML; live verification pending |
-| Overview / analytics | All report scopes exist | FE-06 pending |
+| Overview / analytics | All six report endpoints | FE-06 integrated; live verification pending |
 | Live CSV, billing, settings persistence | Missing | Not advertised as available |
 | Idempotency, shared quota/rate limits | Not implemented | No automatic mutation retries; launch gate |
 
@@ -80,8 +80,8 @@ Do not directly proxy private FastAPI endpoints to the browser.
   conflict and offers an explicit reload. Status-only updates use the same
   version check.
 - Existing phone/desktop preview is retained. Custom theme overrides are
-  preserved but not editable or previewed; external media remains a placeholder
-  in the editor. Unsaved edits are page-local and are lost on navigation.
+  preserved and previewed through the shared public renderer; external media
+  remains a placeholder in the editor. Override editing is not implemented. Unsaved edits are page-local and are lost on navigation.
 - Verification: `node scripts/test-bio-client.mjs`, campaign regression test,
   all 16 auth/bridge tests, production build and ESLint passed. Live authenticated
   testing is pending (local backend/auth ports unreachable). No live writes.
@@ -161,7 +161,7 @@ FE-05 public bio renderer and public analytics beacons implemented below.
   checks, third-party embedding and real database event counts remain pending.
   No backend schema/route changes or live DB writes made.
 
-Next slice: FE-06 — Overview and analytics API integration.
+FE-06 — Overview and analytics integration is documented below.
 
 ### FE-05 follow-up — Vite white-screen regression
 
@@ -218,5 +218,137 @@ from this environment.
   generic write wrapper. All eight variants round-trip in contract tests.
 - Validation: production build, ESLint, resource, Bio, Campaign, SSR, and
   Vite proxy tests passed; actual authenticated browser and database flows
-  remain unverified. CQ-04 (shared preview/public renderer), CQ-05 (chart
-  decomposition) and FE-06 (analytics UI) remain open.
+  remain unverified. CQ-04, CQ-05 and FE-06 are completed below.
+
+
+## CQ-04 — Shared Bio preview and public presentation
+
+- Extracted the eight block renderers, social icons, escaped profile markup,
+  validated theme tokens, and branding into `auth-service/bio-presentation.mjs`.
+  Both server-rendered public pages and the editor use this pure module and
+  `public/bio-public.css`; routing, metadata, analytics and public embeds remain
+  in the public page boundary.
+- The editor adapts its unsaved draft into the shared presentation contract,
+  resolves saved overrides with backend precedence, uses public smart-link
+  labels, and omits hidden blocks and known inactive references. Branding
+  matches plan permissions.
+- The existing phone and desktop frames contain a script-free sandboxed
+  document. Preview mode emits no navigable links, analytics hooks, or
+  third-party media URLs. Images use placeholders, avatars use initials,
+  and video controls are inert. Draft changes update the content without
+  reloading the frame or its stylesheet.
+- Verification: `node scripts/test-bio-preview.mjs` covers all presets and
+  block types, override precedence, reference filtering, escaping, shared
+  layout, branding, and sandbox restrictions. Compared 30 theme resolution
+  cases against the current backend's Python resolver. Production build,
+  ESLint, all five frontend regression scripts, public SSR and config tests
+  passed. Magic-link, OAuth and resource-bridge HTTP tests could not bind
+  loopback sockets in this environment (EPERM). Live authenticated browser
+  verification remains pending.
+
+
+## CQ-05 — Chart component decomposition
+
+- Decomposed the 2,112-line EvilCharts line chart into a 102-line compound
+  component, declarative configuration, series and option builders, a
+  dedicated lifecycle hook, event binding, animation loops, and typed
+  engine/state contracts. The existing chart import and compound child API
+  are unchanged.
+- Option construction now returns the actual series and their interaction
+  metadata together. Companion IDs are derived from emitted series rather
+  than reimplementing the glow/buffer/reveal rules in the React component.
+- Imperative event snapshots are published after React commits; selection
+  callbacks use the latest committed handler and run outside state updaters.
+  Renderer disposal unbinds events, disconnects observers, and clears the
+  instance-specific entrance state; animation effects cancel their frames.
+- Verification: `node scripts/test-line-chart.mjs` checks configuration,
+  series/axes/tooltip options, loading, the SVG renderer, pointer and brush
+  behavior, and event teardown. Compared 72 option combinations against
+  the original implementation; all match. Production build, ESLint and
+  the six frontend regression scripts passed. Live browser interaction
+  remains unverified. The pre-existing ECharts bundle-size warning remains.
+
+
+## FE-06 — Live overview and analytics
+
+- Connected all six existing read endpoints through the authenticated resource
+  bridge: overview, all/individual smart links, all/individual campaigns and
+  bio analytics. No new backend route, migration or database write.
+- Typed and validated report adapters use inclusive 7/30/90 Asia/Kolkata dates,
+  explicit known-bot filtering, ordered zero-filled daily data, stable breakdown
+  IDs (including separate unknown/Other), and backend totals. Malformed or
+  inconsistent reports fail with retryable UI rather than being replaced by
+  invented numbers.
+- Overview displays current link inventory, 30-day clicks and bio views, today's
+  and yesterday's clicks (no percentage when yesterday is zero), 7-day activity,
+  top three links and the routing estimate. Direct web redirects exclude bots;
+  estimates are never presented as confirmed opens.
+- Analytics retains opt-in example mode; live entity choices use the existing
+  paginated/searchable smart-link list and campaign list. Report filters update
+  independently of entity lookup. Both sources use the shared chart and accessible
+  daily table; only example mode enables the example CSV.
+- Campaign member pagination uses the numeric after_id cursor and pins to the
+  report dates; whole-scope totals and rankings do not change with member pages.
+  Current membership semantics are labeled. Bio shows unclaimed CTA, all current
+  blocks (including hidden/zero-click), nullable CTR/engagement, unattributed
+  clicks, and traffic dimensions based on views rather than block clicks.
+- Owner/filter/date/revision-keyed reports abort superseded requests, never
+  render results under a different filter key, and refresh on demand, on
+  navigation/remount after writes, after quick-link creation and on focus after
+  identity revalidation. There is no cross-owner shared report cache.
+- Verification: `node scripts/test-analytics-client.mjs` covers 30 combinations
+  of report scope, date range and bot policy plus overview, member paging, bio
+  edge cases, malformed responses, error handling and rendered tables. Compared
+  36 actual backend Python report model serializations against the frontend
+  adapter using synthetic SQL rows (no database). Production build, ESLint,
+  seven frontend regression scripts passed. Localhost services are unreachable;
+  real authenticated browser/API/SQL fixture comparison remains pending.
+
+FE-07 (live CSV and remaining settings) depends on backend implementation; do
+not enable unsupported controls or export example data as a live report.
+
+## Contract coverage audit — December 6, 2026
+
+Regenerated OpenAPI from the current backend application
+(`0dec2c9`, no database connection needed). It exposes 27 paths and 35
+method/path operations. All 27 resource operations match the resource bridge
+allowlist, and all three published-Bio operations match the public bridge.
+The public theme catalogue also matches `/api/public/themes`. The remaining
+five operations are intentionally backend-only: two health checks, the
+deep-link funnel beacon, and GET/HEAD short-code redirects.
+
+FE-01 through FE-06 are implemented at the code/contract level. The old
+profile and per-block write routes remain available but are intentionally
+not called by the frontend, which uses the versioned atomic document write.
+
+### Remaining frontend work with existing APIs
+
+- Paid Bio appearance customization: the backend accepts and validates
+  theme overrides (background, colors, button styles/radii and font).
+  The editor currently provides preset selection and preserves/previews
+  existing overrides; creating/editing overrides and contrast-validation
+  feedback still need UI work.
+- Optional Smart Link campaign shortcut: the create/PATCH schemas accept
+  `campaign_id`. Campaign management already provides assignment/moving/
+  ungrouping through atomic membership changes. Direct assignment from the
+  Smart Link form is a convenience gap, not missing campaign integration.
+
+### Backend dependencies and release verification
+
+- AN-03 / FE-07: authenticated CSV export consistent with report filters and
+  formula-injection protection. No export route exists in current OpenAPI.
+- Account-wide preference/profile settings, data export/deletion and billing
+  actions have no corresponding application API contracts. Current plan
+  read and sign-out work; preferences are tab-local.
+- AN-04 retention, shared rate limits, quotas, idempotency, error normalization
+  and guarded database HTTP/auth tests remain backend/operational work.
+  QR codes, custom domains, billing automation and media uploads are listed
+  as post-launch work in the v2 implementation plan.
+- The existing FE-01–06 acceptance checklist still needs authenticated
+  browser verification and recorded-click/visitor-device evidence.
+  Local frontend, identity and API ports (5173/3000/5001) were unreachable
+  from this session; no live database or account mutations were attempted.
+
+Recommended next backend slice: AN-03 CSV export; integrate it as FE-07
+when the contract is available. Paid Bio customization can proceed using
+the existing versioned document API independently.

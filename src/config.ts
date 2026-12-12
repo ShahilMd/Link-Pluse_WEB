@@ -27,13 +27,29 @@ export type Platform = (typeof platforms)[number];
 export function detectPlatform(url: URL): Platform {
   const h = url.hostname.toLowerCase();
   const is = (d: string) => h === d || h.endsWith("." + d);
-  if (is("youtube.com") || is("youtu.be")) return "YouTube";
-  if (is("instagram.com")) return "Instagram";
-  if (is("spotify.com")) return "Spotify";
-  if (is("tiktok.com")) return "TikTok";
-  if (is("whatsapp.com") || is("wa.me")) return "WhatsApp";
-  if (is("telegram.org") || is("t.me")) return "Telegram";
-  if (is("amazon.com") || is("amazon.in") || is("amzn.to")) return "Amazon";
-  if (is("x.com") || is("twitter.com")) return "X";
+  if (is("youtube.com") || is("youtu.be")) {
+    return "YouTube";
+  }
+  if (is("instagram.com")) {
+    return "Instagram";
+  }
+  if (is("spotify.com")) {
+    return "Spotify";
+  }
+  if (is("tiktok.com")) {
+    return "TikTok";
+  }
+  if (is("whatsapp.com") || is("wa.me")) {
+    return "WhatsApp";
+  }
+  if (is("telegram.org") || is("t.me")) {
+    return "Telegram";
+  }
+  if (is("amazon.com") || is("amazon.in") || is("amzn.to")) {
+    return "Amazon";
+  }
+  if (is("x.com") || is("twitter.com")) {
+    return "X";
+  }
   return "Website";
 }

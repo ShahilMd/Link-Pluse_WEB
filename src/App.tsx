@@ -33,21 +33,19 @@ export default function App() {
                 <span>
                   <Icon name="spark" size={14} />
                 </span>
-                The creator-first link platform
+                Link tools for creators
               </span>
               <h1 id="hero-title">
-                Create more.
+                One bio page.
                 <br />
-                Make every{" "}
                 <span className="hero-accent">
                   <Highlighter action="underline" color="blue">
-                    click count.
+                    Smarter links.
                   </Highlighter>
                 </span>
               </h1>
               <p>
-                One beautiful bio page, smarter links that open in apps, and
-                insights to understand your audience. All in one place.
+                Share links that can open in apps and see what people click.
               </p>
               <div className="hero-actions">
                 <StartButton />
@@ -55,12 +53,8 @@ export default function App() {
                   <span className="play-icon">
                     <Icon name="play" size={13} />
                   </span>
-                  See how it works
+                  See how smart links work
                 </a>
-              </div>
-              <div className="hero-note">
-                <Icon name="check" size={15} /> Free to start <i /> No code
-                needed
               </div>
             </div>
           </FrameRow>

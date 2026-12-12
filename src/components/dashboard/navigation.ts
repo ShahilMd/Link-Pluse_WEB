@@ -12,7 +12,7 @@ export type DashboardSectionId = DashboardSection["id"];
 
 export function getDashboardSection(pathname: string): DashboardSection | undefined {
   const path = pathname.replace(/\/+$/, "");
-  return DASHBOARD_SECTIONS.find(section => section.path === path);
+  return DASHBOARD_SECTIONS.find((section) => section.path === path);
 }
 
 export function isDashboardPath(pathname: string) {
@@ -22,5 +22,12 @@ export function isDashboardPath(pathname: string) {
 
 export function accountInitials(name: string, email: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  return (words.length ? words.slice(0, 2).map(word => Array.from(word)[0]).join("") : Array.from(email.trim())[0] || "?").toLocaleUpperCase();
+  return (
+    words.length
+      ? words
+          .slice(0, 2)
+          .map((word) => Array.from(word)[0])
+          .join("")
+      : Array.from(email.trim())[0] || "?"
+  ).toLocaleUpperCase();
 }

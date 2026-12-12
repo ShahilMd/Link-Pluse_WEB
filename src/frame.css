@@ -122,7 +122,6 @@
   border-radius: var(--frame-corner);
   overflow: hidden;
 }
-.preview-caption { border-radius: var(--frame-corner); }
 
 /* Every following section continues the same outer rails and junctions;
    keep its original content and vertical spacing inside the center cell. */

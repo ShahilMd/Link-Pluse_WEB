@@ -9,10 +9,9 @@ import {
   ShortLinkDemo,
 } from "./Demos";
 import { signupUrl, loginUrl, navLinks, platforms } from "../config";
-import { Highlighter } from "./ui/highlighter";
 
 export function StartButton({
-  children = "Create your page",
+  children = "Start free",
   className = "",
 }: {
   children?: ReactNode;
@@ -31,9 +30,8 @@ export function Header() {
     <>
       <div className="announcement">
         <i />
-        <span>Meet the link that goes further.</span>
         <a href="#app-routing">
-          Discover smart links <Icon name="arrow" size={13} />
+          See how smart links open apps <Icon name="arrow" size={13} />
         </a>
       </div>
       <header className="header">
@@ -53,7 +51,7 @@ export function Header() {
               <a className="login-link" href={loginUrl}>
                 Sign in
               </a>
-              <StartButton className="small-button">Get started</StartButton>
+              <StartButton className="small-button" />
             </div>
             <button
               type="button"
@@ -79,7 +77,7 @@ export function Header() {
                 </a>
               ))}
               <a href={loginUrl}>Sign in</a>
-              <StartButton>Get started</StartButton>
+              <StartButton />
             </nav>
           )}
         </FrameRow>
@@ -95,8 +93,7 @@ export function PlatformStrip() {
     >
       <div className="container platform-inner">
         <p>
-          Connect the places you <br />
-          <strong>already create.</strong>
+          Share links to the <strong>platforms you use.</strong>
         </p>
         <div className="platform-list">
           {platforms.slice(0, 7).map((p) => (
@@ -129,7 +126,7 @@ function SectionLabel({
 function FeatureList({
   items,
 }: {
-  items: { icon: string; title: string; body: string }[];
+  items: { icon: string; title: string; body: string; comingSoon?: boolean }[];
 }) {
   return (
     <div className="feature-list">
@@ -139,7 +136,10 @@ function FeatureList({
             <Icon name={i.icon} size={19} />
           </span>
           <span>
-            <strong>{i.title}</strong>
+            <strong>
+              {i.title}
+              {i.comingSoon && <span className="feature-coming-soon">Coming soon</span>}
+            </strong>
             <p>{i.body}</p>
           </span>
         </div>
@@ -152,15 +152,9 @@ export function ProblemSection() {
     <section className="section problem-section frame-section" id="app-routing">
       <div className="container">
         <div className="section-intro centered">
-          <SectionLabel icon="bolt">A better way to share</SectionLabel>
-          <h2>
-            Don’t let a browser stand
-            <br className="desktop-break" /> between you and your audience.
-          </h2>
+          <h2>How smart links open apps</h2>
           <p>
-            When a follower taps your link inside a social app, they can get
-            stuck in its built-in browser, signed out of the place they wanted
-            to go.
+            Links tapped inside social apps often open in a built-in browser.
           </p>
         </div>
         <div className="problem-grid">
@@ -172,8 +166,7 @@ export function ProblemSection() {
               <div>
                 <h3>Ordinary links</h3>
                 <p>
-                  Open a separate web session. Your audience may need to sign in
-                  again before they can like, follow, subscribe or shop.
+                  Visitors may need to sign in again to follow, like or shop.
                 </p>
               </div>
             </div>
@@ -184,15 +177,10 @@ export function ProblemSection() {
               <div>
                 <h3>LinkPulse smart links</h3>
                 <p>
-                  Help visitors reach the supported native app when possible,
-                  with a web fallback when it isn’t.
+                  Open a supported app when possible. Otherwise, open the website.
                 </p>
               </div>
             </div>
-            <p className="problem-bottom">
-              <Icon name="check" size={17} /> Less friction. More room for real
-              engagement.
-            </p>
           </div>
           <RoutingDemo />
         </div>
@@ -206,62 +194,62 @@ const features = [
     className: "smart-section",
     icon: "link",
     label: "Smart links",
-    heading: (
-      <>
-        Shorter links. <br />
-        Smoother journeys.
-      </>
-    ),
-    body: "Give every piece of content a shareable short link that helps people reach the right destination, in the app or on the web.",
+    heading: "Share shorter links",
+    body: "Turn long URLs into short links you can share anywhere.",
     list: [
       {
         icon: "bolt",
-        title: "App opening, built in",
-        body: "Route supported destinations to their native apps when available.",
+        title: "Open in apps",
+        body: "Send visitors to supported apps when possible.",
       },
       {
         icon: "link",
-        title: "Make links your own",
-        body: "Create memorable aliases instead of sharing long, messy URLs.",
+        title: "Custom aliases",
+        body: "Choose an ending people can remember.",
       },
       {
         icon: "shield",
-        title: "A reliable fallback",
-        body: "Keep your content reachable even when an app can’t open.",
+        title: "Web fallback",
+        body: "Send visitors to the website if the app can’t open.",
+      },
+      {
+        icon: "globe",
+        title: "QR codes and custom domains",
+        body: "Share scannable codes and use your own domain.",
+        comingSoon: true,
       },
     ],
-    button: "Start creating links",
+    button: "Create a smart link",
     visual: <ShortLinkDemo />,
-    caption: "Paste a URL. Preview your smart link.",
   },
   {
     id: "bio-pages",
     className: "bio-section",
     icon: "phone",
-    label: "Link-in-bio",
-    heading: (
-      <>
-        Your content. <br />
-        Your little corner
-        <br className="desktop-break" /> of the internet.
-      </>
-    ),
-    body: "Bring everything you make, sell and share into one creator page. Make it feel like you, then put one link in every bio.",
+    label: "Bio pages",
+    heading: "Put your content in one bio link",
+    body: "Share your videos, social profiles and favorite links from a single page.",
     list: [
       {
         icon: "palette",
-        title: "Designed for your identity",
-        body: "Choose a theme, arrange your content, and add your own colors.",
+        title: "Starter themes",
+        body: "Pick a look for your page.",
       },
       {
         icon: "grid",
-        title: "Room for everything",
-        body: "Showcase videos, socials, products and the links that matter.",
+        title: "Content blocks",
+        body: "Arrange your links, videos and images.",
       },
       {
         icon: "phone",
-        title: "Looks good on any screen",
-        body: "A lightweight, mobile-friendly page for your audience.",
+        title: "Mobile-friendly pages",
+        body: "Visitors can browse your page on their phones.",
+      },
+      {
+        icon: "palette",
+        title: "Advanced bio customization",
+        body: "Premium themes, custom colors, fonts, backgrounds and direct media uploads.",
+        comingSoon: true,
       },
     ],
     button: "Create your bio page",
@@ -271,32 +259,33 @@ const features = [
     id: "analytics",
     className: "analytics-section",
     icon: "chart",
-    label: "Creator analytics",
-    heading: (
-      <>
-        Know what clicks <br />
-        with your audience.
-      </>
-    ),
-    body: "See where attention comes from and which links people actually use. Spend less time guessing and more time creating what works.",
+    label: "Analytics",
+    heading: "See what people click",
+    body: "Track smart link clicks and bio page activity over time.",
     list: [
       {
         icon: "cursor",
-        title: "Follow every recorded tap",
-        body: "See clicks and page activity over time, broken down by link.",
+        title: "Clicks by link",
+        body: "Compare which links get the most clicks.",
       },
       {
         icon: "globe",
-        title: "Understand your traffic",
-        body: "Explore referring apps, devices and traffic sources.",
+        title: "Traffic sources",
+        body: "See where visitors come from and what devices they use.",
       },
       {
         icon: "trend",
-        title: "Learn from link routing",
+        title: "App and web routing",
         body: "See recorded app-open attempts and web fallbacks.",
       },
+      {
+        icon: "chart",
+        title: "CSV exports",
+        body: "Download reports for your own spreadsheets.",
+        comingSoon: true,
+      },
     ],
-    button: "Start tracking your links",
+    button: "Start free",
     visual: <AnalyticsShowcase />,
   },
 ];
@@ -324,12 +313,6 @@ export function FeatureSections() {
                 <Icon name={f.icon} size={160} />
               </span>
               {f.visual}
-              {f.caption && (
-                <span className="visual-caption">
-                  <Icon name="spark" size={14} />
-                  {f.caption}
-                </span>
-              )}
             </div>
           </div>
         </section>
@@ -342,15 +325,7 @@ export function GettingStarted() {
     <section className="section steps-section frame-section" id="how-it-works">
       <div className="container">
         <div className="section-intro centered">
-          <SectionLabel icon="spark">Simple by design</SectionLabel>
-          <h2>
-            From your first link to
-            <br className="desktop-break" /> your next milestone.
-          </h2>
-          <p>
-            No code. No complicated setup. Just a place to bring your online
-            world together.
-          </p>
+          <h2>How to get started</h2>
         </div>
         <div className="steps-grid">
           {[
@@ -358,19 +333,19 @@ export function GettingStarted() {
               num: "01",
               icon: "user",
               title: "Create your account",
-              body: "Start with a creator workspace that belongs to you.",
+              body: "Sign up with Google or an email link.",
             },
             {
               num: "02",
               icon: "palette",
-              title: "Make it yours",
-              body: "Add your favorite links, choose a theme, and create smart links.",
+              title: "Build your bio page",
+              body: "Choose a theme and add your content.",
             },
             {
               num: "03",
               icon: "diagonal",
-              title: "Share and grow",
-              body: "Put your page in your bio and learn what your audience taps.",
+              title: "Share your page",
+              body: "Add it to your social profiles and see what people click.",
             },
           ].map((s) => (
             <article className="step-card" key={s.num}>
@@ -386,7 +361,7 @@ export function GettingStarted() {
           ))}
         </div>
         <div className="center-action">
-          <StartButton>Get started for free</StartButton>
+          <StartButton />
         </div>
       </div>
     </section>
@@ -394,15 +369,19 @@ export function GettingStarted() {
 }
 const planFeatures = [
   [
-    "Your own creator bio page",
+    "A public bio page",
     "Smart short links",
-    "Starter themes and customization",
-    "Essential link and page analytics",
+    "Starter themes and content blocks",
+    "Link and bio page analytics",
+    "Link campaigns",
   ],
   [
     "Everything in Free",
-    "More smart links and design options",
-    "Expanded analytics and reporting",
+    "Higher smart link limits",
+    "Premium bio themes",
+    "Custom colors, backgrounds, fonts and button styles",
+    "Option to hide LinkPulse branding",
+    "More analytics reports",
     "CSV analytics exports",
   ],
 ];
@@ -411,12 +390,7 @@ export function Pricing() {
     <section className="section pricing-section frame-section" id="pricing">
       <div className="container">
         <div className="section-intro centered">
-          <SectionLabel icon="spark">Made for every stage</SectionLabel>
-          <h2>Start free. Grow at your pace.</h2>
-          <p>
-            Get the creator essentials first. Upgrade when you’re ready for
-            more.
-          </p>
+          <h2>Pricing</h2>
         </div>
         <div className="pricing-grid">
           {[false, true].map((paid, i) => (
@@ -424,23 +398,20 @@ export function Pricing() {
               className={"price-card " + (paid ? "featured" : "")}
               key={i}
             >
-              {paid && <span className="price-badge">Room to grow</span>}
               <div className="price-heading">
                 <span className="price-icon">
                   <Icon name={paid ? "spark" : "link"} size={23} />
                 </span>
                 <div>
-                  <h3>{paid ? "Creator" : "Free"}</h3>
-                  <p>
-                    {paid
-                      ? "More tools for your next chapter."
-                      : "Build your online presence."}
-                  </p>
+                  <h3>
+                    {paid ? "Creator" : "Free"}
+                    {paid && <span className="price-badge">Coming soon</span>}
+                  </h3>
                 </div>
               </div>
               <div className={"price-value " + (paid ? "planned" : "")}>
                 <strong>{paid ? "Premium" : "$0"}</strong>
-                <span>{paid ? "Planned upgrade" : "to get started"}</span>
+                {paid && <span>Pricing to be announced</span>}
               </div>
               <a
                 href={signupUrl}
@@ -448,11 +419,11 @@ export function Pricing() {
                   "button price-button " + (paid ? "primary" : "outline")
                 }
               >
-                {paid ? "Start with Free" : "Get started for free"}
+                {paid ? "Start with Free" : "Start free"}
                 <Icon name="arrow" size={17} />
               </a>
               <div className="price-divider" />
-              <h4>{paid ? "More creator control" : "Creator essentials"}</h4>
+              <h4>{paid ? "Planned Creator benefits" : "Included in Free"}</h4>
               <ul>
                 {planFeatures[i].map((f) => (
                   <li key={f}>
@@ -464,9 +435,6 @@ export function Pricing() {
             </article>
           ))}
         </div>
-        <p className="pricing-note">
-          Paid plan pricing and exact limits will be announced at launch.
-        </p>
       </div>
     </section>
   );
@@ -474,31 +442,27 @@ export function Pricing() {
 const faqs = [
   {
     q: "What is LinkPulse?",
-    a: "LinkPulse is a creator-first platform for smart short links, customizable link-in-bio pages and analytics. It brings your online content and link performance together in one place.",
+    a: "LinkPulse lets you publish a bio page, create smart links and track clicks.",
   },
   {
     q: "How do smart links work?",
-    a: "A smart link detects supported destinations and attempts to open the native app based on the visitor’s device and browser context. If the app isn’t available or opening is blocked, the destination remains accessible on the web.",
-  },
-  {
-    q: "Will every link always open in an app?",
-    a: "No. App opening depends on the destination, app availability, device settings and browser restrictions. LinkPulse provides a web fallback rather than guaranteeing an app open.",
+    a: "Smart links try to open supported apps. If the app is missing or the browser blocks it, visitors can open the website.",
   },
   {
     q: "Can I customize my bio page?",
-    a: "Yes. Add your profile, links and content blocks, choose from themes, and arrange what you share to reflect your own style.",
+    a: "Yes. Pick a starter theme and arrange your links, images and videos. Custom colors and direct uploads are coming soon.",
   },
   {
     q: "What analytics can I see?",
-    a: "LinkPulse is designed to report recorded link taps, bio page activity, traffic sources, devices and smart-link routing outcomes. App-open attempts are estimates of routing activity, not verified followers or sales.",
+    a: "See link clicks, bio page visits, traffic sources and devices. Routing reports count attempts to open apps.",
   },
   {
     q: "Can I use LinkPulse for free?",
-    a: "Yes. LinkPulse is a freemium product. Start with the free creator essentials. An optional paid plan with expanded features is planned.",
+    a: "Yes. Free includes a bio page, smart links and analytics. The paid Creator plan is coming soon.",
   },
   {
     q: "Do I need coding skills?",
-    a: "No. Create and customize links and bio pages in your workspace, then share your page anywhere you normally share a link.",
+    a: "No. Use the editor to add content and publish your page.",
   },
 ];
 export function FAQ() {
@@ -506,15 +470,7 @@ export function FAQ() {
     <section className="section faq-section frame-section" id="faq">
       <div className="container faq-grid">
         <div>
-          <SectionLabel icon="spark">The details</SectionLabel>
-          <h2>
-            Good questions. <br />
-            Clear answers.
-          </h2>
-          <p className="section-description">
-            Everything you need to know before making LinkPulse your home on the
-            internet.
-          </p>
+          <h2>Frequently asked questions</h2>
           <a className="text-link" href="#smart-links">
             Explore smart links <Icon name="arrow" size={16} />
           </a>
@@ -548,24 +504,10 @@ export function FinalCTA() {
             <i />
           </div>
           <div>
-            <span className="final-label">
-              <i /> Your creator journey starts here
-            </span>
-            <h2>
-              Your next big thing <br />
-              starts with one link.
-            </h2>
-            <p>
-              Bring your content together, share a little smarter,{" "}
-              <br className="desktop-break" /> and make every 
-              <Highlighter action="underline" color="#8cabf5">
-                click count.
-              </Highlighter>
-            </p>
+            <h2>Create your bio page</h2>
             <a href={signupUrl} className="button white">
-              Create your page for free <Icon name="arrow" size={18} />
+              Start free <Icon name="arrow" size={18} />
             </a>
-            <small>Free to start · Made for creators</small>
           </div>
         </div>
       </div>
@@ -581,13 +523,7 @@ export function Footer() {
             <a href="#top" aria-label="LinkPulse home">
               <Brand />
             </a>
-            <p>
-              One page. Smarter links. <br />
-              More meaningful connections.
-            </p>
-            <span className="live-label">
-              <i /> Built for creators everywhere.
-            </span>
+            <p>Bio pages, smart links and analytics for creators.</p>
           </div>
           <div className="footer-links">
             <h3>Product</h3>
@@ -615,7 +551,6 @@ export function Footer() {
           <span>
             © {new Date().getFullYear()} LinkPulse. All rights reserved.
           </span>
-          <span>Built for the internet you create.</span>
           <a href="#top">
             Back to top <Icon name="diagonal" size={14} />
           </a>

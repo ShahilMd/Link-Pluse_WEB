@@ -14,17 +14,21 @@ const listeners = new Set<() => void>();
 
 function publish(notification: Notification) {
   current = notification;
-  listeners.forEach(listener => listener());
+  listeners.forEach((listener) => listener());
 }
 
 export const toastStore = {
   subscribe(listener: () => void) {
     listeners.add(listener);
-    return () => { listeners.delete(listener); };
+    return () => {
+      listeners.delete(listener);
+    };
   },
   getSnapshot: () => current,
   dismiss(id: number) {
-    if (current?.id === id && current.open) publish({ ...current, open: false });
+    if (current?.id === id && current.open) {
+      publish({ ...current, open: false });
+    }
   },
 };
 

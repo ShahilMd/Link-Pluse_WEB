@@ -42,25 +42,24 @@ export function AnimatedSidebarMenuSubButton({
 }: AnimatedSidebarMenuSubButtonProps) {
   const context = useAnimatedSidebar();
 
-  const select = (
-    event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-  ) => {
+  const select = (event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     if (disabled) {
       event.preventDefault();
       return;
     }
     // Preserve standard anchor behavior for modifier-clicks.
-    if (href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    if (href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+      return;
+    }
     onSelect?.(event);
-    if (context.isMobile && closeOnSelect) context.setOpenMobile(false);
+    if (context.isMobile && closeOnSelect) {
+      context.setOpenMobile(false);
+    }
   };
 
   const content = (
     <>
-      <span
-        aria-hidden="true"
-        className="grid size-4 shrink-0 place-items-center"
-      >
+      <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
         {icon ?? <span className="size-1 rounded-full bg-current" />}
       </span>
       <span className="min-w-0 flex-1 truncate">{children}</span>
@@ -80,10 +79,7 @@ export function AnimatedSidebarMenuSubButton({
     <motion.a
       href={href}
       target={target}
-      rel={
-        rel ??
-        (target === "_blank" ? "noreferrer noopener" : undefined)
-      }
+      rel={rel ?? (target === "_blank" ? "noreferrer noopener" : undefined)}
       aria-current={isActive ? "page" : undefined}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : undefined}

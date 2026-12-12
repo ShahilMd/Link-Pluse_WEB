@@ -1,13 +1,8 @@
 "use client";
 /* eslint-disable react-refresh/only-export-components -- BEUI locale provider and its companion hooks share this module. */
 
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useMemo,
-} from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import type { ReactNode } from "react";
 
 /**
  * A component's messages. Plain strings with `{name}` placeholders, so a
@@ -78,10 +73,14 @@ export function useMessages<T extends Messages>(
   return useCallback(
     (key: keyof T & string, values?: Record<string, string | number>) => {
       const template = stableLabels?.[key] ?? provided?.[key] ?? defaults[key];
-      if (!values) return template;
+      if (!values) {
+        return template;
+      }
       return template.replace(/\{(\w+)\}/g, (match, name: string) => {
         const value = values[name];
-        if (value === undefined) return match;
+        if (value === undefined) {
+          return match;
+        }
         return typeof value === "number" ? formatNumber(value, locale) : value;
       });
     },

@@ -5,7 +5,11 @@ import { handlePublicPage } from "./public-bio.mjs";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 
 function json(res, status, body) {
-  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  });
   res.end(JSON.stringify(body));
 }
 export function createIdentityServer(auth, config) {
@@ -17,32 +21,68 @@ export function createIdentityServer(auth, config) {
       // Always overwrite the private header before passing it to Better Auth.
       const peer = req.socket.remoteAddress?.replace(/^::ffff:/, "");
       const forwarded = req.headers["x-forwarded-for"];
-      req.headers["x-linkpulse-client-ip"] = peer && peer === config.trustedProxyIP &&
-        typeof forwarded === "string" && isIP(forwarded.trim()) ? forwarded.trim() : peer || "127.0.0.1";
-      if (req.url?.startsWith("/api/resource")) return await handleResource(req, res, auth, config, json);
-      if (req.url?.startsWith("/api/public")) return await handlePublicResource(req, res, config, json);
-      if (["GET","HEAD"].includes(req.method) && /^\/(?:@|u\/)/.test(req.url ?? "")) return await handlePublicPage(req,res,config);
+      req.headers["x-linkpulse-client-ip"] =
+        peer &&
+        peer === config.trustedProxyIP &&
+        typeof forwarded === "string" &&
+        isIP(forwarded.trim())
+          ? forwarded.trim()
+          : peer || "127.0.0.1";
+      if (req.url?.startsWith("/api/resource")) {
+        return await handleResource(req, res, auth, config, json);
+      }
+      if (req.url?.startsWith("/api/public")) {
+        return await handlePublicResource(req, res, config, json);
+      }
+      if (["GET", "HEAD"].includes(req.method) && /^\/(?:@|u\/)/.test(req.url ?? "")) {
+        return await handlePublicPage(req, res, config);
+      }
       const path = new URL(req.url ?? "/", "http://localhost").pathname;
-      if (req.method === "GET" && path === "/health") return json(res, 200, { status: "OK" });
-      if (req.method === "GET" && path === "/api/account/capabilities") return json(res, 200, { google: config.google !== null, magicLink: !!config.resend });
+      if (req.method === "GET" && path === "/health") {
+        return json(res, 200, { status: "OK" });
+      }
+      if (req.method === "GET" && path === "/api/account/capabilities") {
+        return json(res, 200, { google: config.google !== null, magicLink: !!config.resend });
+      }
       if (req.method === "GET" && path === "/api/account/me") {
         const headers = fromNodeHeaders(req.headers);
         const session = await auth.api.getSession({ headers });
-        if (!session) return json(res, 401, { message: "Sign in to continue." });
-        const user = { name: session.user.name, email: session.user.email, emailVerified: session.user.emailVerified };
+        if (!session) {
+          return json(res, 401, { message: "Sign in to continue." });
+        }
+        const user = {
+          name: session.user.name,
+          email: session.user.email,
+          emailVerified: session.user.emailVerified,
+        };
         try {
           const { token } = await auth.api.getToken({ headers });
-          const upstream = await fetch(`${config.apiBaseURL}/api/v1/links/me`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000), redirect: "error" });
-          if (!upstream.ok) throw new Error("Profile unavailable");
+          const upstream = await fetch(`${config.apiBaseURL}/api/v1/links/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: AbortSignal.timeout(8000),
+            redirect: "error",
+          });
+          if (!upstream.ok) {
+            throw new Error("Profile unavailable");
+          }
           const profile = await upstream.json();
-          return json(res, 200, { user, profile: { id: profile.id, plan: profile.plan, email_verified: profile.email_verified } });
+          return json(res, 200, {
+            user,
+            profile: { id: profile.id, plan: profile.plan, email_verified: profile.email_verified },
+          });
         } catch {
           // A verified identity session is still valid while the resource API is down.
-          return json(res, 503, { user, profile: null, message: "Signed in. Your creator profile is temporarily unavailable." });
+          return json(res, 503, {
+            user,
+            profile: null,
+            message: "Signed in. Your creator profile is temporarily unavailable.",
+          });
         }
       }
       // Resource JWTs are issued only to this server, never exposed to the SPA.
-      if (path.replace(/\/+$/, "") === "/api/auth/token") return json(res, 404, { message: "Not found." });
+      if (path.replace(/\/+$/, "") === "/api/auth/token") {
+        return json(res, 404, { message: "Not found." });
+      }
       const authRoutes = {
         "/api/auth/sign-in/social": "POST",
         "/api/auth/sign-in/magic-link": "POST",
@@ -63,10 +103,17 @@ export function createIdentityServer(auth, config) {
           // token if callbackURL is omitted. Keep verification redirect-only.
           const query = new URL(req.url ?? "/", config.baseURL).searchParams;
           const account = config.frontendOrigin + "/account";
-          if (!config.resend || ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"].some(key => query.getAll(key).length > 1) ||
-              query.get("callbackURL") !== account ||
-              (query.has("newUserCallbackURL") && query.get("newUserCallbackURL") !== account) ||
-              ![config.frontendOrigin + "/login", config.frontendOrigin + "/signup"].includes(query.get("errorCallbackURL"))) {
+          if (
+            !config.resend ||
+            ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"].some(
+              (key) => query.getAll(key).length > 1,
+            ) ||
+            query.get("callbackURL") !== account ||
+            (query.has("newUserCallbackURL") && query.get("newUserCallbackURL") !== account) ||
+            ![config.frontendOrigin + "/login", config.frontendOrigin + "/signup"].includes(
+              query.get("errorCallbackURL"),
+            )
+          ) {
             return json(res, 400, { message: "Invalid sign-in link." });
           }
           res.setHeader("Cache-Control", "no-store");
@@ -76,8 +123,11 @@ export function createIdentityServer(auth, config) {
       }
       return json(res, 404, { message: "Not found." });
     } catch {
-      if (!res.headersSent) json(res, 503, { message: "Account access is temporarily unavailable." });
-      else res.end();
+      if (!res.headersSent) {
+        json(res, 503, { message: "Account access is temporarily unavailable." });
+      } else {
+        res.end();
+      }
     }
   });
   server.requestTimeout = 20000;

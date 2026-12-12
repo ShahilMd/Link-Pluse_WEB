@@ -6,11 +6,7 @@ import type { ReactNode } from "react";
 import { SPRING_LAYOUT, SPRING_PRESS } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 import { useAnimatedSidebar, useAnimatedSidebarPanel } from "./context";
-import {
-  LABEL_ENTER_TRANSITION,
-  LABEL_EXIT_TRANSITION,
-  REDUCED_TRANSITION,
-} from "./motion";
+import { LABEL_ENTER_TRANSITION, LABEL_EXIT_TRANSITION, REDUCED_TRANSITION } from "./motion";
 
 export interface AnimatedSidebarMenuButtonProps {
   children: ReactNode;
@@ -59,18 +55,17 @@ export function AnimatedSidebarMenuButton({
   const panel = useAnimatedSidebarPanel();
   const textLabel = ariaLabel ?? (typeof children === "string" ? children : undefined);
 
-  const select = (
-    event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-  ) => {
+  const select = (event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     if (disabled) {
       event.preventDefault();
       return;
     }
     // Preserve standard anchor behavior for modifier-clicks.
-    if (href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    if (href && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
+      return;
+    }
     onSelect?.(event);
-    const shouldCloseOnSelect =
-      closeOnSelect ?? ariaExpanded === undefined;
+    const shouldCloseOnSelect = closeOnSelect ?? ariaExpanded === undefined;
     if (context.isMobile && shouldCloseOnSelect) {
       context.setOpenMobile(false);
     }
@@ -93,10 +88,7 @@ export function AnimatedSidebarMenuButton({
         />
       ) : null}
       {icon ? (
-        <span
-          aria-hidden="true"
-          className="relative z-10 grid size-5 shrink-0 place-items-center"
-        >
+        <span aria-hidden="true" className="relative z-10 grid size-5 shrink-0 place-items-center">
           {icon}
         </span>
       ) : null}
@@ -122,9 +114,7 @@ export function AnimatedSidebarMenuButton({
         {children}
       </motion.span>
       {badge && !panel.collapsed ? (
-        <span className="relative z-10 shrink-0 text-xs text-muted-foreground">
-          {badge}
-        </span>
+        <span className="relative z-10 shrink-0 text-xs text-muted-foreground">{badge}</span>
       ) : null}
       {ariaExpanded !== undefined ? (
         <motion.span
@@ -157,10 +147,7 @@ export function AnimatedSidebarMenuButton({
     <motion.a
       href={href}
       target={target}
-      rel={
-        rel ??
-        (target === "_blank" ? "noreferrer noopener" : undefined)
-      }
+      rel={rel ?? (target === "_blank" ? "noreferrer noopener" : undefined)}
       aria-current={isActive ? "page" : undefined}
       aria-expanded={ariaExpanded}
       aria-disabled={disabled || undefined}

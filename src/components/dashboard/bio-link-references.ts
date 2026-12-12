@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { getLink, type LinkOut } from "@/lib/links-client";
+import { getLink } from "@/lib/links-client";
+import type { LinkOut } from "@/lib/links-client";
 import type { BioBlock } from "./bio-model";
 
 export function referencedLinkIds(blocks: readonly BioBlock[]) {
-  const ids = blocks.flatMap(block =>
-    block.type === "smart_link_ref" && block.short_link_id != null ? [block.short_link_id] : [],
+  const ids = blocks.flatMap((block) =>
+    block.type === "smart_link_ref" && block.short_link_id !== null ? [block.short_link_id] : [],
   );
   return [...new Set(ids)].sort((a, b) => a - b);
 }
@@ -16,16 +17,29 @@ export function useBioLinkReferences(blocks: readonly BioBlock[]) {
   const [links, setLinks] = useState<ReadonlyMap<number, LinkOut>>(new Map());
 
   useEffect(() => {
-    if (!key) return;
+    if (!key) {
+      return;
+    }
     const controller = new AbortController();
-    const ids = key.split(",").map(Number).filter(id => !cache.current.has(id));
+    const ids = key
+      .split(",")
+      .map(Number)
+      .filter((id) => !cache.current.has(id));
     async function load() {
       for (let offset = 0; offset < ids.length; offset += 4) {
-        if (controller.signal.aborted) return;
-        const results = await Promise.allSettled(ids.slice(offset, offset + 4).map(id => getLink(id, controller.signal)));
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
+        const results = await Promise.allSettled(
+          ids.slice(offset, offset + 4).map((id) => getLink(id, controller.signal)),
+        );
+        if (controller.signal.aborted) {
+          return;
+        }
         for (const result of results) {
-          if (result.status === "fulfilled") cache.current.set(result.value.id, result.value);
+          if (result.status === "fulfilled") {
+            cache.current.set(result.value.id, result.value);
+          }
         }
         setLinks(new Map(cache.current));
       }
