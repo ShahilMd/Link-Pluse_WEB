@@ -37,12 +37,21 @@ async function createHandler() {
         : req.socket.remoteAddress || "127.0.0.1";
     },
   });
-  return { handle, pool };
+  return { handle, pool, databaseURL: config.databaseURL };
 }
 
 // Log only a fixed category. Driver messages can contain connection details.
 function databaseFailure(error) {
   const code = error?.code ?? error?.cause?.code;
+  const message = error?.message ?? "";
+  if (/tenant or user not found|tenant not found|invalid tenant|invalid user/i.test(message)) {
+    return "pooler-user-not-found";
+  }
+  if (/password authentication failed|sasl.*password|wrong password/i.test(message)) {
+    return "access-rejected";
+  }
+  if (/certificate/i.test(message)) return "tls-verification-failed";
+  if (/timeout|timed out|connection terminated/i.test(message)) return "connection-timeout";
   if (code === "42P01" || code === "42703") return "schema-incomplete";
   if (code === "28P01" || code === "28000" || code === "42501") return "access-rejected";
   if (["ENOTFOUND", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH", "ECONNREFUSED", "ETIMEDOUT"].includes(code)) {
@@ -54,17 +63,33 @@ function databaseFailure(error) {
   return "database-error";
 }
 
-async function reportAuthFailure(path, status, pool) {
-  let database = "reachable";
+async function reportAuthFailure(path, status, { pool, databaseURL }) {
+  let url;
   try {
-    await pool.query({
+    url = new URL(databaseURL);
+  } catch {
+    console.error("LinkPulse auth failure", { path, status, database: "invalid-connection-url" });
+    return;
+  }
+  const connection = url.hostname.endsWith(".pooler.supabase.com")
+    ? url.port === "6543" ? "supabase-transaction" : "supabase-session"
+    : url.hostname.endsWith(".supabase.co") ? "supabase-direct" : "other";
+  let stage = "connect";
+  let database = "reachable";
+  let client;
+  try {
+    client = await pool.connect();
+    stage = "query";
+    await client.query({
       text: 'SELECT "key" FROM "auth_rate_limit" LIMIT 0',
       query_timeout: 3000,
     });
   } catch (error) {
     database = databaseFailure(error);
+  } finally {
+    client?.release();
   }
-  console.error("LinkPulse auth failure", { path, status, database });
+  console.error("LinkPulse auth failure", { path, status, database, connection, stage });
 }
 
 export default async function handler(req, res) {
@@ -95,6 +120,6 @@ export default async function handler(req, res) {
     res.statusCode >= 400 &&
     (path === "/api/auth/sign-in/social" || path === "/api/auth/jwks")
   ) {
-    await reportAuthFailure(path, res.statusCode, runtime.pool);
+    await reportAuthFailure(path, res.statusCode, runtime);
   }
 }
