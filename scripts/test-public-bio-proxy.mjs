@@ -26,6 +26,10 @@ for (const command of ["serve", "build"]) {
 // listener or authenticated API connection is needed for this regression.
 const vite = await createServer({ server: { middlewareMode: true, ws: false, watch: null }, appType: "custom" });
 try {
+  const browserConfig = await resolveConfig({}, "serve");
+  assert.notEqual(vite.config.cacheDir, browserConfig.cacheDir);
+  assert.ok(browserConfig.optimizeDeps.include.includes("class-variance-authority"));
+
   const refresh = await vite.transformRequest("/@react-refresh");
   assert.ok(refresh?.code, "React refresh must be served as a JavaScript module");
   assert.match(refresh.code, /injectIntoGlobalHook/);

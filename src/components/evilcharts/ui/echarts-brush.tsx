@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- Official EvilCharts module co-exports declarative components and their renderer helpers. */
-import { withAlpha, type ResolvedColors } from "@/components/evilcharts/ui/echarts-chart";
+import { withAlpha } from "@/components/evilcharts/ui/echarts-chart";
+import type { ResolvedColors } from "@/components/evilcharts/ui/echarts-chart";
 import type { DataZoomComponentOption } from "echarts/components";
 import type { FC } from "react";
 import * as echarts from "echarts/core";
@@ -69,7 +70,9 @@ export function syncBrushOverlay(
   params: BrushOverlayParams | null,
 ) {
   const zr = chart.getZr();
-  if (!zr) return;
+  if (!zr) {
+    return;
+  }
 
   if (!params) {
     if (store.brushOverlay) {

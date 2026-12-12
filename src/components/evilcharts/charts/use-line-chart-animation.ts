@@ -1,6 +1,8 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect } from "react";
+import type { RefObject } from "react";
 import * as echarts from "echarts/core";
-import { withAlpha, type EChartsRenderer } from "@/components/evilcharts/ui/echarts-chart";
+import { withAlpha } from "@/components/evilcharts/ui/echarts-chart";
+import type { EChartsRenderer } from "@/components/evilcharts/ui/echarts-chart";
 import type { EChartsInstance } from "./line-chart-engine";
 import type { LineSeriesConfig } from "./line-chart-config";
 import type { LiveState } from "./line-chart-state";
@@ -33,8 +35,12 @@ function shimmerWindowStops(center: number, color: string, peak: number) {
 
   const alphaAt = (x: number) => {
     const dist = Math.abs(x - center);
-    if (dist <= half - feather) return peak;
-    if (dist >= half) return 0;
+    if (dist <= half - feather) {
+      return peak;
+    }
+    if (dist >= half) {
+      return 0;
+    }
     // Sine-eased falloff — a linear ramp still reads as a hard cut.
     return peak * Math.sin(((1 - (dist - (half - feather)) / feather) * Math.PI) / 2);
   };
@@ -60,9 +66,15 @@ function shimmerWindowStops(center: number, color: string, peak: number) {
   return stops;
 }
 
-
 export function useLineChartAnimation({
-  echartsRef, renderer, liveRef, lines, hasSelection, isLoading, loadingPoints, loadingData,
+  echartsRef,
+  renderer,
+  liveRef,
+  lines,
+  hasSelection,
+  isLoading,
+  loadingPoints,
+  loadingData,
 }: {
   echartsRef: RefObject<EChartsInstance | null>;
   renderer: EChartsRenderer;
@@ -77,12 +89,16 @@ export function useLineChartAnimation({
   useEffect(() => {
     const chart = echartsRef.current;
     const live = liveRef.current;
-    if (!chart || isLoading) return;
+    if (!chart || isLoading) {
+      return;
+    }
     const animatedKeys = lines
       // A buffer line's body is solid (only its tail dashes), so the sweep skips it.
       .filter((line) => line.strokeVariant === "animated-dashed" && !line.enableBufferLine)
       .map((line) => line.dataKey);
-    if (animatedKeys.length === 0 || hasSelection) return;
+    if (animatedKeys.length === 0 || hasSelection) {
+      return;
+    }
 
     let raf = 0;
     let delayTimer: ReturnType<typeof setTimeout> | undefined;
@@ -103,11 +119,16 @@ export function useLineChartAnimation({
     // recomputes the reveal clip, crawling it to a standstill) — hold the dash
     // sweep until the entrance has finished.
     const delay = Math.max(0, live.revealEndsAt - performance.now());
-    if (delay > 0) delayTimer = setTimeout(begin, delay + 50);
-    else begin();
+    if (delay > 0) {
+      delayTimer = setTimeout(begin, delay + 50);
+    } else {
+      begin();
+    }
 
     return () => {
-      if (delayTimer !== undefined) clearTimeout(delayTimer);
+      if (delayTimer !== undefined) {
+        clearTimeout(delayTimer);
+      }
       cancelAnimationFrame(raf);
     };
   }, [echartsRef, renderer, liveRef, lines, hasSelection, isLoading]);
@@ -116,7 +137,9 @@ export function useLineChartAnimation({
   useEffect(() => {
     const chart = echartsRef.current;
     const live = liveRef.current;
-    if (!chart || !isLoading) return;
+    if (!chart || !isLoading) {
+      return;
+    }
 
     let raf = 0;
     let lastPhase = 0;
@@ -124,7 +147,9 @@ export function useLineChartAnimation({
     const tick = (now: number) => {
       const phase = ((((now - start) / LOADING_ANIMATION_DURATION) % 1) + 1) % 1;
       // Wrapped past 1 → the band is off-screen; swap in fresh random data.
-      if (phase < lastPhase) live.loadingRows = getLoadingData(loadingPoints);
+      if (phase < lastPhase) {
+        live.loadingRows = getLoadingData(loadingPoints);
+      }
       lastPhase = phase;
 
       // Read tokens per frame, so a theme flip mid-loading retints the shimmer.

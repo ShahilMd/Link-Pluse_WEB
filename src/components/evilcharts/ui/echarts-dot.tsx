@@ -24,17 +24,18 @@ export type DotStyle = { size: number; itemStyle: DotItemStyleOption };
 function withAlpha(color: string, alpha: number): string {
   if (color.startsWith("#")) {
     let hex = color.slice(1);
-    if (hex.length === 3)
+    if (hex.length === 3) {
       hex = hex
         .split("")
         .map((c) => c + c)
         .join("");
-    const n = parseInt(hex, 16);
+    }
+    const n = Number.parseInt(hex, 16);
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
   }
   const m = color.match(/rgba?\(([^)]+)\)/);
   if (m) {
-    const [r, g, b] = m[1].split(",").map((s) => parseFloat(s));
+    const [r, g, b] = m[1].split(",").map((s) => Number.parseFloat(s));
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
   return color;
@@ -92,7 +93,9 @@ export function dotStyle(
 // rainbow inside every dot — while the Recharts dots clip a chart-wide gradient,
 // so each takes the gradient's color at its x-position. Sampling reproduces that.
 export function sampleGradient(slots: string[], t: number): string {
-  if (slots.length <= 1) return slots[0] ?? "rgba(120, 120, 120, 1)";
+  if (slots.length <= 1) {
+    return slots[0] ?? "rgba(120, 120, 120, 1)";
+  }
 
   const parse = (color: string) =>
     color

@@ -1,7 +1,16 @@
 import type { LineSeriesOption } from "echarts/charts";
-import type { GridComponentOption, TooltipComponentOption, DataZoomComponentOption } from "echarts/components";
+import type {
+  GridComponentOption,
+  TooltipComponentOption,
+  DataZoomComponentOption,
+} from "echarts/components";
 import { flattenColor, getColorsCount, withAlpha } from "@/components/evilcharts/ui/echarts-chart";
-import { tooltipBaseOption, tooltipIndicatorHtml, tooltipRow, tooltipShell } from "@/components/evilcharts/ui/echarts-tooltip";
+import {
+  tooltipBaseOption,
+  tooltipIndicatorHtml,
+  tooltipRow,
+  tooltipShell,
+} from "@/components/evilcharts/ui/echarts-tooltip";
 import { buildBrushDataZoom } from "@/components/evilcharts/ui/echarts-brush";
 import { DEFAULT_STROKE_WIDTH } from "./line-chart-config";
 import type { EChartsOption, XAxisOption, YAxisOption } from "./line-chart-engine";
@@ -134,7 +143,9 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
 
   return (params: unknown): string => {
     const rows = Array.isArray(params) ? params : [params];
-    if (!rows.length) return "";
+    if (!rows.length) {
+      return "";
+    }
 
     const first = rows[0] as { axisValue?: string | number; name?: string };
     // Label shows the RAW axis value — matches ChartTooltipContent (no tick formatter).
@@ -161,12 +172,18 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
           : rawId.startsWith("__")
             ? ""
             : (p.seriesId ?? p.seriesName ?? "");
-        if (!key) return "";
+        if (!key) {
+          return "";
+        }
         // A null value means this series does not reach the hovered x (a buffer
         // line's solid part stops before the last point) — skip it, and let the
         // overlay row for the same key stand in.
-        if (p.value === null || p.value === undefined) return "";
-        if (seen.has(key)) return "";
+        if (p.value === null || p.value === undefined) {
+          return "";
+        }
+        if (seen.has(key)) {
+          return "";
+        }
         seen.add(key);
 
         const item = config[key];
@@ -174,8 +191,8 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
         const labelText = typeof item?.label === "string" ? item.label : (p.seriesName ?? key);
         const hovered = getHoveredKey();
         const dimmed =
-          (selectedDataKey != null && selectedDataKey !== key) ||
-          (hovered != null && hovered !== key)
+          (selectedDataKey !== null && selectedDataKey !== undefined && selectedDataKey !== key) ||
+          (hovered !== null && hovered !== undefined && hovered !== key)
             ? " opacity-30"
             : "";
         const value =
@@ -269,7 +286,9 @@ function buildBrushOption(
       type: "line",
       xAxisIndex: 1,
       yAxisIndex: 1,
-      data: data.map((row) => (row[key] == null ? null : Number(row[key]) || 0)),
+      data: data.map((row) =>
+        row[key] === null || row[key] === undefined ? null : Number(row[key]) || 0,
+      ),
       smooth: curve.smooth,
       step: curve.step,
       connectNulls: line.connectNulls,
@@ -325,12 +344,12 @@ function buildLoadingOption(
   };
 }
 
-
 /** Build the option and interaction metadata from the same series snapshot. */
 export function buildChartOption(ctx: OptionBuildContext) {
   const { grid, brushBottom } = buildChartLayout(ctx);
   const { xAxis, yAxis } = buildMainAxes(ctx);
-  const brushGeom = ctx.showBrush && !ctx.isLoading ? { bottom: brushBottom, height: ctx.brushHeight } : null;
+  const brushGeom =
+    ctx.showBrush && !ctx.isLoading ? { bottom: brushBottom, height: ctx.brushHeight } : null;
 
   if (ctx.isLoading) {
     return {
@@ -357,7 +376,9 @@ export function buildChartOption(ctx: OptionBuildContext) {
   return {
     option,
     brushGeom,
-    seriesKeyByIndex: series.map(s => typeof s.id === "string" && !s.id.startsWith("__") ? s.id : undefined),
+    seriesKeyByIndex: series.map((s) =>
+      typeof s.id === "string" && !s.id.startsWith("__") ? s.id : undefined,
+    ),
     companionIdsByKey: main.companionIdsByKey,
     revealValues: main.revealValues,
   };

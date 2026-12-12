@@ -4,7 +4,10 @@ import { defineConfig } from "oxlint";
 export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
-  jsPlugins: [...(cloudflare.jsPlugins ?? []), { name: "react-refresh", specifier: "eslint-plugin-react-refresh" }],
+  jsPlugins: [
+    ...(cloudflare.jsPlugins ?? []),
+    { name: "react-refresh", specifier: "eslint-plugin-react-refresh" },
+  ],
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), "dist/**", "auth-service/node_modules/**"],
   options: {
     ...cloudflare.options,
@@ -13,9 +16,6 @@ export default defineConfig({
   },
   // Temporary passing-baseline exceptions. Re-enable one rule at a time.
   rules: {
-    "curly": "off", // 440 findings; pending rule review.
-    "eqeqeq": "off", // 12 findings; pending rule review.
-    "import/consistent-type-specifier-style": "off", // 108 findings; pending rule review.
     "import/no-namespace": "off", // 16 findings; pending rule review.
     "quality/no-conditional-empty-object-spread": "off", // 6 findings; pending rule review.
     "quality/no-known-value-widening": "off", // 8 findings; pending rule review.
@@ -24,15 +24,8 @@ export default defineConfig({
     "react/button-has-type": "off", // 4 findings; pending rule review.
     "react/preserve-manual-memoization": "off", // 2 findings; pending rule review.
     "react/purity": "off", // 2 findings; pending rule review.
-    "typescript/array-type": "off", // 127 findings; pending rule review.
-    "typescript/consistent-type-imports": "off", // 1 finding; pending rule review.
-    "typescript/no-import-type-side-effects": "off", // 1 finding; pending rule review.
+    "typescript/array-type": "off", // Preserve the existing concise T[] style; this is a style preference.
     "typescript/no-misused-promises": "off", // 9 findings; pending rule review.
-    "typescript/no-non-null-assertion": "off", // 7 findings; pending rule review.
-    "typescript/no-unnecessary-type-assertion": "off", // 5 findings; pending rule review.
-    "typescript/no-unsafe-argument": "off", // 2 findings; pending rule review.
-    "typescript/no-unsafe-assignment": "off", // 7 findings; pending rule review.
-    "typescript/no-unsafe-member-access": "off", // 5 findings; pending rule review.
     "typescript/no-unsafe-type-assertion": "off", // 42 findings; pending rule review.
     "typescript/unbound-method": "off", // 1 finding; pending rule review.
     "typescript/use-unknown-in-catch-callback-variable": "off", // 3 findings; pending rule review.
@@ -40,18 +33,28 @@ export default defineConfig({
     "unicorn/consistent-function-scoping": "off", // 11 finding; pending rule review.
     "unicorn/numeric-separators-style": "off", // 22 findings; pending rule review.
     "unicorn/prefer-at": "off", // 4 findings; pending rule review.
-    "unicorn/prefer-dom-node-append": "off", // 1 finding; pending rule review.
-    "unicorn/prefer-number-properties": "off", // 2 findings; pending rule review.
     "unicorn/prefer-string-replace-all": "off", // 4 findings; pending rule review.
   },
   overrides: [
     {
       files: ["src/**/*.{ts,tsx}", "public/**/*.js"],
       env: { browser: true },
-      rules: { "react-refresh/only-export-components": ["error", { allowConstantExport: true, allowCompoundComponents: true }] },
+      rules: {
+        "react-refresh/only-export-components": [
+          "error",
+          { allowConstantExport: true, allowCompoundComponents: true },
+        ],
+      },
     },
     {
-      files: ["vite.config.ts", "oxlint.config.ts", "scripts/**/*.mjs", "auth-service/**/*.mjs", "*.config.js", "*.config.mjs"],
+      files: [
+        "vite.config.ts",
+        "oxlint.config.ts",
+        "scripts/**/*.mjs",
+        "auth-service/**/*.mjs",
+        "*.config.js",
+        "*.config.mjs",
+      ],
       env: { node: true },
     },
     {

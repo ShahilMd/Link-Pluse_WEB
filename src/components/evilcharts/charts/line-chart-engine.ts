@@ -1,7 +1,10 @@
-import { LineChart, type LineSeriesOption } from "echarts/charts";
-import {
-  DataZoomComponent, GridComponent, TooltipComponent,
-  type DataZoomComponentOption, type GridComponentOption, type TooltipComponentOption,
+import { LineChart } from "echarts/charts";
+import type { LineSeriesOption } from "echarts/charts";
+import { DataZoomComponent, GridComponent, TooltipComponent } from "echarts/components";
+import type {
+  DataZoomComponentOption,
+  GridComponentOption,
+  TooltipComponentOption,
 } from "echarts/components";
 import * as echarts from "echarts/core";
 import type { ComposeOption } from "echarts/core";

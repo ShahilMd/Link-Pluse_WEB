@@ -1,21 +1,50 @@
 "use client";
 
-import { useId, useMemo, type CSSProperties } from "react";
+import { useId, useMemo } from "react";
+import type { CSSProperties } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { buildChartCss } from "@/components/evilcharts/ui/echarts-chart";
 import { LegendOverlay } from "@/components/evilcharts/ui/echarts-legend";
 import { Brush } from "@/components/evilcharts/ui/echarts-brush";
-import { Line, Dot, ActiveDot, XAxis, YAxis, Grid, Tooltip, Legend, collectConfig, type EChartsLineChartProps } from "./line-chart-config";
+import {
+  Line,
+  Dot,
+  ActiveDot,
+  XAxis,
+  YAxis,
+  Grid,
+  Tooltip,
+  Legend,
+  collectConfig,
+} from "./line-chart-config";
+import type { EChartsLineChartProps } from "./line-chart-config";
 import { useLineChart } from "./use-line-chart";
 
 export type { ChartConfig, EChartsRenderer } from "@/components/evilcharts/ui/echarts-chart";
 export type { DotVariant } from "@/components/evilcharts/ui/echarts-dot";
 export type { LegendVariant } from "@/components/evilcharts/ui/echarts-legend";
-export type { TooltipPosition, TooltipRoundness, TooltipVariant } from "@/components/evilcharts/ui/echarts-tooltip";
-export type { EChartsLineChartProps, StrokeVariant, LineAnimationType, CurveType, LineProps, DotProps, XAxisProps, YAxisProps, TooltipProps, LegendProps } from "./line-chart-config";
+export type {
+  TooltipPosition,
+  TooltipRoundness,
+  TooltipVariant,
+} from "@/components/evilcharts/ui/echarts-tooltip";
+export type {
+  EChartsLineChartProps,
+  StrokeVariant,
+  LineAnimationType,
+  CurveType,
+  LineProps,
+  DotProps,
+  XAxisProps,
+  YAxisProps,
+  TooltipProps,
+  LegendProps,
+} from "./line-chart-config";
 
 /** Declarative EvilCharts line chart backed by one imperative ECharts instance. */
-export function EChartsLineChart<TData extends Record<string, unknown>>(props: EChartsLineChartProps<TData>) {
+export function EChartsLineChart<TData extends Record<string, unknown>>(
+  props: EChartsLineChartProps<TData>,
+) {
   const { children, className, config, isLoading = false } = props;
   const rawId = useId();
   const chartId = `chart-${rawId.replace(/:/g, "")}`;
@@ -23,12 +52,17 @@ export function EChartsLineChart<TData extends Record<string, unknown>>(props: E
   const { lines, legend: legendSlot, brush } = collected;
   const showBrush = brush.present;
   const brushHeight = brush.height ?? 56;
-  const seriesKeys = useMemo(() => lines.map(line => line.dataKey), [lines]);
+  const seriesKeys = useMemo(() => lines.map((line) => line.dataKey), [lines]);
   const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
   const shouldReduceMotion = useReducedMotion();
-  const { containerRef, mountRef, selectedDataKey, hoveredDataKey, toggleSelection } = useLineChart({
-    ...props, collected, seriesKeys, shouldReduceMotion,
-  });
+  const { containerRef, mountRef, selectedDataKey, hoveredDataKey, toggleSelection } = useLineChart(
+    {
+      ...props,
+      collected,
+      seriesKeys,
+      shouldReduceMotion,
+    },
+  );
 
   // ── Legend overlay position ──────────────────────────────────────────────────
   // Insets match the Recharts legend's breathing room inside the plot frame.

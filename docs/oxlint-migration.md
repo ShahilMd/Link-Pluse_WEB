@@ -1,6 +1,6 @@
 # Oxlint migration
 
-Status: **passing baseline adopted; individual rule review pending**.
+Status: **passing baseline adopted; individual rule review in progress**.
 
 The project uses the installed `@cloudflare/oxlint-config` preset (0.2.0),
 Oxlint (1.96.0) and tsrs (7.1.0-beta.tsrs9). It uses standalone Oxlint rather
@@ -29,8 +29,8 @@ reported 937 errors: 930 rule findings across 37 rules and seven unused
 ESLint React Refresh directives. The directives became valid when the actual
 React Refresh plugin and its Vite rule options were registered.
 
-The baseline config disables only rules that reported findings. Thirty
-rules are temporarily disabled at root; seven use targeted file overrides.
+The original baseline config disabled only rules that reported findings. Thirty
+rules were temporarily disabled at root; seven used targeted file overrides.
 The full Oxlint baseline then reported zero diagnostics and 203 active rules
 (the count is the tool's reported rule count, not per-file coverage).
 
@@ -38,7 +38,7 @@ Final validation passed: combined lint, TypeScript, production build, all seven
 frontend regression scripts and Git diff validation. The existing ECharts
 bundle-size warning remains.
 
-### Root temporary exceptions
+### Original root temporary exceptions (historical baseline)
 
 | Rule | Original findings |
 | --- | ---: |
@@ -66,12 +66,9 @@ bundle-size warning remains.
 | react/preserve-manual-memoization | 2 |
 | react/purity | 2 |
 | typescript/no-unsafe-argument | 2 |
-| unicorn/prefer-number-properties | 2 |
 | quality/no-object-parameters | 1 |
 | typescript/consistent-type-imports | 1 |
-| typescript/no-import-type-side-effects | 1 |
 | typescript/unbound-method | 1 |
-| unicorn/prefer-dom-node-append | 1 |
 
 ### Scoped exceptions
 
@@ -87,23 +84,36 @@ The first three exceptions preserve deliberate behavior; reassess their
 scope during individual rule review. Do not disable promise rules globally
 because of Node test registration.
 
-## Rule-by-rule follow-up
+## Rules re-enabled
 
-The migration skill requires the passing baseline to be committed independently
-before code fixes. Keep this baseline separate from pending CQ-04, CQ-05,
-and FE-06 application changes. Git metadata is read-only in the current
-session, so no commit or PR was created and no rule-specific code fixes
-were mixed into application changes.
+- `typescript/no-import-type-side-effects`: import the annotation model as a type.
+- `unicorn/prefer-dom-node-append`: use `append` for the chart's temporary color probe.
+- `unicorn/prefer-number-properties`: use `Number.parseInt` and `Number.parseFloat` in chart color parsing.
 
-Once the baseline is committed, re-enable one rule at a time and run lint,
-typecheck and relevant tests. Record a reason for any permanent scoped
-exception. In particular:
+## Maintainability follow-up
 
-- Prefer actual validation and narrowing over extra assertions for unsafe
-  external-data diagnostics.
-- Prefer explicit promise handling for asynchronous UI and error boundaries.
-- Investigate the React compiler discrepancies before removing ESLint.
-- Apply purely mechanical import/style fixes in separate reviewable changes.
-- Preserve the semantics of URL/header validation and DOM guards.
+The subsequent user-requested readability pass re-enabled 12 rules:
+`curly`, `eqeqeq`, `import/consistent-type-specifier-style`,
+`typescript/consistent-type-imports`, `typescript/no-import-type-side-effects`,
+`typescript/no-unsafe-assignment`, `typescript/no-unsafe-member-access`,
+`typescript/no-unsafe-argument`, `typescript/no-non-null-assertion`,
+`typescript/no-unnecessary-type-assertion`, `unicorn/prefer-dom-node-append`
+and `unicorn/prefer-number-properties`.
+
+The active configuration now has 18 root rule exceptions (including the
+intentional `T[]` style choice) and seven scoped exceptions. The table above
+records the original baseline, not the current unresolved finding counts.
+The new auth-boundary regression test and existing seven frontend suites,
+the build, compiler and combined lint pass.
+
+Further work should re-enable one rule at a time and validate real behavior;
+prefer narrowing/validation over unsafe type assertions. Preserve deliberate
+Node test registration, URL sanitization and DOM guard semantics. Resolve
+React compiler discrepancies before dropping ESLint.
+
+The earlier baseline and feature work are now present in the development
+branch history. Git metadata is read-only in this session, so this
+maintainability pass remains uncommitted.
+See [architecture conventions](code-quality.md) for the new ownership boundaries.
 
 Reference: [Cloudflare preset](https://github.com/cloudflare/oxlint-config).

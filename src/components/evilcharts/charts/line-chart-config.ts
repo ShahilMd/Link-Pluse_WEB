@@ -1,28 +1,23 @@
-import { Children, isValidElement, type FC, type ReactNode } from "react";
+import { Children, isValidElement } from "react";
+import type { FC, ReactNode } from "react";
 import type { ChartConfig, EChartsRenderer } from "@/components/evilcharts/ui/echarts-chart";
 import type { DotVariant } from "@/components/evilcharts/ui/echarts-dot";
 import type { LegendVariant } from "@/components/evilcharts/ui/echarts-legend";
-import type { TooltipPosition, TooltipRoundness, TooltipVariant } from "@/components/evilcharts/ui/echarts-tooltip";
-import { Brush, type BrushProps } from "@/components/evilcharts/ui/echarts-brush";
+import type {
+  TooltipPosition,
+  TooltipRoundness,
+  TooltipVariant,
+} from "@/components/evilcharts/ui/echarts-tooltip";
+import { Brush } from "@/components/evilcharts/ui/echarts-brush";
+import type { BrushProps } from "@/components/evilcharts/ui/echarts-brush";
 
 export const DEFAULT_STROKE_WIDTH = 0.8;
 
 export type StrokeVariant = "solid" | "dashed" | "animated-dashed";
 export type LineAnimationType =
-  | "none"
-  | "left-to-right"
-  | "right-to-left"
-  | "center-out"
-  | "edges-in";
+  "none" | "left-to-right" | "right-to-left" | "center-out" | "edges-in";
 export type CurveType =
-  | "linear"
-  | "smooth"
-  | "bump"
-  | "monotone"
-  | "monotoneX"
-  | "monotoneY"
-  | "natural"
-  | "step";
+  "linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step";
 // DotVariant, TooltipVariant, TooltipRoundness, LegendVariant, and ChartConfig
 // now live in the shared @/components/evilcharts/ui/echarts/* modules and are imported +
 // re-exported at the top of this file.
@@ -215,7 +210,9 @@ export function collectConfig(children: ReactNode): CollectedConfig {
   let brush: BrushSlot = { present: false };
 
   Children.forEach(children, (child) => {
-    if (!isValidElement(child)) return;
+    if (!isValidElement(child)) {
+      return;
+    }
     const type = child.type;
 
     if (type === Line) {
@@ -223,7 +220,9 @@ export function collectConfig(children: ReactNode): CollectedConfig {
       let dotVariant: DotVariant = "none";
       let activeDotVariant: DotVariant = "none";
       Children.forEach(props.children, (dotChild) => {
-        if (!isValidElement(dotChild)) return;
+        if (!isValidElement(dotChild)) {
+          return;
+        }
         if (dotChild.type === Dot) {
           dotVariant = (dotChild.props as DotProps).variant ?? "default";
         } else if (dotChild.type === ActiveDot) {
@@ -296,4 +295,3 @@ export function collectConfig(children: ReactNode): CollectedConfig {
 
   return { lines, xAxis, yAxis, showGrid, tooltip, legend, brush };
 }
-

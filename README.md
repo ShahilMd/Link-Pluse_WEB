@@ -19,7 +19,8 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 The Oxlint migration uses a passing baseline with temporary exceptions.
 See [the migration notes](docs/oxlint-migration.md) for rule-review guidance
-and the reasons for retaining ESLint during the transition.
+and the reasons for retaining ESLint during the transition. See
+[code quality conventions](docs/code-quality.md) for frontend module boundaries.
 
 ## UI conventions
 

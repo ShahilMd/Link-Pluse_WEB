@@ -39,7 +39,9 @@ function apply({ fixed = false }: ScrollLockOptions) {
   return () => {
     root.style.overflow = previous.rootOverflow;
     body.style.overflow = previous.overflow;
-    if (!fixed) return;
+    if (!fixed) {
+      return;
+    }
     body.style.position = previous.position;
     body.style.top = previous.top;
     body.style.left = previous.left;
@@ -50,10 +52,14 @@ function apply({ fixed = false }: ScrollLockOptions) {
 
 /** Locks page scroll. Call the returned function to release this lock. */
 export function lockScroll(options: ScrollLockOptions = {}) {
-  if (owners++ === 0) restore = apply(options);
+  if (owners++ === 0) {
+    restore = apply(options);
+  }
   let released = false;
   return () => {
-    if (released) return;
+    if (released) {
+      return;
+    }
     released = true;
     if (--owners === 0) {
       restore?.();
@@ -65,7 +71,9 @@ export function lockScroll(options: ScrollLockOptions = {}) {
 /** Locks page scroll while `locked` is true. */
 export function useScrollLock(locked: boolean, { fixed = false }: ScrollLockOptions = {}) {
   useEffect(() => {
-    if (!locked) return;
+    if (!locked) {
+      return;
+    }
     return lockScroll({ fixed });
   }, [locked, fixed]);
 }

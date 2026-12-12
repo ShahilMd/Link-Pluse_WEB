@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components -- Official EvilCharts module co-exports declarative components and their renderer helpers. */
 "use client";
 
-import { getColorsCount, indicatorBackground, type ChartConfig } from "@/components/evilcharts/ui/echarts-chart";
+import { getColorsCount, indicatorBackground } from "@/components/evilcharts/ui/echarts-chart";
+import type { ChartConfig } from "@/components/evilcharts/ui/echarts-chart";
 import type { CSSProperties } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -20,7 +21,9 @@ export type LegendVariant =
   | "horizontal-bar";
 
 export function legendFillStyle(key: string, colorsCount: number): CSSProperties {
-  if (colorsCount <= 1) return { backgroundColor: `var(--color-${key}-0)` };
+  if (colorsCount <= 1) {
+    return { backgroundColor: `var(--color-${key}-0)` };
+  }
   return { background: indicatorBackground(key, colorsCount) };
 }
 
@@ -119,7 +122,9 @@ export function LegendOverlay({
               !isSelected ? "opacity-30" : ""
             } ${isClickable ? "cursor-pointer" : ""}`}
             onClick={() => {
-              if (isClickable) onToggle(key);
+              if (isClickable) {
+                onToggle(key);
+              }
             }}
           >
             <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />

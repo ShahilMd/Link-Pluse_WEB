@@ -10,11 +10,15 @@ let children = [];
 let stopping = false;
 
 function stop(code = 0) {
-  if (stopping) return;
+  if (stopping) {
+    return;
+  }
   stopping = true;
   process.exitCode = code;
   for (const child of children) {
-    if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill("SIGTERM");
+    }
   }
 }
 
@@ -26,7 +30,9 @@ function launch(label, args) {
     stop(1);
   });
   child.on("exit", (code, signal) => {
-    if (stopping) return;
+    if (stopping) {
+      return;
+    }
     console.error(`${label} stopped (${code ?? signal}). Closing development services.`);
     stop(code || 1);
   });
@@ -49,18 +55,24 @@ process.on("SIGTERM", () => stop());
 
 try {
   if (!existsSync(new URL("../auth-service/node_modules/better-auth", import.meta.url))) {
-    throw new Error("Install authentication dependencies first: pnpm --dir auth-service install --frozen-lockfile");
+    throw new Error(
+      "Install authentication dependencies first: pnpm --dir auth-service install --frozen-lockfile",
+    );
   }
   const envFile = new URL("../.env.local", import.meta.url);
   const local = existsSync(envFile) ? parseEnv(readFileSync(envFile, "utf8")) : {};
   const config = readConfig({ ...local, ...process.env });
   if (await isHealthy(config.port)) {
-    throw new Error(`Port ${config.port} already has a responding service. Stop it before running pnpm dev, or use pnpm dev:web if the identity service is already running.`);
+    throw new Error(
+      `Port ${config.port} already has a responding service. Stop it before running pnpm dev, or use pnpm dev:web if the identity service is already running.`,
+    );
   }
   launch("LinkPulse identity service", ["--watch", "auth-service/server.mjs"]);
   const deadline = Date.now() + 12000;
   while (!stopping && Date.now() < deadline) {
-    if (await isHealthy(config.port)) break;
+    if (await isHealthy(config.port)) {
+      break;
+    }
     await delay(200);
   }
   if (stopping) {

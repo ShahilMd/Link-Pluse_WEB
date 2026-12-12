@@ -133,7 +133,6 @@
 }
 .announcement > i,
 .live-label i,
-.preview-caption > span:first-child i,
 .phone-preview-label i {
   width: 7px;
   height: 7px;
@@ -586,15 +585,23 @@
 .dashboard-main {
   min-width: 0;
   padding: 15px 16px;
-  animation: fade 0.15s ease-out;
+  animation: preview-screen-enter 0.35s ease-out;
   min-height: 440px;
 }
-@keyframes fade {
+@keyframes preview-screen-enter {
   from {
-    opacity: 0.75;
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-main {
+    animation: none;
   }
 }
 .demo-crumb {
@@ -979,24 +986,23 @@
   text-align: right;
   font-weight: 500;
 }
-.preview-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 15px;
+.preview-autoplay-toggle {
+  min-width: 44px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #255de8;
   font-size: 11px;
-  color: #66768c;
+  font-weight: 500;
 }
-.preview-caption > span:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.preview-autoplay-toggle:hover {
+  background: #edf3ff;
 }
-.preview-caption > span:first-child i {
-  width: 6px;
-  height: 6px;
-  box-shadow: none;
+.preview-autoplay-toggle:focus-visible {
+  outline: 2px solid #255de8;
+  outline-offset: 2px;
 }
 /* Bio page mock-up */
 .hero-phone {
@@ -1709,6 +1715,19 @@
   display: block;
   margin-bottom: 4px;
 }
+.feature-coming-soon {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 6px;
+  border: 1px solid #d2e0ff;
+  border-radius: 5px;
+  background: #e8efff;
+  color: #315dc4;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  vertical-align: middle;
+}
 .feature-list-item p {
   font-size: 14px;
   color: #66748a;
@@ -2201,9 +2220,8 @@
   box-shadow: 0 8px 28px #2e59d20e;
 }
 .price-badge {
-  position: absolute;
-  top: 14px;
-  right: 14px;
+  margin-inline-start: auto;
+  white-space: nowrap;
   padding: 5px 8px;
   background: #e8efff;
   border: 1px solid #d2e0ff;
@@ -2211,6 +2229,7 @@
   color: #315dc4;
   font-size: 11px;
   font-weight: 500;
+  letter-spacing: normal;
 }
 .price-heading {
   display: flex;
@@ -2218,7 +2237,15 @@
   gap: 12px;
   margin-bottom: 24px;
 }
+.price-heading > div {
+  flex: 1;
+  min-width: 0;
+}
 .price-heading h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
   font-size: 23px;
   line-height: 1.2;
   letter-spacing: -0.6px;
@@ -2246,6 +2273,7 @@
 }
 .price-value {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   min-height: 51px;
@@ -2298,6 +2326,9 @@
 .price-card li > svg {
   color: #2d9767;
   flex-shrink: 0;
+}
+.price-card.featured li > svg {
+  color: #315dc4;
 }
 .pricing-note {
   font-size: 12px;
@@ -2444,6 +2475,7 @@
 .final-cta h2 {
   font-size: clamp(40px, 5vw, 64px);
   color: #fff;
+  margin-bottom: 20px;
 }
 .final-cta p {
   font-size: 16px;
@@ -2615,10 +2647,6 @@
   }
   .faq-grid {
     gap: 40px;
-  }
-  .price-badge {
-    top: 12px;
-    right: 12px;
   }
 }
 @media (max-width: 900px) {
@@ -3078,14 +3106,6 @@
   .product-preview:has(.editor) .hero-phone .bio-phone {
     width: 216px;
   }
-  .preview-caption {
-    padding: 9px 10px;
-    justify-content: center;
-    font-size: 10px;
-  }
-  .preview-caption > span:first-child {
-    display: none;
-  }
   .platform-inner {
     padding-block: 22px;
   }
@@ -3448,13 +3468,8 @@
   .price-heading h3 {
     font-size: 22px;
   }
-  .price-card.featured .price-heading {
-    padding-right: 51px;
-  }
   .price-badge {
     font-size: 9px;
-    top: 9px;
-    right: 9px;
   }
   .price-value {
     margin-bottom: 18px;
@@ -3608,9 +3623,6 @@
   }
   .preview-stage {
     align-items: center;
-  }
-  .price-card.featured .price-heading {
-    padding-right: 62px;
   }
 }
 @media (max-width: 900px) {

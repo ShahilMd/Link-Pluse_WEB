@@ -8,21 +8,40 @@ import type { CollectedConfig, EChartsLineChartProps } from "./line-chart-config
 import { buildChartOption } from "./line-chart-options";
 import { bindChartEvents } from "./line-chart-events";
 import { createLiveState } from "./line-chart-state";
-import { getLoadingData, LOADING_DEFAULT_POINTS, REVEAL_DURATION, useLineChartAnimation } from "./use-line-chart-animation";
+import {
+  getLoadingData,
+  LOADING_DEFAULT_POINTS,
+  REVEAL_DURATION,
+  useLineChartAnimation,
+} from "./use-line-chart-animation";
 
-type RuntimeProps<TData extends Record<string, unknown>> =
-  Omit<EChartsLineChartProps<TData>, "className" | "children"> & {
-    collected: CollectedConfig;
-    seriesKeys: string[];
-    shouldReduceMotion: boolean | null;
-  };
+type RuntimeProps<TData extends Record<string, unknown>> = Omit<
+  EChartsLineChartProps<TData>,
+  "className" | "children"
+> & {
+  collected: CollectedConfig;
+  seriesKeys: string[];
+  shouldReduceMotion: boolean | null;
+};
 
 export function useLineChart<TData extends Record<string, unknown>>({
-  data, config, renderer = DEFAULT_ECHARTS_RENDERER, xDataKey,
-  curveType = "linear", animation = true, animationType = "left-to-right",
-  enableHoverHighlight = false, enableHoverReveal = false,
-  defaultSelectedDataKey = null, onSelectionChange, isLoading = false,
-  loadingPoints = LOADING_DEFAULT_POINTS, chartOptions, collected, seriesKeys, shouldReduceMotion,
+  data,
+  config,
+  renderer = DEFAULT_ECHARTS_RENDERER,
+  xDataKey,
+  curveType = "linear",
+  animation = true,
+  animationType = "left-to-right",
+  enableHoverHighlight = false,
+  enableHoverReveal = false,
+  defaultSelectedDataKey = null,
+  onSelectionChange,
+  isLoading = false,
+  loadingPoints = LOADING_DEFAULT_POINTS,
+  chartOptions,
+  collected,
+  seriesKeys,
+  shouldReduceMotion,
 }: RuntimeProps<TData>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
@@ -54,13 +73,19 @@ export function useLineChart<TData extends Record<string, unknown>>({
   const brushHeight = brushSlot.height ?? 56;
   // x category key: <XAxis dataKey> → root xDataKey → first data column no <Line> claims.
   const xCategoryKey = useMemo(() => {
-    if (xAxisSlot.dataKey) return xAxisSlot.dataKey;
-    if (xDataKey) return xDataKey;
+    if (xAxisSlot.dataKey) {
+      return xAxisSlot.dataKey;
+    }
+    if (xDataKey) {
+      return xDataKey;
+    }
     const firstRow = data[0];
     if (firstRow) {
       const claimed = new Set(seriesKeys);
       const found = Object.keys(firstRow).find((key) => !claimed.has(key));
-      if (found) return found;
+      if (found) {
+        return found;
+      }
     }
     return "";
   }, [xAxisSlot.dataKey, xDataKey, data, seriesKeys]);
@@ -90,7 +115,16 @@ export function useLineChart<TData extends Record<string, unknown>>({
       enableHoverReveal,
     };
     live.dataLength = data.length;
-  }, [brushSlot, onSelectionChange, clickableKeys, selectedDataKey, seriesKeys, enableHoverHighlight, enableHoverReveal, data.length]);
+  }, [
+    brushSlot,
+    onSelectionChange,
+    clickableKeys,
+    selectedDataKey,
+    seriesKeys,
+    enableHoverHighlight,
+    enableHoverReveal,
+    data.length,
+  ]);
 
   const toggleSelection = useCallback((key: string) => {
     const live = liveRef.current;
@@ -98,7 +132,9 @@ export function useLineChart<TData extends Record<string, unknown>>({
       const chart = echartsRef.current;
       const companions = chart ? live.companionIdsByKey.get(live.hoveredKey) : undefined;
       if (chart && companions) {
-        for (const seriesId of companions) chart.dispatchAction({ type: "downplay", seriesId });
+        for (const seriesId of companions) {
+          chart.dispatchAction({ type: "downplay", seriesId });
+        }
       }
       live.hoveredKey = null;
       setHoveredDataKey(null);
@@ -114,7 +150,9 @@ export function useLineChart<TData extends Record<string, unknown>>({
   const syncBrushOverlayNow = useCallback(() => {
     const chart = echartsRef.current;
     const live = liveRef.current;
-    if (!chart) return;
+    if (!chart) {
+      return;
+    }
 
     const geom = live.brushGeom;
     const tokens = live.resolved?.tokens;
@@ -153,7 +191,9 @@ export function useLineChart<TData extends Record<string, unknown>>({
     const live = liveRef.current;
     const mount = mountRef.current;
     const container = containerRef.current;
-    if (!mount || !container) return;
+    if (!mount || !container) {
+      return;
+    }
 
     // Pointer state belongs to the renderer instance. A renderer switch disposes
     // that surface without emitting mouseout/globalout, so do not carry a hover,
@@ -188,7 +228,13 @@ export function useLineChart<TData extends Record<string, unknown>>({
       attributeFilter: ["class"],
     });
 
-    const unbindEvents = bindChartEvents(chart, live, toggleSelection, setHoveredDataKey, syncBrushOverlayNow);
+    const unbindEvents = bindChartEvents(
+      chart,
+      live,
+      toggleSelection,
+      setHoveredDataKey,
+      syncBrushOverlayNow,
+    );
     return () => {
       unbindEvents();
       resizeObserver.disconnect();
@@ -211,55 +257,112 @@ export function useLineChart<TData extends Record<string, unknown>>({
     const live = liveRef.current;
     const chart = echartsRef.current;
     const container = containerRef.current;
-    if (!chart || !container) return;
+    if (!chart || !container) {
+      return;
+    }
 
     const push = (withEntrance: boolean) => {
       const resolved = resolveColors(container, config, seriesKeys);
       live.resolved = resolved;
-      const categories = data.map(row => String(row[xCategoryKey]));
+      const categories = data.map((row) => String(row[xCategoryKey]));
       const result = buildChartOption({
-        data, config, lines, curveType, selectedDataKey, hasSelection, showGrid,
-        xAxisSlot, yAxisSlot, tooltipSlot, legendSlot, isLoading, loadingData,
-        showBrush, brushHeight, enableHoverHighlight, enableHoverReveal,
-        revealIndex: live.revealIndex, resolved,
+        data,
+        config,
+        lines,
+        curveType,
+        selectedDataKey,
+        hasSelection,
+        showGrid,
+        xAxisSlot,
+        yAxisSlot,
+        tooltipSlot,
+        legendSlot,
+        isLoading,
+        loadingData,
+        showBrush,
+        brushHeight,
+        enableHoverHighlight,
+        enableHoverReveal,
+        revealIndex: live.revealIndex,
+        resolved,
         rendererSize: { width: chart.getWidth(), height: chart.getHeight() },
-        categories, brushRange: live.brushRange, getHoveredKey: () => live.hoveredKey,
+        categories,
+        brushRange: live.brushRange,
+        getHoveredKey: () => live.hoveredKey,
       });
       live.categories = categories;
       live.brushGeom = result.brushGeom;
       live.seriesKeyByIndex = result.seriesKeyByIndex;
       live.companionIdsByKey = result.companionIdsByKey;
       live.revealValues = result.revealValues;
-      chart.setOption({
-        ...result.option,
-        ...chartOptions,
-        animation: withEntrance,
-        animationDuration: REVEAL_DURATION,
-        animationDurationUpdate: 0,
-      }, { notMerge: true });
+      chart.setOption(
+        {
+          ...result.option,
+          ...chartOptions,
+          animation: withEntrance,
+          animationDuration: REVEAL_DURATION,
+          animationDurationUpdate: 0,
+        },
+        { notMerge: true },
+      );
       syncBrushOverlayNow();
     };
 
     // Play the entrance once per instance and once again after loading. Updates
     // otherwise apply immediately so resize, selection and theme do not replay it.
-    if (isLoading) live.hasRevealed = false;
+    if (isLoading) {
+      live.hasRevealed = false;
+    }
     const shouldReveal = !live.hasRevealed && !isLoading;
-    if (shouldReveal) live.hasRevealed = true;
+    if (shouldReveal) {
+      live.hasRevealed = true;
+    }
     const revealEnabled =
       animation && shouldReveal && effectiveAnimation !== "none" && !shouldReduceMotion;
-    if (revealEnabled) live.revealEndsAt = performance.now() + REVEAL_DURATION;
+    if (revealEnabled) {
+      live.revealEndsAt = performance.now() + REVEAL_DURATION;
+    }
     push(revealEnabled);
 
     live.repush = () => push(false);
   }, [
-    renderer, data, config, lines, xCategoryKey, curveType, selectedDataKey,
-    hasSelection, showGrid, xAxisSlot, yAxisSlot, tooltipSlot, legendSlot,
-    isLoading, loadingData, showBrush, brushHeight, enableHoverHighlight,
-    enableHoverReveal, chartOptions, animation, effectiveAnimation, shouldReduceMotion,
-    seriesKeys, syncBrushOverlayNow,
+    renderer,
+    data,
+    config,
+    lines,
+    xCategoryKey,
+    curveType,
+    selectedDataKey,
+    hasSelection,
+    showGrid,
+    xAxisSlot,
+    yAxisSlot,
+    tooltipSlot,
+    legendSlot,
+    isLoading,
+    loadingData,
+    showBrush,
+    brushHeight,
+    enableHoverHighlight,
+    enableHoverReveal,
+    chartOptions,
+    animation,
+    effectiveAnimation,
+    shouldReduceMotion,
+    seriesKeys,
+    syncBrushOverlayNow,
   ]);
 
-  useLineChartAnimation({ echartsRef, renderer, liveRef, lines, hasSelection, isLoading, loadingPoints, loadingData });
+  useLineChartAnimation({
+    echartsRef,
+    renderer,
+    liveRef,
+    lines,
+    hasSelection,
+    isLoading,
+    loadingPoints,
+    loadingData,
+  });
 
   return { containerRef, mountRef, selectedDataKey, hoveredDataKey, toggleSelection };
 }

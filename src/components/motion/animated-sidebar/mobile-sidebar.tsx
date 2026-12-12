@@ -1,23 +1,14 @@
 "use client";
 
 import { motion } from "motion/react";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "@/lib/hooks/use-focus-trap";
 import { useScrollLock } from "@/lib/scroll-lock";
 import { cn } from "@/lib/utils";
-import {
-  AnimatedSidebarPanelContext,
-  type SidebarSide,
-  useAnimatedSidebar,
-} from "./context";
+import { AnimatedSidebarPanelContext, useAnimatedSidebar } from "./context";
+import type { SidebarSide } from "./context";
 import { PANEL_TRANSITION, REDUCED_TRANSITION } from "./motion";
 
 const subscribeHydration = () => () => {};
@@ -35,7 +26,11 @@ export function MobileSidebar({
 }) {
   const context = useAnimatedSidebar();
   const panelRef = useRef<HTMLDivElement>(null);
-  const mounted = useSyncExternalStore(subscribeHydration, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
   // The sheet is mounted for as long as the viewport is mobile, so it hides
   // itself while closed rather than sitting there transparent and interactive.
   // Opening shows it in the same commit that starts the slide - a delayed show
@@ -50,7 +45,9 @@ export function MobileSidebar({
   const [previousOpen, setPreviousOpen] = useState(context.openMobile);
   if (previousOpen !== context.openMobile) {
     setPreviousOpen(context.openMobile);
-    if (context.openMobile) setHidden(false);
+    if (context.openMobile) {
+      setHidden(false);
+    }
   }
   useEffect(() => {
     openMobileRef.current = context.openMobile;
@@ -63,7 +60,9 @@ export function MobileSidebar({
   useFocusTrap(openMobile && mounted, panelRef, { onEscape: closeMobile });
   useScrollLock(openMobile, { fixed: true });
 
-  if (!mounted) return null;
+  if (!mounted) {
+    return null;
+  }
 
   // This container groups the sheet for hiding and the z-index and carries no
   // box: both children are `fixed` and resolve against the viewport themselves.
@@ -83,15 +82,11 @@ export function MobileSidebar({
         tabIndex={context.openMobile ? 0 : -1}
         initial={false}
         animate={{ opacity: context.openMobile ? 1 : 0 }}
-        transition={
-          context.reduce ? REDUCED_TRANSITION : PANEL_TRANSITION
-        }
+        transition={context.reduce ? REDUCED_TRANSITION : PANEL_TRANSITION}
         onClick={() => context.setOpenMobile(false)}
         className={cn(
           "fixed inset-0 border-0 bg-black/40 p-0",
-          context.openMobile
-            ? "pointer-events-auto"
-            : "pointer-events-none",
+          context.openMobile ? "pointer-events-auto" : "pointer-events-none",
         )}
       />
 
@@ -108,24 +103,14 @@ export function MobileSidebar({
         data-side={side}
         initial={false}
         animate={{
-          opacity: context.reduce
-            ? context.openMobile
-              ? 1
-              : 0
-            : 1,
-          x: context.reduce
-            ? 0
-            : context.openMobile
-              ? "0%"
-              : side === "left"
-                ? "-100%"
-                : "100%",
+          opacity: context.reduce ? (context.openMobile ? 1 : 0) : 1,
+          x: context.reduce ? 0 : context.openMobile ? "0%" : side === "left" ? "-100%" : "100%",
         }}
-        transition={
-          context.reduce ? REDUCED_TRANSITION : PANEL_TRANSITION
-        }
+        transition={context.reduce ? REDUCED_TRANSITION : PANEL_TRANSITION}
         onAnimationComplete={() => {
-          if (!openMobileRef.current) setHidden(true);
+          if (!openMobileRef.current) {
+            setHidden(true);
+          }
         }}
         className={cn(
           "pointer-events-auto fixed inset-y-0 flex h-dvh w-[var(--sidebar-width-mobile,18rem)] max-w-[88vw] flex-col overflow-hidden",

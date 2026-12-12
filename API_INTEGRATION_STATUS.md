@@ -306,3 +306,49 @@ from this environment.
 
 FE-07 (live CSV and remaining settings) depends on backend implementation; do
 not enable unsupported controls or export example data as a live report.
+
+## Contract coverage audit — December 6, 2026
+
+Regenerated OpenAPI from the current backend application
+(`0dec2c9`, no database connection needed). It exposes 27 paths and 35
+method/path operations. All 27 resource operations match the resource bridge
+allowlist, and all three published-Bio operations match the public bridge.
+The public theme catalogue also matches `/api/public/themes`. The remaining
+five operations are intentionally backend-only: two health checks, the
+deep-link funnel beacon, and GET/HEAD short-code redirects.
+
+FE-01 through FE-06 are implemented at the code/contract level. The old
+profile and per-block write routes remain available but are intentionally
+not called by the frontend, which uses the versioned atomic document write.
+
+### Remaining frontend work with existing APIs
+
+- Paid Bio appearance customization: the backend accepts and validates
+  theme overrides (background, colors, button styles/radii and font).
+  The editor currently provides preset selection and preserves/previews
+  existing overrides; creating/editing overrides and contrast-validation
+  feedback still need UI work.
+- Optional Smart Link campaign shortcut: the create/PATCH schemas accept
+  `campaign_id`. Campaign management already provides assignment/moving/
+  ungrouping through atomic membership changes. Direct assignment from the
+  Smart Link form is a convenience gap, not missing campaign integration.
+
+### Backend dependencies and release verification
+
+- AN-03 / FE-07: authenticated CSV export consistent with report filters and
+  formula-injection protection. No export route exists in current OpenAPI.
+- Account-wide preference/profile settings, data export/deletion and billing
+  actions have no corresponding application API contracts. Current plan
+  read and sign-out work; preferences are tab-local.
+- AN-04 retention, shared rate limits, quotas, idempotency, error normalization
+  and guarded database HTTP/auth tests remain backend/operational work.
+  QR codes, custom domains, billing automation and media uploads are listed
+  as post-launch work in the v2 implementation plan.
+- The existing FE-01–06 acceptance checklist still needs authenticated
+  browser verification and recorded-click/visitor-device evidence.
+  Local frontend, identity and API ports (5173/3000/5001) were unreachable
+  from this session; no live database or account mutations were attempted.
+
+Recommended next backend slice: AN-03 CSV export; integrate it as FE-07
+when the contract is available. Paid Bio customization can proceed using
+the existing versioned document API independently.

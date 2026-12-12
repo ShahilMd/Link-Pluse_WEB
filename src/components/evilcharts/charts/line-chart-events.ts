@@ -5,8 +5,10 @@ import { REVEAL_PREFIX, sliceToNull, sliceFrom } from "./line-chart-series";
 type SeriesEvent = { seriesId?: string; seriesIndex?: number; componentType?: string };
 
 function seriesKey(params: SeriesEvent, live: LiveState) {
-  return params.seriesId ??
-    (typeof params.seriesIndex === "number" ? live.seriesKeyByIndex[params.seriesIndex] : undefined);
+  return (
+    params.seriesId ??
+    (typeof params.seriesIndex === "number" ? live.seriesKeyByIndex[params.seriesIndex] : undefined)
+  );
 }
 
 export function bindChartEvents(
@@ -23,7 +25,9 @@ export function bindChartEvents(
     // accounts for the extra `__buffer-`/`__mini-` series interleaved between
     // the main ones (a raw seriesKeys lookup would land on the wrong key).
     const id = seriesKey(params, live);
-    if (typeof id === "string" && clickable.has(id)) toggleSelection(id);
+    if (typeof id === "string" && clickable.has(id)) {
+      toggleSelection(id);
+    }
   };
 
   // Hover-highlight bookkeeping — the canvas blur is ECharts-native
@@ -34,29 +38,43 @@ export function bindChartEvents(
   const onMouseOver = (params: SeriesEvent) => {
     const { enableHoverHighlight: hoverOn, enableHoverReveal: revealOn } = live.handlers;
     // Reveal owns the hover visual, so native highlight stands down while it is on.
-    if (!hoverOn || revealOn) return;
+    if (!hoverOn || revealOn) {
+      return;
+    }
     // While a series is click-selected, hover highlighting is disabled — the
     // selection dim owns the canvas, so never arm hover emphasis/blur (or the
     // legend/tooltip hover dimming) until the selection clears.
-    if (live.handlers.selectedDataKey !== null) return;
-    if (params.componentType !== "series") return;
+    if (live.handlers.selectedDataKey !== null) {
+      return;
+    }
+    if (params.componentType !== "series") {
+      return;
+    }
     const id = seriesKey(params, live);
-    if (typeof id !== "string" || id.startsWith("__")) return;
+    if (typeof id !== "string" || id.startsWith("__")) {
+      return;
+    }
     live.hoveredKey = id;
     setHoveredDataKey(id);
     const companions = live.companionIdsByKey.get(id);
     if (companions) {
-      for (const seriesId of companions) chart.dispatchAction({ type: "highlight", seriesId });
+      for (const seriesId of companions) {
+        chart.dispatchAction({ type: "highlight", seriesId });
+      }
     }
   };
   const onMouseOut = () => {
     const prev = live.hoveredKey;
-    if (prev === null) return;
+    if (prev === null) {
+      return;
+    }
     live.hoveredKey = null;
     setHoveredDataKey(null);
     const companions = live.companionIdsByKey.get(prev);
     if (companions) {
-      for (const seriesId of companions) chart.dispatchAction({ type: "downplay", seriesId });
+      for (const seriesId of companions) {
+        chart.dispatchAction({ type: "downplay", seriesId });
+      }
     }
   };
 
@@ -99,19 +117,23 @@ export function bindChartEvents(
     for (const key of keys) {
       chart.dispatchAction(
         on
-          ? { type: "highlight", seriesId: key, dataIndex: idx as number }
+          ? { type: "highlight", seriesId: key, dataIndex: idx }
           : { type: "downplay", seriesId: key },
       );
     }
   };
   const clearReveal = () => {
-    if (live.revealIndex === null) return;
+    if (live.revealIndex === null) {
+      return;
+    }
     live.revealIndex = null;
     pushReveal(null);
   };
   const applyReveal = (event: { offsetX?: number; offsetY?: number }) => {
     const len = live.dataLength;
-    if (len < 1) return;
+    if (len < 1) {
+      return;
+    }
     const x = event.offsetX ?? -1;
     const y = event.offsetY ?? -1;
     if (!chart.containPixel({ gridIndex: 0 }, [x, y])) {
@@ -120,16 +142,22 @@ export function bindChartEvents(
     }
     const raw = chart.convertFromPixel({ gridIndex: 0 }, [x, y])[0];
     const idx = Math.max(0, Math.min(len - 1, Math.round(raw)));
-    if (idx === live.revealIndex) return;
+    if (idx === live.revealIndex) {
+      return;
+    }
     live.revealIndex = idx;
     pushReveal(idx);
   };
   const onZrRevealMove = (event: { offsetX?: number; offsetY?: number }) => {
-    if (!live.handlers.enableHoverReveal) return;
+    if (!live.handlers.enableHoverReveal) {
+      return;
+    }
     applyReveal(event);
   };
   const onZrRevealOut = () => {
-    if (live.handlers.enableHoverReveal) clearReveal();
+    if (live.handlers.enableHoverReveal) {
+      clearReveal();
+    }
   };
   zr.on("mousemove", onZrRevealMove);
   zr.on("globalout", onZrRevealOut);
@@ -137,14 +165,18 @@ export function bindChartEvents(
   const onDataZoom = () => {
     const option = chart.getOption() as { dataZoom?: { start?: number; end?: number }[] };
     const zoom = option.dataZoom?.[0];
-    if (!zoom) return;
+    if (!zoom) {
+      return;
+    }
 
     // Ride the selection — pure zrender updates, so the drag stays 1:1.
     live.brushRange = { start: zoom.start ?? 0, end: zoom.end ?? 100 };
     syncBrushOverlayNow();
 
     const { onBrushChange: onChange } = live.handlers;
-    if (!onChange) return;
+    if (!onChange) {
+      return;
+    }
     const len = live.dataLength;
     const startIndex = Math.round(((zoom.start ?? 0) / 100) * (len - 1));
     const endIndex = Math.round(((zoom.end ?? 100) / 100) * (len - 1));
@@ -163,7 +195,9 @@ export function bindChartEvents(
   };
   const onZrMove = (event: { offsetX?: number; offsetY?: number }) => {
     const geom = live.brushGeom;
-    if (!geom) return;
+    if (!geom) {
+      return;
+    }
     const x = event.offsetX ?? -1;
     const y = event.offsetY ?? -1;
     const top = chart.getHeight() - geom.bottom - geom.height;

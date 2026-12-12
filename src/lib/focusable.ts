@@ -14,9 +14,9 @@ export const FOCUSABLE_SELECTOR = [
 
 /** Elements inside `container` that Tab can reach, in DOM order. */
 export function focusablesIn(container: Element | null | undefined) {
-  return Array.from(
-    container?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? [],
-  ).filter((element) => element.tabIndex >= 0 && !element.closest("[inert]"));
+  return Array.from(container?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []).filter(
+    (element) => element.tabIndex >= 0 && !element.closest("[inert]"),
+  );
 }
 
 /** Focuses the first tabbable element in `panel`, or the panel itself. */
@@ -30,7 +30,9 @@ export function focusFirstIn(panel: HTMLElement | null | undefined) {
  * when it has nothing tabbable.
  */
 export function cycleTab(event: KeyboardEvent, panel: HTMLElement | null) {
-  if (event.key !== "Tab" || !panel) return;
+  if (event.key !== "Tab" || !panel) {
+    return;
+  }
   const elements = focusablesIn(panel);
   const first = elements[0];
   const last = elements[elements.length - 1];

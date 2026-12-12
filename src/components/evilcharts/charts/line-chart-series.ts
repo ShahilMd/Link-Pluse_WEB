@@ -1,7 +1,8 @@
 import * as echarts from "echarts/core";
 import type { LineSeriesOption } from "echarts/charts";
 import { seriesPaint } from "@/components/evilcharts/ui/echarts-chart";
-import { dotItemStyle, dotStyle, sampleGradient, type DotItemStyleOption } from "@/components/evilcharts/ui/echarts-dot";
+import { dotItemStyle, dotStyle, sampleGradient } from "@/components/evilcharts/ui/echarts-dot";
+import type { DotItemStyleOption } from "@/components/evilcharts/ui/echarts-dot";
 import type { CurveType } from "./line-chart-config";
 import type { OptionBuildContext } from "./line-chart-option-context";
 
@@ -45,8 +46,12 @@ export const REVEAL_PREFIX = "__reveal-";
 export function curveConfig(curveType: CurveType): { smooth: boolean; step: "middle" | false } {
   // Recharts "step" is d3's curveStep: the transition happens at the MIDPOINT
   // between points, so each dot sits centered on its plateau.
-  if (curveType === "step") return { smooth: false, step: "middle" };
-  if (curveType === "linear") return { smooth: false, step: false };
+  if (curveType === "step") {
+    return { smooth: false, step: "middle" };
+  }
+  if (curveType === "linear") {
+    return { smooth: false, step: false };
+  }
   return { smooth: true, step: false };
 }
 
@@ -56,10 +61,11 @@ export function curveConfig(curveType: CurveType): { smooth: boolean; step: "mid
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function getOpacity(selected: string | null, key: string) {
-  if (selected === null || selected === key) return { stroke: 1, dot: 1 };
+  if (selected === null || selected === key) {
+    return { stroke: 1, dot: 1 };
+  }
   return { stroke: 0.3, dot: 0.3 };
 }
-
 
 // The plotted values for a line, optionally decorated per-datum. Multi-color
 // lines tint each symbol with the gradient's color at its own x-position (like
@@ -105,7 +111,9 @@ export function buildLineSeries(ctx: OptionBuildContext) {
     const restingVisible = line.dotVariant !== "none";
     const dotOpacity = opacity.dot;
 
-    const values = data.map((row) => (row[key] == null ? null : Number(row[key]) || 0));
+    const values = data.map((row) =>
+      row[key] === null || row[key] === undefined ? null : Number(row[key]) || 0,
+    );
     const n = values.length;
     // Hover-reveal is a root-level mode and owns the whole line rendering, so it
     // takes precedence over a per-line buffer tail (and the glow overlay) when
@@ -144,7 +152,9 @@ export function buildLineSeries(ctx: OptionBuildContext) {
       !multiColor
         ? vals
         : vals.map((value, i): LinePoint => {
-            if (value === null) return null;
+            if (value === null) {
+              return null;
+            }
             const t = vals.length > 1 ? i / (vals.length - 1) : 0;
             const pointColor = sampleGradient(slots, t);
             return {
@@ -173,7 +183,9 @@ export function buildLineSeries(ctx: OptionBuildContext) {
     // Snapshot the FULL per-datum points (with the multi-color dot itemStyle) so
     // the reveal hover handler can slice them without losing each dot's sampled
     // gradient color — plain values would fall back to the default palette.
-    if (reveal) revealValues[key] = toPoints(values);
+    if (reveal) {
+      revealValues[key] = toPoints(values);
+    }
 
     // Buffer line: the solid MAIN part drops the last point (its final segment
     // becomes the dashed overlay). Reveal instead TRUNCATES the real series at the
@@ -183,7 +195,7 @@ export function buildLineSeries(ctx: OptionBuildContext) {
     const mainValues: (number | null)[] = buffer
       ? values.map((v, i) => (i === n - 1 ? null : v))
       : revealActive
-        ? sliceToNull(values, revealIndex as number)
+        ? sliceToNull(values, revealIndex)
         : values;
 
     const z = isSelected ? 3 : hasSelection ? 1 : 2;
@@ -273,7 +285,7 @@ export function buildLineSeries(ctx: OptionBuildContext) {
         // Only the region FROM the cursor onward (null before it), so the gray
         // never sits under the colored part — the two meet exactly at the pointer
         // and their colors can't mix.
-        data: revealActive ? sliceFrom(values, revealIndex as number) : values,
+        data: revealActive ? sliceFrom(values, revealIndex) : values,
         smooth: curve.smooth,
         step: curve.step,
         connectNulls: false,
@@ -295,7 +307,9 @@ export function buildLineSeries(ctx: OptionBuildContext) {
       return [revealBase, mainSeries];
     }
 
-    if (!buffer) return [...glowSeries, mainSeries];
+    if (!buffer) {
+      return [...glowSeries, mainSeries];
+    }
 
     // Dashed forecast overlay — draws ONLY the last segment. Silent, so it never
     // intercepts clicks/hover; it still feeds the axis tooltip (silent series
@@ -345,8 +359,12 @@ export function buildLineSeries(ctx: OptionBuildContext) {
   const companionIdsByKey = new Map<string, string[]>();
   groups.forEach((group, index) => {
     const key = lines[index].dataKey;
-    const ids = group.flatMap(series => typeof series.id === "string" && series.id !== key ? [series.id] : []);
-    if (ids.length) companionIdsByKey.set(key, ids);
+    const ids = group.flatMap((series) =>
+      typeof series.id === "string" && series.id !== key ? [series.id] : [],
+    );
+    if (ids.length) {
+      companionIdsByKey.set(key, ids);
+    }
   });
   return { series: groups.flat(), companionIdsByKey, revealValues };
 }
@@ -400,7 +418,9 @@ function buildGlowSeries(params: {
       !multiColor || !showDots
         ? values
         : values.map((value, idx): LinePoint => {
-            if (value === null) return null;
+            if (value === null) {
+              return null;
+            }
             const t = values.length > 1 ? idx / (values.length - 1) : 0;
             const color = sampleGradient(slots, t);
             return {
@@ -451,4 +471,3 @@ function buildGlowSeries(params: {
     };
   });
 }
-

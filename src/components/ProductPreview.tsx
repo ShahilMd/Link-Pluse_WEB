@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useInView, useReducedMotion } from "motion/react";
 import { Avatar, Brand, Icon, Mark, PlatformIcon, Thumbnail } from "./Icons";
 import { FrameRow } from "./FrameRow";
 import { themes } from "../config";
@@ -99,10 +100,7 @@ const scaleToTotal = (weights: number[], total: number) => {
 const trend7 = scaleToTotal([45, 61, 48, 69, 64, 80, 94], 3184);
 const trend30 = [
   ...scaleToTotal(
-    [
-      23, 29, 24, 38, 35, 43, 29, 47, 52, 40, 46, 33, 44, 59, 54, 61, 45, 55,
-      69, 51, 63, 57, 73,
-    ],
+    [23, 29, 24, 38, 35, 43, 29, 47, 52, 40, 46, 33, 44, 59, 54, 61, 45, 55, 69, 51, 63, 57, 73],
     9658,
   ),
   ...trend7,
@@ -128,14 +126,7 @@ export function TrafficChart({
     >
       {[31, 59, 87, 115, 143].map((v, i) => (
         <g key={v}>
-          <line
-            x1="35"
-            x2="559"
-            y1={v}
-            y2={v}
-            stroke="#e7ecf4"
-            strokeDasharray="3 3"
-          />
+          <line x1="35" x2="559" y1={v} y2={v} stroke="#e7ecf4" strokeDasharray="3 3" />
           <text x="27" y={v + 3} textAnchor="end" fontSize="9" fill="#7c899d">
             {["1k", "750", "500", "250", "0"][i]}
           </text>
@@ -233,11 +224,7 @@ function LinkTable() {
               <small>{row.url}</small>
             </span>
           </div>
-          <span
-            className={
-              "status " + (row.platform === "Website" ? "neutral" : "")
-            }
-          >
+          <span className={"status " + (row.platform === "Website" ? "neutral" : "")}>
             <i />
             {row.platform === "Website" ? "Web link" : "App enabled"}
           </span>
@@ -254,6 +241,7 @@ const tabs = [
   { id: "analytics", name: "Analytics", icon: "chart" },
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
+const PREVIEW_INTERVAL_MS = 6000;
 export function ThemeChoices({
   theme,
   onChange,
@@ -277,10 +265,7 @@ export function ThemeChoices({
           className={theme === t.id ? "selected" : ""}
           onClick={() => onChange(t.id)}
         >
-          <span
-            className="theme-swatch"
-            style={{ background: t.bg, color: t.ink }}
-          >
+          <span className="theme-swatch" style={{ background: t.bg, color: t.ink }}>
             <b>Aa</b>
             <i />
             <i />
@@ -295,20 +280,54 @@ export function ThemeChoices({
 export function ProductPreview() {
   const [active, setActive] = useState<Tab>("overview");
   const [theme, setTheme] = useState<ThemeId>("daylight");
-  const current = tabs.find((t) => t.id === active)!;
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const previewRef = useRef<HTMLElement>(null);
+  const inView = useInView(previewRef, { amount: 0.15 });
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!playing || hovered || focused || !inView || reduceMotion) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setActive((previous) => {
+        const index = tabs.findIndex((tab) => tab.id === previous);
+        return tabs[(index + 1) % tabs.length].id;
+      });
+    }, PREVIEW_INTERVAL_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [active, playing, hovered, focused, inView, reduceMotion]);
+
+  const current = tabs.find((tab) => tab.id === active);
+  if (!current) {
+    throw new Error(`Unknown product preview tab: ${active}`);
+  }
   return (
     <section
+      ref={previewRef}
       className="product-preview"
       id="product-preview"
-      aria-label="Interactive product preview"
+      aria-label="Interactive product preview with sample data"
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") {
+          setHovered(true);
+        }
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocused(false);
+        }
+      }}
     >
       <FrameRow className="preview-nav-frame">
         <div className="preview-toolbar">
-          <div
-            role="group"
-            aria-label="Dashboard preview sections"
-            className="preview-tabs"
-          >
+          <div role="group" aria-label="Dashboard preview sections" className="preview-tabs">
             {tabs.map((t) => (
               <button
                 type="button"
@@ -340,7 +359,18 @@ export function ProductPreview() {
               <span className="address">
                 <Icon name="lock" size={10} /> app.linkpulse.example
               </span>
-              <Icon name="more" size={15} />
+              {reduceMotion ? (
+                <Icon name="more" size={15} />
+              ) : (
+                <button
+                  type="button"
+                  className="preview-autoplay-toggle"
+                  aria-label={playing ? "Pause preview" : "Resume preview"}
+                  onClick={() => setPlaying((previous) => !previous)}
+                >
+                  {playing ? "Pause" : "Resume"}
+                </button>
+              )}
             </div>
             <div className="dashboard-body">
               <aside className="dashboard-side">
@@ -408,10 +438,7 @@ export function ProductPreview() {
                     </p>
                   </div>
                   <span className="demo-date">
-                    <Icon
-                      name={active === "links" ? "plus" : "calendar"}
-                      size={12}
-                    />
+                    <Icon name={active === "links" ? "plus" : "calendar"} size={12} />
                     {active === "links" ? "Create link" : "Last 30 days"}
                   </span>
                 </div>
@@ -502,19 +529,11 @@ export function ProductPreview() {
               </span>
               <span>
                 <strong>App routing on</strong>
-                <small>More direct connections</small>
+                <small>For supported apps</small>
               </span>
               <Icon name="check" size={16} />
             </div>
           </div>
-        </div>
-      </FrameRow>
-      <FrameRow className="preview-caption-frame">
-        <div className="preview-caption">
-          <span>
-            <i /> Built around the creator journey
-          </span>
-          <span>Illustrative product preview · Sample data</span>
         </div>
       </FrameRow>
     </section>

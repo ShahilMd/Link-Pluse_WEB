@@ -17,7 +17,7 @@ function Panel({
   icon: string;
   tag?: string;
   children: ReactNode;
-  note: ReactNode;
+  note?: ReactNode;
 }) {
   return (
     <div className="demo-panel">
@@ -29,7 +29,7 @@ function Panel({
         <span className="sample-label">{tag}</span>
       </div>
       {children}
-      <div className="panel-note">{note}</div>
+      {note && <div className="panel-note">{note}</div>}
     </div>
   );
 }
@@ -40,25 +40,20 @@ const actions = {
   TikTok: "Watch · Like · Follow",
 };
 export function RoutingDemo() {
-  const [destination, setDestination] =
-    useState<(typeof destinations)[number]>("YouTube");
+  const [destination, setDestination] = useState<(typeof destinations)[number]>("YouTube");
   const [mode, setMode] = useState<"smart" | "ordinary">("smart");
   const [run, setRun] = useState(0);
   const [played, setPlayed] = useState(false);
   return (
     <Panel
-      title="Link journey simulator"
+      title="Try app routing"
       icon="bolt"
-      note="Simulation only. Native app opening depends on the device, app, and browser; web fallback remains available."
+      note="Demo only. App opening depends on the device, app and browser."
     >
       <div className="route-controls">
         <div>
           <span className="field-label">Destination</span>
-          <div
-            className="platform-options"
-            role="group"
-            aria-label="Destination app"
-          >
+          <div className="platform-options" role="group" aria-label="Destination app">
             {destinations.map((n) => (
               <button
                 type="button"
@@ -98,10 +93,7 @@ export function RoutingDemo() {
           </button>
         </div>
       </div>
-      <div
-        className={"route-flow " + mode}
-        key={`${destination}-${mode}-${run}`}
-      >
+      <div className={"route-flow " + mode} key={`${destination}-${mode}-${run}`}>
         <div className="route-node">
           <div className="route-node-icon">
             <PlatformIcon name="Instagram" size={35} />
@@ -115,11 +107,7 @@ export function RoutingDemo() {
         </div>
         <div className="route-node">
           <div className="route-node-icon route-mid">
-            {mode === "smart" ? (
-              <Mark size={36} />
-            ) : (
-              <Icon name="globe" size={34} />
-            )}
+            {mode === "smart" ? <Mark size={36} /> : <Icon name="globe" size={34} />}
           </div>
           <strong>{mode === "smart" ? "LinkPulse" : "In-app browser"}</strong>
           <small>{mode === "smart" ? "Smart routing" : "Web session"}</small>
@@ -136,11 +124,7 @@ export function RoutingDemo() {
           <small>{mode === "smart" ? "Native app" : "Web version"}</small>
         </div>
       </div>
-      <div
-        className={
-          "route-result " + (mode === "ordinary" ? "ordinary-result" : "")
-        }
-      >
+      <div className={"route-result " + (mode === "ordinary" ? "ordinary-result" : "")}>
         <span className="result-icon">
           <Icon name={mode === "smart" ? "check" : "lock"} size={18} />
         </span>
@@ -155,9 +139,7 @@ export function RoutingDemo() {
                 : "Extra steps to engagement"}
           </strong>
           <small>
-            {mode === "smart"
-              ? actions[destination]
-              : "A visitor may need to sign in again."}
+            {mode === "smart" ? actions[destination] : "A visitor may need to sign in again."}
           </small>
         </span>
         <button
@@ -176,14 +158,13 @@ export function RoutingDemo() {
 }
 function alias(url: string) {
   let hash = 2166136261;
-  for (let i = 0; i < url.length; i++)
+  for (let i = 0; i < url.length; i++) {
     hash = Math.imul(hash ^ url.charCodeAt(i), 16777619);
+  }
   return (hash >>> 0).toString(36).padStart(6, "0").slice(0, 7);
 }
 export function ShortLinkDemo() {
-  const [url, setUrl] = useState(
-    "https://www.youtube.com/watch?v=creator-demo",
-  );
+  const [url, setUrl] = useState("https://www.youtube.com/watch?v=creator-demo");
   const [result, setResult] = useState<{ code: string; platform: Platform }>({
     code: "my-video",
     platform: "YouTube",
@@ -202,8 +183,9 @@ export function ShortLinkDemo() {
         !u.hostname.includes(".") ||
         u.username ||
         u.password
-      )
+      ) {
         throw Error();
+      }
       setResult({ code: alias(u.href), platform: detectPlatform(u) });
       setError("");
       toast.success("Preview created", "This is not a live redirect.");
@@ -225,9 +207,9 @@ export function ShortLinkDemo() {
   }
   return (
     <Panel
-      title="Create a smart link"
+      title="Preview a smart link"
       icon="link"
-      note="Try a URL. This preview does not create a live redirect."
+      note="Example links are for preview only."
     >
       <form className="short-form" onSubmit={preview} noValidate>
         <label htmlFor="destination-url">Destination URL</label>
@@ -251,7 +233,9 @@ export function ShortLinkDemo() {
           />
         </div>
         {error && (
-          <p id="url-error" className="sr-only">{error}</p>
+          <p id="url-error" className="sr-only">
+            {error}
+          </p>
         )}
         <div className="smart-toggle">
           <span className="feature-mini-icon">
@@ -259,7 +243,7 @@ export function ShortLinkDemo() {
           </span>
           <span>
             <strong>Open in the app</strong>
-            <small>Use app routing when supported</small>
+            <small>When supported</small>
           </span>
           <button
             type="button"
@@ -283,16 +267,9 @@ export function ShortLinkDemo() {
           <span className="live-label">
             <i /> Example link
           </span>
-          <span
-            className={
-              "status " +
-              (!smart || result.platform === "Website" ? "neutral" : "")
-            }
-          >
+          <span className={"status " + (!smart || result.platform === "Website" ? "neutral" : "")}>
             <i />
-            {smart && result.platform !== "Website"
-              ? "App enabled"
-              : "Web link"}
+            {smart && result.platform !== "Website" ? "App enabled" : "Web link"}
           </span>
         </div>
         <div className="short-result">
@@ -307,10 +284,7 @@ export function ShortLinkDemo() {
             aria-label="Copy example short link"
             onClick={copy}
           >
-            <Icon
-              name={copiedUrl === shortUrl ? "check" : "copy"}
-              size={18}
-            />
+            <Icon name={copiedUrl === shortUrl ? "check" : "copy"} size={18} />
           </button>
         </div>
       </div>
@@ -321,10 +295,8 @@ export function BioShowcase() {
   const [theme, setTheme] = useState<ThemeId>("daylight");
   return (
     <Panel
-      title="Make it yours"
+      title="Preview a bio theme"
       icon="palette"
-      tag="Live theme preview"
-      note="Illustrative bio page. Select a theme to see it change instantly."
     >
       <div className="bio-canvas">
         <div className="theme-menu">
@@ -337,10 +309,6 @@ export function BioShowcase() {
           </div>
           <span className="field-label">Choose a theme</span>
           <ThemeChoices theme={theme} onChange={setTheme} large />
-          <p className="theme-note">
-            <Icon name="spark" size={15} /> Your style, not a template everyone
-            else has.
-          </p>
         </div>
         <div className="theme-phone">
           <BioPhone theme={theme} />
@@ -354,10 +322,9 @@ export function AnalyticsShowcase() {
   const month = range === 30;
   return (
     <Panel
-      title="Performance overview"
+      title="Analytics preview"
       icon="chart"
       tag="Sample data"
-      note="Illustrative analytics. App-open attempts are not confirmed conversions."
     >
       <div className="analytics-demo">
         <div className="analytics-top">
@@ -371,23 +338,11 @@ export function AnalyticsShowcase() {
               </span>
             </div>
           </div>
-          <div
-            className="segmented"
-            role="group"
-            aria-label="Analytics time range"
-          >
-            <button
-              type="button"
-              aria-pressed={range === 7}
-              onClick={() => setRange(7)}
-            >
+          <div className="segmented" role="group" aria-label="Analytics time range">
+            <button type="button" aria-pressed={range === 7} onClick={() => setRange(7)}>
               7 days
             </button>
-            <button
-              type="button"
-              aria-pressed={range === 30}
-              onClick={() => setRange(30)}
-            >
+            <button type="button" aria-pressed={range === 30} onClick={() => setRange(30)}>
               30 days
             </button>
           </div>
@@ -420,10 +375,7 @@ export function AnalyticsShowcase() {
             <div className="table-title">
               <strong>Link routing</strong>
             </div>
-            <div
-              className="donut"
-              style={{ "--progress": month ? "72%" : "68%" } as CSSProperties}
-            >
+            <div className="donut" style={{ "--progress": month ? "72%" : "68%" } as CSSProperties}>
               <div>
                 <strong>{month ? "72%" : "68%"}</strong>
                 <small>App attempt</small>

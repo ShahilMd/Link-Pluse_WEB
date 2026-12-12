@@ -22,13 +22,17 @@ let listening = false;
 
 function innermostEscapeLayer() {
   for (let index = stack.length - 1; index >= 0; index--) {
-    if (stack[index].escape !== false) return stack[index];
+    if (stack[index].escape !== false) {
+      return stack[index];
+    }
   }
   return undefined;
 }
 
 function recordEscapeOwner(event: KeyboardEvent) {
-  if (event.key === "Escape") escapeOwners.set(event, innermostEscapeLayer());
+  if (event.key === "Escape") {
+    escapeOwners.set(event, innermostEscapeLayer());
+  }
 }
 
 /** Registers an open layer. Call the returned function when it closes. */
@@ -40,16 +44,18 @@ export function openLayer(layer: Layer) {
   stack.push(layer);
   return () => {
     const index = stack.indexOf(layer);
-    if (index !== -1) stack.splice(index, 1);
+    if (index !== -1) {
+      stack.splice(index, 1);
+    }
   };
 }
 
 /** Whether this Escape is `layer`'s to answer: it was innermost when the key went down. */
 export function ownsEscape(layer: Layer, event: KeyboardEvent) {
-  if (event.defaultPrevented) return false;
-  const owner = escapeOwners.has(event)
-    ? escapeOwners.get(event)
-    : innermostEscapeLayer();
+  if (event.defaultPrevented) {
+    return false;
+  }
+  const owner = escapeOwners.has(event) ? escapeOwners.get(event) : innermostEscapeLayer();
   return owner === layer;
 }
 
