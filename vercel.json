@@ -5,8 +5,9 @@
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/@:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/_bio-page/at/:handle" },
-    { "source": "/u/:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/_bio-page/u/:handle" },
+    { "source": "/api/:area(auth|account|resource|public)/:path+", "destination": "/api/identity?__identity_path=/api/:area/:path+" },
+    { "source": "/@:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/identity?__identity_path=/api/_bio-page/at/:handle" },
+    { "source": "/u/:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/identity?__identity_path=/api/_bio-page/u/:handle" },
     { "source": "/login", "destination": "/index.html" },
     { "source": "/signup", "destination": "/index.html" },
     { "source": "/account", "destination": "/index.html" },

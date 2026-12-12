@@ -4,6 +4,24 @@ import { createIdentityHandler } from "../auth-service/http-server.mjs";
 const rewrittenBioPath = /^\/api\/_bio-page\/(at|u)\/([a-zA-Z0-9_.]{3,30})(?=\/?(?:\?|$))/;
 let identityHandler;
 
+function resolveRequestTarget(raw) {
+  const request = new URL(raw, "http://localhost");
+  if (request.pathname !== "/api/identity") {
+    return raw;
+  }
+  const paths = request.searchParams.getAll("__identity_path");
+  const [path] = paths;
+  if (
+    paths.length !== 1 ||
+    !/^\/api\/(?:auth|account|resource|public|_bio-page)\/[a-zA-Z0-9_./-]+$/.test(path) ||
+    path.split("/").some((segment) => segment === "." || segment === "..")
+  ) {
+    return null;
+  }
+  request.searchParams.delete("__identity_path");
+  return path + request.search;
+}
+
 async function createHandler() {
   const { auth, config } = await import("../auth-service/auth.mjs");
   if (!config.baseURL.startsWith("https:") || !config.apiBaseURL.startsWith("https:")) {
@@ -22,6 +40,12 @@ async function createHandler() {
 }
 
 export default async function handler(req, res) {
+  const target = resolveRequestTarget(req.url ?? "/");
+  if (target === null) {
+    res.writeHead(404, { "Cache-Control": "no-store" });
+    res.end();
+    return;
+  }
   let handle;
   try {
     identityHandler ??= createHandler();
@@ -34,10 +58,8 @@ export default async function handler(req, res) {
     res.end(JSON.stringify({ message: "Account access is temporarily unavailable." }));
     return;
   }
-  if (req.url) {
-    req.url = req.url.replace(rewrittenBioPath, (_, route, handle) =>
-      route === "at" ? `/@${handle}` : `/u/${handle}`,
-    );
-  }
+  req.url = target.replace(rewrittenBioPath, (_, route, username) =>
+    route === "at" ? `/@${username}` : `/u/${username}`,
+  );
   return handle(req, res);
 }
