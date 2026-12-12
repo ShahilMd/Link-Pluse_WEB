@@ -29,4 +29,12 @@ test("production email requires a configured non-test sender", () => {
   assert.throws(() => readConfig(production), /verified sender/);
   assert.throws(() => readConfig({ ...production, RESEND_FROM_EMAIL: "LinkPulse <onboarding@resend.dev>" }), /verified sender/);
   assert.equal(readConfig({ ...production, RESEND_FROM_EMAIL: "LinkPulse <auth@example.com>" }).resend.from, "LinkPulse <auth@example.com>");
+  assert.equal(
+    readConfig({
+      ...production,
+      RESEND_FROM_EMAIL: "LinkPulse <onboarding@resend.dev>",
+      AUTH_ENABLE_MAGIC_LINK: "false",
+    }).resend,
+    null,
+  );
 });
