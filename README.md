@@ -228,3 +228,5 @@ not fetch creator media or destinations. No-store HTML avoids serving stale
 unpublished pages; future CDN caching requires explicit invalidation.
 Run `node auth-service/public-bio.test.mjs` for socket-free renderer and
 visitor-tracking checks.
+
+Magic-link emails open a confirmation page. The recipient selects **Continue signing in** to redeem the one-time link. Opening or previewing the confirmation page leaves the token unused.

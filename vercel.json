@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "pnpm install --frozen-lockfile && pnpm --dir auth-service install --frozen-lockfile",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/:area(auth|account|resource|public)/:path+", "destination": "/api/identity?__identity_path=/api/:area/:path+" },
+    { "source": "/@:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/identity?__identity_path=/api/_bio-page/at/:handle" },
+    { "source": "/u/:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/identity?__identity_path=/api/_bio-page/u/:handle" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" },
+    { "source": "/account", "destination": "/index.html" },
+    { "source": "/dashboard/:path*", "destination": "/index.html" },
+    { "source": "/:code([a-zA-Z0-9-]{3,12})", "destination": "https://linkpluse-btrq.onrender.com/:code" }
+  ]
+}
