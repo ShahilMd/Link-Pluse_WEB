@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./tailwind.css";
 import App from "./App.tsx";
 import { AuthPage } from "./AuthPage";
+import { GuestRoute } from "./components/GuestRoute";
 import { DashboardErrorBoundary } from "./components/dashboard/DashboardErrorBoundary";
 // Entry-only route boundary; the dashboard component itself keeps its own refresh boundary.
 // eslint-disable-next-line react-refresh/only-export-components
@@ -18,10 +19,10 @@ if (window.location.pathname.replace(/\/+$/, "") === "/account") {
 }
 const path = window.location.pathname.replace(/\/+$/, "");
 const page =
-  path === "/signup" ? (
-    <AuthPage mode="signup" />
-  ) : path === "/login" ? (
-    <AuthPage mode="login" />
+  path === "/signup" || path === "/login" ? (
+    <GuestRoute>
+      <AuthPage mode={path === "/signup" ? "signup" : "login"} />
+    </GuestRoute>
   ) : isDashboardPath(path) ? (
     <DashboardErrorBoundary>
       <Suspense fallback={<BrandLoader variant="page" label="Loading your workspace…" />}>
@@ -29,7 +30,9 @@ const page =
       </Suspense>
     </DashboardErrorBoundary>
   ) : (
-    <App />
+    <GuestRoute redirectGuests={!path}>
+      <App />
+    </GuestRoute>
   );
 
 const root = document.getElementById("root");
