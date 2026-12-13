@@ -51,7 +51,7 @@ export function readConfig(env) {
   ) {
     throw new Error("API_BASE_URL must be an HTTP(S) origin.");
   }
-  const resendKey = env.RESEND_API_KEY?.trim();
+  const resendKey = env.AUTH_ENABLE_MAGIC_LINK === "false" ? undefined : env.RESEND_API_KEY?.trim();
   const resendFrom =
     env.RESEND_FROM_EMAIL?.trim() ||
     (env.NODE_ENV !== "production" ? "LinkPulse <onboarding@resend.dev>" : "");
@@ -77,6 +77,7 @@ export function readConfig(env) {
     trustedProxyIP,
     host: env.AUTH_BIND_HOST ?? "127.0.0.1",
     databaseURL: env.AUTH_DATABASE_URL,
+    rateLimitStorage: env.VERCEL === "1" ? "database" : "memory",
     secret: env.BETTER_AUTH_SECRET,
     resend: resendKey ? { apiKey: resendKey, from: resendFrom } : null,
     google: env.GOOGLE_CLIENT_ID

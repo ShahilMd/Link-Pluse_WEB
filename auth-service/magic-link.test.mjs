@@ -44,7 +44,7 @@ async function fixture(t, providerStatus = 200) {
     ...options.request,
   });
   const link = () => new URL(sent[0].payload.text.match(/https?:\/\/[^\s]+/)[0]);
-  const verify = (url = link()) => request(url.pathname + url.search);
+  const verify = (url = link()) => request("/api/auth/magic-link/verify" + url.search);
   return { config, db, sent, request, initiate, link, verify, auth };
 }
 
@@ -61,7 +61,16 @@ test("magic link delivers a branded one-time URL, hashes token, verifies email, 
   assert.match(f.sent[0].payload.html, /Sign in to LinkPulse/);
   const url = f.link();
   assert.equal(url.origin, f.config.baseURL);
-  assert.equal(url.pathname, "/api/auth/magic-link/verify");
+  assert.equal(url.pathname, "/api/auth/magic-link/confirm");
+  for (let visit = 0; visit < 2; visit++) {
+    const preview = await f.request(url.pathname + url.search);
+    assert.equal(preview.status, 200);
+    assert.equal(preview.headers.get("set-cookie"), null);
+    assert.equal(preview.headers.get("referrer-policy"), "no-referrer");
+    assert.match(await preview.text(), /<form method="get" action="\/api\/auth\/magic-link\/verify">/);
+    assert.equal(f.db.auth_verification.length, 1);
+    assert.equal(f.db.auth_session.length, 0);
+  }
   assert.equal(url.searchParams.get("callbackURL"), f.config.frontendOrigin + "/account");
   assert.equal(f.db.auth_verification.length, 1);
   assert.ok(url.searchParams.get("token"));

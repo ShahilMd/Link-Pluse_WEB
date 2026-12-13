@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { handleResource, handlePublicResource } from "./resource-bridge.mjs";
 import { isIP } from "node:net";
 import { handlePublicPage } from "./public-bio.mjs";
+import { escapeHtml } from "./resend.mjs";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 
 function json(res, status, body) {
@@ -12,22 +13,14 @@ function json(res, status, body) {
   });
   res.end(JSON.stringify(body));
 }
-export function createIdentityServer(auth, config) {
+export function createIdentityHandler(auth, config, { clientIp = getClientIp } = {}) {
   const authHandler = toNodeHandler(auth);
   const trustedOrigins = new Set([config.baseURL, config.frontendOrigin]);
-  const server = createServer(async (req, res) => {
+  return async (req, res) => {
     try {
       // Only an explicitly trusted reverse proxy may supply the client IP.
       // Always overwrite the private header before passing it to Better Auth.
-      const peer = req.socket.remoteAddress?.replace(/^::ffff:/, "");
-      const forwarded = req.headers["x-forwarded-for"];
-      req.headers["x-linkpulse-client-ip"] =
-        peer &&
-        peer === config.trustedProxyIP &&
-        typeof forwarded === "string" &&
-        isIP(forwarded.trim())
-          ? forwarded.trim()
-          : peer || "127.0.0.1";
+      req.headers["x-linkpulse-client-ip"] = clientIp(req, config);
       if (req.url?.startsWith("/api/resource")) {
         return await handleResource(req, res, auth, config, json);
       }
@@ -87,6 +80,7 @@ export function createIdentityServer(auth, config) {
         "/api/auth/sign-in/social": "POST",
         "/api/auth/sign-in/magic-link": "POST",
         "/api/auth/magic-link/verify": "GET",
+        "/api/auth/magic-link/confirm": "GET",
         "/api/auth/callback/google": "GET",
         "/api/auth/sign-out": "POST",
         "/api/auth/jwks": "GET",
@@ -98,13 +92,14 @@ export function createIdentityServer(auth, config) {
         if (req.method === "POST" && !trustedOrigins.has(req.headers.origin)) {
           return json(res, 403, { message: "Untrusted request origin." });
         }
-        if (path === "/api/auth/magic-link/verify") {
+        if (path === "/api/auth/magic-link/verify" || path === "/api/auth/magic-link/confirm") {
           // Better Auth's verification endpoint can return the raw session
           // token if callbackURL is omitted. Keep verification redirect-only.
           const query = new URL(req.url ?? "/", config.baseURL).searchParams;
           const account = config.frontendOrigin + "/account";
           if (
             !config.resend ||
+            !query.get("token") ||
             ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"].some(
               (key) => query.getAll(key).length > 1,
             ) ||
@@ -118,6 +113,16 @@ export function createIdentityServer(auth, config) {
           }
           res.setHeader("Cache-Control", "no-store");
           res.setHeader("Referrer-Policy", "no-referrer");
+          if (path === "/api/auth/magic-link/confirm") {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.setHeader("X-Content-Type-Options", "nosniff");
+            res.setHeader("Content-Security-Policy", "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+            const fields = ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"]
+              .filter(key => query.has(key))
+              .map(key => `<input type="hidden" name="${key}" value="${escapeHtml(query.get(key))}">`)
+              .join("");
+            return res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in to LinkPulse</title><main><h1>Sign in to LinkPulse</h1><form method="get" action="/api/auth/magic-link/verify">${fields}<button type="submit">Continue signing in</button></form></main></html>`);
+          }
         }
         return await authHandler(req, res);
       }
@@ -129,7 +134,20 @@ export function createIdentityServer(auth, config) {
         res.end();
       }
     }
-  });
+  };
+}
+
+function getClientIp(req, config) {
+  const peer = req.socket.remoteAddress?.replace(/^::ffff:/, "");
+  const forwarded = req.headers["x-forwarded-for"];
+  if (peer && peer === config.trustedProxyIP && typeof forwarded === "string" && isIP(forwarded.trim())) {
+    return forwarded.trim();
+  }
+  return peer || "127.0.0.1";
+}
+
+export function createIdentityServer(auth, config) {
+  const server = createServer(createIdentityHandler(auth, config));
   server.requestTimeout = 20000;
   server.headersTimeout = 10000;
   return server;
