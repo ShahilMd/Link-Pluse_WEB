@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, BarChart3, CheckCircle2, Link2, Sparkles } from "lucide-react";
+import { ArrowLeft, BarChart3, CheckCircle2, Link2, Sparkles } from "@/components/icons";
 import { FrameRow } from "./components/FrameRow";
 import { HeroDither } from "./components/HeroDither";
 import { Brand, PlatformIcon } from "./components/Icons";

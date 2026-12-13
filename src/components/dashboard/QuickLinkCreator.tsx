@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Check, Copy, Globe2, Link2, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Check, Copy, Globe2, Link2, SlidersHorizontal, Sparkles } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BrandSpinner } from "@/components/ui/brand-loader";

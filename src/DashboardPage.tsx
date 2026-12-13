@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { AlertCircle, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen } from "@/components/icons";
 import { DashboardSidebar } from "./components/dashboard/DashboardSidebar";
 import { OverviewPage } from "./components/dashboard/OverviewPage";
 import { SmartLinksPage } from "./components/dashboard/SmartLinksPage";

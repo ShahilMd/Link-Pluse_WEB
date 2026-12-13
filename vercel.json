@@ -14,7 +14,7 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/public/themes", "destination": "/api/identity?__identity_path=/api/public/themes" },
+    { "source": "/api/public/themes", "destination": "/api/theme-catalogue" },
     { "source": "/api/:area(auth|account|resource|public)/:path+", "destination": "/api/identity?__identity_path=/api/:area/:path+" },
     { "source": "/@:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/identity?__identity_path=/api/_bio-page/at/:handle" },
     { "source": "/u/:handle([a-zA-Z0-9_.]{3,30})", "destination": "/api/identity?__identity_path=/api/_bio-page/u/:handle" },

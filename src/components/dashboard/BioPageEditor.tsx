@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CircleUserRound,
   Copy,
@@ -8,8 +8,10 @@ import {
   Link2,
   Palette,
   Save,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+  Smartphone,
+  Sparkles,
+} from "@/components/icons";
+import type { UIIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -18,13 +20,19 @@ import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import { BioPagePreview } from "./BioPagePreview";
 import { BioProfileEditor } from "./BioProfileEditor";
+import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
+import type { BioNameStyle } from "./bio-name-style";
+import { getBioTheme } from "./bio-themes";
+import { resolvePreviewTheme } from "./bio-preview-model";
 import { BioContentEditor } from "./BioContentEditor";
 import { BioAppearanceEditor } from "./BioAppearanceEditor";
+import { BioEnhancePanel } from "./BioEnhancePanel";
 import { useBioLinkReferences } from "./bio-link-references";
 import type { BioTheme } from "./bio-themes";
 import { validateBioDraft } from "./bio-model";
 import type { BioDraft } from "./bio-model";
 import type { BioDraftEditorProps } from "./bio-editor-types";
+import type { PreviewBlock } from "./bio-preview-blocks";
 
 type Props = BioDraftEditorProps & {
   saved: BioDraft;
@@ -38,11 +46,12 @@ type Props = BioDraftEditorProps & {
   overrides?: Record<string, unknown>;
   onUnpublish: () => Promise<void>;
 };
-type Tab = "profile" | "content" | "appearance";
-const tabs: { id: Tab; title: string; icon: LucideIcon }[] = [
-  { id: "profile", title: "Profile", icon: CircleUserRound },
-  { id: "content", title: "Links & blocks", icon: LayoutList },
-  { id: "appearance", title: "Appearance", icon: Palette },
+type Tab = "profile" | "content" | "appearance" | "enhance";
+const tabs: { id: Tab; title: string; icon: UIIcon }[] = [
+  { id: "content", title: "Content", icon: LayoutList },
+  { id: "profile", title: "Header", icon: CircleUserRound },
+  { id: "appearance", title: "Design", icon: Palette },
+  { id: "enhance", title: "Enhance", icon: Sparkles },
 ];
 
 export function BioPageEditor({
@@ -61,8 +70,21 @@ export function BioPageEditor({
 }: Props) {
   const [tab, setTab] = useState<Tab>(claimed ? "content" : "profile");
   const [selected, setSelected] = useState<string | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string>();
+  const [headerLayout, setHeaderLayout] = useState<BioHeaderLayout>("classic");
+  const [nameStyle, setNameStyle] = useState<BioNameStyle>({ font: "theme" });
+  const [previewBlocks, setPreviewBlocks] = useState<PreviewBlock[]>([]);
+  const [mobilePreview, setMobilePreview] = useState(false);
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
   const links = useBioLinkReferences(draft.blocks);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const previewOverrides = draft.preset === saved.preset ? overrides : undefined;
   const publishedPath =
     status === "published" && saved.username ? "/@" + encodeURIComponent(saved.username) : null;
   async function copyPublicPage() {
@@ -83,6 +105,7 @@ export function BioPageEditor({
     const result = validateBioDraft(draft, plan, themes);
     if (!result.ok) {
       setTab(result.tab);
+      setMobilePreview(false);
       if (result.blockId) {
         setSelected(result.blockId);
       }
@@ -95,20 +118,12 @@ export function BioPageEditor({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold tracking-[0.1em] text-primary uppercase">
-              Your creator workspace
-            </span>
-            <Badge variant="outline" className="border-[#d8e4ff] bg-[#f1f6ff] text-primary">
-              {status === "published" ? "Published" : claimed ? "Saved draft" : "Unclaimed"}
-            </Badge>
-          </div>
-          <h1 className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-semibold tracking-[-0.055em]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
             Your bio page
           </h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            One place for everything you create, with a look that feels like you.
-          </p>
+          <Badge variant="secondary" className="mt-2">
+            {status === "published" ? "Published" : claimed ? "Saved draft" : "Unclaimed"}
+          </Badge>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {status === "published" ? (
@@ -184,51 +199,92 @@ export function BioPageEditor({
           Saved changes update your published page together.
         </p>
       )}
-      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <fieldset disabled={busy} className="m-0 min-w-0 space-y-4 border-0 p-0">
-          <div
-            role="group"
-            aria-label="Bio editor sections"
-            className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-white p-1"
-          >
-            {tabs.map(({ id, title, icon: Icon }) => (
-              <Button
-                key={id}
-                variant="ghost"
-                size="sm"
-                aria-pressed={tab === id}
-                onClick={() => setTab(id)}
-                className={cn(
-                  "h-10 min-w-0 gap-1.5 px-1 text-[11px] sm:text-sm",
-                  tab === id ? "bg-[#edf3ff] text-primary" : "text-muted-foreground",
-                )}
-              >
-                <Icon size={16} />
-                <span className="truncate">{title}</span>
-              </Button>
-            ))}
+      <div className="flex justify-end xl:hidden">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-controls="bio-editor-preview"
+          aria-expanded={mobilePreview}
+          onClick={() => setMobilePreview((visible) => !visible)}
+        >
+          <Smartphone /> {mobilePreview ? "Back to editing" : "Preview page"}
+        </Button>
+      </div>
+      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.72fr)]">
+        <fieldset
+          disabled={busy}
+          className={cn("m-0 min-w-0 border-0 p-0", mobilePreview && "hidden xl:block")}
+        >
+          <div className="grid min-w-0 items-start gap-3 md:grid-cols-[5rem_minmax(0,1fr)]">
+            <div
+              role="group"
+              aria-label="Bio editor sections"
+              className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-background p-1 md:grid-cols-1 md:gap-2"
+            >
+              {tabs.map(({ id, title, icon: Icon }) => (
+                <Button
+                  key={id}
+                  variant="ghost"
+                  size="sm"
+                  aria-pressed={tab === id}
+                  aria-controls="bio-editor-section"
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "h-auto min-w-0 flex-col gap-1 rounded-lg px-1 py-2 text-[11px] md:py-2.5",
+                    tab === id ? "bg-accent font-semibold text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  <Icon aria-hidden="true" className="size-5" />
+                  <span className="truncate">{title}</span>
+                </Button>
+              ))}
+            </div>
+            <div id="bio-editor-section" className="min-w-0">
+              {tab === "profile" && (
+                <BioProfileEditor
+                  draft={draft}
+                  onChange={onChange}
+                  avatarPreview={avatarPreview}
+                  onAvatarPreviewChange={setAvatarPreview}
+                  headerLayout={headerLayout}
+                  onHeaderLayoutChange={setHeaderLayout}
+                  nameStyle={nameStyle}
+                  onNameStyleChange={setNameStyle}
+                  themeNameColor={resolvePreviewTheme(getBioTheme(draft.preset, themes), previewOverrides).text}
+                />
+              )}
+              {tab === "content" && (
+                <BioContentEditor
+                  draft={draft}
+                  links={links}
+                  onChange={onChange}
+                  selected={selected}
+                  onSelect={setSelected}
+                  previewBlocks={previewBlocks}
+                  onAddPreview={(block) => setPreviewBlocks((current) => [...current, block])}
+                  onRemovePreview={(id) => setPreviewBlocks((current) => current.filter((block) => block.id !== id))}
+                />
+              )}
+              {tab === "appearance" && (
+                <BioAppearanceEditor draft={draft} themes={themes} plan={plan} onChange={onChange} />
+              )}
+              {tab === "enhance" && <BioEnhancePanel draft={draft} onOpenSection={setTab} />}
+            </div>
           </div>
-          {tab === "profile" && <BioProfileEditor draft={draft} onChange={onChange} />}
-          {tab === "content" && (
-            <BioContentEditor
-              draft={draft}
-              links={links}
-              onChange={onChange}
-              selected={selected}
-              onSelect={setSelected}
-            />
-          )}
-          {tab === "appearance" && (
-            <BioAppearanceEditor draft={draft} themes={themes} plan={plan} onChange={onChange} />
-          )}
         </fieldset>
-        <BioPagePreview
-          draft={draft}
-          themes={themes}
-          links={links}
-          plan={plan}
-          overrides={draft.preset === saved.preset ? overrides : undefined}
-        />
+        <div id="bio-editor-preview" className={cn("min-w-0 xl:sticky xl:top-5", !mobilePreview && "hidden xl:block")}>
+          <BioPagePreview
+            draft={draft}
+            avatarPreview={avatarPreview}
+            headerLayout={headerLayout}
+            nameStyle={nameStyle}
+            previewBlocks={previewBlocks}
+            themes={themes}
+            links={links}
+            plan={plan}
+            overrides={previewOverrides}
+          />
+        </div>
       </div>
     </div>
   );

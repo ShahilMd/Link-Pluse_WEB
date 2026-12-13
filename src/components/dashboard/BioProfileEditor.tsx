@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, CircleUserRound, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, CircleUserRound, Plus, Trash2 } from "@/components/icons";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { checkUsername } from "@/lib/bio-client";
+import { toast } from "@/lib/toast";
 import { SOCIAL_PLATFORMS } from "./bio-model";
 import type { BioDraft, BioSocial } from "./bio-model";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,8 +12,32 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { BioHeaderLayoutPicker } from "./BioHeaderLayoutPicker";
+import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
+import { bioNameFonts } from "./bio-name-style";
+import type { BioNameStyle } from "./bio-name-style";
 
-export function BioProfileEditor({ draft, onChange }: BioDraftEditorProps) {
+const avatarTypes = ["image/jpeg", "image/png", "image/webp"];
+
+export function BioProfileEditor({
+  draft,
+  onChange,
+  avatarPreview,
+  onAvatarPreviewChange,
+  headerLayout,
+  onHeaderLayoutChange,
+  nameStyle,
+  onNameStyleChange,
+  themeNameColor,
+}: BioDraftEditorProps & {
+  avatarPreview?: string;
+  onAvatarPreviewChange: (url?: string) => void;
+  headerLayout: BioHeaderLayout;
+  onHeaderLayoutChange: (layout: BioHeaderLayout) => void;
+  nameStyle: BioNameStyle;
+  onNameStyleChange: (style: BioNameStyle) => void;
+  themeNameColor: string;
+}) {
   const [availability, setAvailability] = useState<{
     username: string;
     available: boolean;
@@ -49,29 +75,59 @@ export function BioProfileEditor({ draft, onChange }: BioDraftEditorProps) {
       ),
     }));
   }
+  function previewAvatar(file: File) {
+    if (!avatarTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast.error("Choose a JPG, PNG or WebP image under 5 MB");
+      return;
+    }
+    onAvatarPreviewChange(URL.createObjectURL(file));
+  }
   return (
     <Card className="gap-4 py-5 shadow-none">
       <CardHeader className="px-4 sm:px-5">
-        <CardTitle className="font-display text-lg tracking-tight">Make it yours</CardTitle>
+        <CardTitle className="font-display text-lg tracking-tight">Page header</CardTitle>
         <CardDescription className="mt-1 text-xs leading-5">
           The first impression your audience sees when they visit your page.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 px-4 sm:px-5">
-        <div className="flex items-center gap-3 rounded-lg border border-border bg-[#f8faff] p-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full border border-[#dce5fa] bg-[#edf3ff] font-semibold text-primary">
-            {draft.display_name.trim() ? (
+        <BioHeaderLayoutPicker value={headerLayout} onChange={onHeaderLayoutChange} photo={avatarPreview} />
+        <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-3">
+          <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-accent font-semibold text-primary">
+            {avatarPreview ? (
+              <img src={avatarPreview} alt="" className="size-full object-cover" />
+            ) : draft.display_name.trim() ? (
               draft.display_name.trim()[0].toUpperCase()
             ) : (
               <CircleUserRound size={24} />
             )}
           </span>
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">Profile avatar</p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Add a hosted image URL. The local preview uses your initials.
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <label htmlFor="bio-avatar-file" className="text-sm font-semibold">Profile photo</label>
+              <Badge variant="secondary">Coming soon</Badge>
+            </div>
+            <Input
+              id="bio-avatar-file"
+              type="file"
+              accept={avatarTypes.join(",")}
+              aria-describedby="bio-avatar-file-note"
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) {
+                  previewAvatar(file);
+                }
+              }}
+            />
+            <p id="bio-avatar-file-note" className="text-xs leading-5 text-muted-foreground">
+              You can try a photo in preview. It won’t be uploaded or published.
             </p>
-            <p className="mt-1 text-xs font-medium text-primary">Direct image uploads · Coming soon</p>
+            {avatarPreview && (
+              <Button type="button" size="sm" variant="ghost" onClick={() => onAvatarPreviewChange()}>
+                Clear preview photo
+              </Button>
+            )}
           </div>
         </div>
         <div className="space-y-2">
@@ -85,6 +141,46 @@ export function BioProfileEditor({ draft, onChange }: BioDraftEditorProps) {
             onChange={(event) => update("display_name", event.target.value)}
             placeholder="Your creator name"
           />
+        </div>
+        <div className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-2">
+          <label className="grid content-start gap-2 text-sm font-medium">
+            Display name font
+            <NativeSelect
+              value={nameStyle.font}
+              onChange={(event) => {
+                const font = bioNameFonts.find(({ id }) => id === event.target.value);
+                if (font) {
+                  onNameStyleChange({ ...nameStyle, font: font.id });
+                }
+              }}
+            >
+              {bioNameFonts.map(({ id, label }) => (
+                <NativeSelectOption key={id} value={id}>{label}</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </label>
+          <div className="grid content-start gap-2">
+            <label htmlFor="bio-name-color" className="text-sm font-medium">Display name color</label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                id="bio-name-color"
+                type="color"
+                value={nameStyle.color ?? themeNameColor}
+                onChange={(event) => onNameStyleChange({ ...nameStyle, color: event.target.value })}
+                className="w-12 cursor-pointer px-1"
+              />
+              <span className="text-xs text-muted-foreground">{(nameStyle.color ?? themeNameColor).toUpperCase()}</span>
+              {nameStyle.color && (
+                <Button variant="ghost" size="sm" onClick={() => onNameStyleChange({ font: nameStyle.font })}>
+                  Reset
+                </Button>
+              )}
+            </div>
+          </div>
+          <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:col-span-2">
+            <Badge variant="secondary">Coming soon</Badge>
+            Custom name fonts and colors are preview-only.
+          </p>
         </div>
         <div className="space-y-2">
           <label htmlFor="bio-username" className="block text-sm font-medium">
@@ -135,20 +231,6 @@ export function BioProfileEditor({ draft, onChange }: BioDraftEditorProps) {
             rows={3}
             onChange={(event) => update("bio", event.target.value)}
             placeholder="Tell your audience a little about yourself."
-          />
-        </div>
-        <div className="space-y-2">
-          <label htmlFor="bio-avatar" className="block text-sm font-medium">
-            Avatar image URL{" "}
-            <span className="text-xs font-normal text-muted-foreground">(optional)</span>
-          </label>
-          <Input
-            id="bio-avatar"
-            type="url"
-            value={draft.avatar_url}
-            maxLength={2048}
-            onChange={(event) => update("avatar_url", event.target.value)}
-            placeholder="https://example.com/avatar.jpg"
           />
         </div>
         <Separator />
