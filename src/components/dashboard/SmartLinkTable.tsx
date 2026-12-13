@@ -9,7 +9,7 @@ import {
   Play,
   Smartphone,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { BrandSpinner } from "@/components/ui/brand-loader";
@@ -40,7 +40,8 @@ type Props = {
   toggleRowStatus: (row: LinkListRow) => Promise<void>;
 };
 
-const exampleDate = new Intl.DateTimeFormat("en", {
+const updatedDate = new Intl.DateTimeFormat("en", {
+  timeZone: "Asia/Kolkata",
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -143,7 +144,7 @@ export function SmartLinkTable({
                 {row.clicks === undefined ? "—" : row.clicks.toLocaleString()}
               </TableCell>
               <TableCell className="text-xs text-muted-foreground">
-                {exampleDate.format(new Date(row.date))}
+                {updatedDate.format(new Date(row.date))}
               </TableCell>
               <TableCell className="pr-4 sm:pr-5">
                 {row.source === "live" ? (

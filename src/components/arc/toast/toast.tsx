@@ -18,7 +18,7 @@ import type {
   Transition,
   Variants,
 } from "motion/react";
-import { AlertCircle, AlertTriangle, Info, X } from "lucide-react";
+import { AlertCircle, AlertTriangle, Info, X } from "@/components/icons";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./toast.module.css";
 export interface ToastProps {

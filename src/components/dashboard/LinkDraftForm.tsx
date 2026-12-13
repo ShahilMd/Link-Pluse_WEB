@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ChevronDown, Globe2, Link2, Smartphone, Sparkles, X } from "lucide-react";
+import { ChevronDown, Globe2, Link2, Smartphone, Sparkles, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { BrandSpinner } from "@/components/ui/brand-loader";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";

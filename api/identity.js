@@ -19,6 +19,10 @@ function resolveRequestTarget(raw) {
     return null;
   }
   request.searchParams.delete("__identity_path");
+  const bio = rewrittenBioPath.exec(path);
+  if (bio && request.searchParams.get("handle") === bio[2]) {
+    request.searchParams.delete("handle");
+  }
   return path + request.search;
 }
 

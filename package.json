@@ -14,11 +14,13 @@
     "dev:auth": "node --watch auth-service/server.mjs"
   },
   "dependencies": {
+    "@animate-ui/react": "2.5.1",
+    "@hugeicons/core-free-icons": "4.5.0",
+    "@hugeicons/react": "1.1.11",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "echarts": "6.1.0",
-    "lucide-react": "1.83.0",
-    "motion": "15.0.0-alpha.0",
+    "motion": "15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rough-notation": "^0.5.1",

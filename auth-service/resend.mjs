@@ -4,7 +4,7 @@ import { APIError } from "better-auth/api";
 export const MAGIC_LINK_TTL_SECONDS = 600;
 const COOLDOWN_MS = 60_000;
 const MAX_RECIPIENTS = 10_000;
-const escapeHtml = (value) =>
+export const escapeHtml = (value) =>
   value.replace(
     /[&<>"']/g,
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
@@ -48,6 +48,9 @@ export function createMagicLinkSender(config, fetcher = fetch) {
       "errorCallbackURL",
       config.frontendOrigin + (expectedSignup ? "/signup" : "/login"),
     );
+    // Email previews can open a link before the recipient does. Redeem only
+    // after the recipient submits the confirmation form.
+    link.pathname = "/api/auth/magic-link/confirm";
     const safeLink = escapeHtml(link.href);
 
     // Reserve before network I/O so concurrent requests cannot send duplicates.

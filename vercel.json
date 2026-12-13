@@ -4,6 +4,15 @@
   "installCommand": "pnpm install --frozen-lockfile && pnpm --dir auth-service install --frozen-lockfile",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/:code([a-zA-Z0-9-]{3,12})",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "0" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/api/public/themes", "destination": "/api/theme-catalogue" },
     { "source": "/api/:area(auth|account|resource|public)/:path+", "destination": "/api/identity?__identity_path=/api/:area/:path+" },

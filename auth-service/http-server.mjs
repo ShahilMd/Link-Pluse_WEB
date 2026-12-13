@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { handleResource, handlePublicResource } from "./resource-bridge.mjs";
 import { isIP } from "node:net";
 import { handlePublicPage } from "./public-bio.mjs";
+import { escapeHtml } from "./resend.mjs";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 
 function json(res, status, body) {
@@ -79,6 +80,7 @@ export function createIdentityHandler(auth, config, { clientIp = getClientIp } =
         "/api/auth/sign-in/social": "POST",
         "/api/auth/sign-in/magic-link": "POST",
         "/api/auth/magic-link/verify": "GET",
+        "/api/auth/magic-link/confirm": "GET",
         "/api/auth/callback/google": "GET",
         "/api/auth/sign-out": "POST",
         "/api/auth/jwks": "GET",
@@ -90,13 +92,14 @@ export function createIdentityHandler(auth, config, { clientIp = getClientIp } =
         if (req.method === "POST" && !trustedOrigins.has(req.headers.origin)) {
           return json(res, 403, { message: "Untrusted request origin." });
         }
-        if (path === "/api/auth/magic-link/verify") {
+        if (path === "/api/auth/magic-link/verify" || path === "/api/auth/magic-link/confirm") {
           // Better Auth's verification endpoint can return the raw session
           // token if callbackURL is omitted. Keep verification redirect-only.
           const query = new URL(req.url ?? "/", config.baseURL).searchParams;
           const account = config.frontendOrigin + "/account";
           if (
             !config.resend ||
+            !query.get("token") ||
             ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"].some(
               (key) => query.getAll(key).length > 1,
             ) ||
@@ -110,6 +113,16 @@ export function createIdentityHandler(auth, config, { clientIp = getClientIp } =
           }
           res.setHeader("Cache-Control", "no-store");
           res.setHeader("Referrer-Policy", "no-referrer");
+          if (path === "/api/auth/magic-link/confirm") {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.setHeader("X-Content-Type-Options", "nosniff");
+            res.setHeader("Content-Security-Policy", "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
+            const fields = ["token", "callbackURL", "newUserCallbackURL", "errorCallbackURL"]
+              .filter(key => query.has(key))
+              .map(key => `<input type="hidden" name="${key}" value="${escapeHtml(query.get(key))}">`)
+              .join("");
+            return res.end(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in to LinkPulse</title><main><h1>Sign in to LinkPulse</h1><form method="get" action="/api/auth/magic-link/verify">${fields}<button type="submit">Continue signing in</button></form></main></html>`);
+          }
         }
         return await authHandler(req, res);
       }

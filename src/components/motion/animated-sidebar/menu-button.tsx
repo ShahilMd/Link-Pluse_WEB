@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@/components/icons";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { SPRING_LAYOUT, SPRING_PRESS } from "@/lib/ease";

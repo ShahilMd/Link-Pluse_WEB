@@ -21,6 +21,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Hide the dashboard's document scrollbar without disabling scrolling. */
+html:has(#dashboard-main) {
+  scrollbar-width: none;
+}
+
 @theme inline {
   --font-sans: var(--font-primary);
   --font-display: var(--font-emphasis);

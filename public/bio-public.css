@@ -13,6 +13,12 @@ body{margin:0;font-family:Geist,system-ui,sans-serif}
 .bio-profile{text-align:center;display:flex;flex-direction:column;align-items:center;margin-bottom:2rem}
 .bio-avatar{position:relative;width:96px;height:96px;border:2px solid var(--lp-text);border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--lp-btn-bg);color:var(--lp-btn-text);font-size:2.15rem;font-weight:650}
 .bio-avatar-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--lp-btn-bg)}
+[data-preview] [data-photo-layout="hero"] .bio-avatar{width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:16px;mask-image:linear-gradient(#000 65%,transparent)}
+[data-preview] [data-photo-layout="banner"] .bio-avatar{width:78px;height:78px}
+[data-preview] .bio-preview-banner{width:100%;height:88px;object-fit:cover;border-radius:12px;opacity:.76}
+[data-preview] .bio-preview-banner + .bio-avatar{margin-top:-39px}
+[data-preview] [data-photo-layout="cutout"] .bio-avatar{width:min(100%,164px);height:auto;aspect-ratio:1;border:0;border-radius:40% 40% 0 0;mask-image:radial-gradient(ellipse at 50% 42%,#000 38%,transparent 76%)}
+[data-preview] [data-photo-layout="shape"] .bio-avatar{width:min(100%,170px);height:auto;aspect-ratio:3/2;border:0;border-radius:65% 35% 46% 54% / 48% 52% 48% 52%}
 .bio-profile h1{font-size:clamp(1.6rem,5vw,2rem);letter-spacing:-.045em;margin:1rem 0 .25rem;line-height:1.2}
 .bio-handle{margin:0;font-size:.875rem;opacity:.8}
 .bio-description{white-space:pre-wrap;font-size:1rem;line-height:1.6;margin:1rem 0 0;max-width:440px}

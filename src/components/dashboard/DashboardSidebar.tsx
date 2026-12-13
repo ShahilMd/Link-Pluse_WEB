@@ -12,8 +12,8 @@ import {
   Smartphone,
   UserRound,
   X,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+} from "@/components/icons";
+import type { UIIcon } from "@/components/icons";
 import {
   AnimatedSidebar,
   AnimatedSidebarClose,
@@ -37,7 +37,7 @@ import { cn } from "../../lib/utils";
 import { accountInitials, DASHBOARD_SECTIONS } from "./navigation";
 import type { DashboardSectionId } from "./navigation";
 
-const icons: Record<DashboardSectionId, LucideIcon> = {
+const icons: Record<DashboardSectionId, UIIcon> = {
   overview: LayoutDashboard,
   links: Link2,
   bio: Smartphone,

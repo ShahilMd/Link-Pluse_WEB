@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Globe2, Link2, Smartphone, UsersRound } from "lucide-react";
+import { ArrowUpRight, Globe2, Link2, Smartphone, UsersRound } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
