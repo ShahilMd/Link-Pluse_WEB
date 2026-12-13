@@ -1,4 +1,4 @@
-import { Check, LockKeyhole } from "lucide-react";
+import { Check, LockKeyhole } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { canUseBioTheme } from "./bio-themes";

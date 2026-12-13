@@ -132,4 +132,9 @@ export const renderBioPreviewContent = (page: BioPresentation) =>
 // Same-origin stylesheet and local brand assets only. No scripts, embedded
 // frames, network connections, forms or third-party resources.
 export const BIO_PREVIEW_DOCUMENT =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; img-src \'self\'; base-uri \'none\'; form-action \'none\'"><link rel="stylesheet" href="/bio-public.css"><title>Bio page preview</title></head><body data-bio-preview-root></body></html>';
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; img-src \'self\' blob:; base-uri \'none\'; form-action \'none\'"><link rel="stylesheet" href="/bio-public.css">' +
+  '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' +
+  '.bio-preview-sample{display:grid;gap:6px;padding:12px;border:1px dashed currentColor;border-radius:12px;font-size:.8rem;overflow-wrap:anywhere}' +
+  '.bio-preview-sample small{opacity:.78}.bio-preview-sample p{margin:0}' +
+  '.bio-preview-sample-action{padding:6px 8px;border-radius:6px;background:var(--lp-btn-bg);color:var(--lp-btn-text)}</style>' +
+  '<title>Bio page preview</title></head><body data-bio-preview-root></body></html>';

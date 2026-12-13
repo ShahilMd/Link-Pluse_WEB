@@ -1,141 +1,50 @@
-import type { ReactNode } from "react";
+import type { UIIcon } from "@/components/icons";
+import {
+  ArrowRight, ArrowUpRight, BarChart3, CalendarDays, Check, ChevronDown, ChevronRight,
+  Copy, Ellipsis, Eye, Globe2, LayoutGrid, Link2, LockKeyhole, Mail, Menu,
+  MousePointerClick, Palette, Play, Plus, Settings, ShieldCheck, Smartphone, Sparkles,
+  TrendingUp, UserRound, X, Zap,
+} from "@/components/icons";
 import type { Platform } from "../config";
-const icons: Record<string, ReactNode> = {
-  arrow: (
-    <>
-      <path d="M4 12h15m-6-6 6 6-6 6" />
-    </>
-  ),
-  diagonal: <path d="M7 17 17 7M7 7h10v10" />,
-  down: <path d="m6 9 6 6 6-6" />,
-  chevron: <path d="m9 6 6 6-6 6" />,
-  link: (
-    <>
-      <path d="M10 13.5a4.5 4.5 0 0 0 6.4.1l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11 6.2" />
-      <path d="M14 10.5a4.5 4.5 0 0 0-6.4-.1l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l2.2-2.2" />
-    </>
-  ),
-  grid: (
-    <>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
-      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
-    </>
-  ),
-  chart: <path d="M4 4v16h16M9 16v-4m5 4V8m5 8V5" />,
-  phone: (
-    <>
-      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
-      <path d="M10 5h4M11 18.5h2" />
-    </>
-  ),
-  globe: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z" />
-    </>
-  ),
-  bolt: <path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" />,
-  check: <path d="m5 12 4 4L19 6" />,
-  plus: <path d="M12 5v14M5 12h14" />,
-  copy: (
-    <>
-      <rect x="8" y="8" width="12" height="12" rx="2" />
-      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-    </>
-  ),
-  cursor: <path d="m4 3 16 9-7 1.5L10 20 4 3Z" />,
-  menu: <path d="M4 6h16M4 12h16M4 18h16" />,
-  close: <path d="m6 6 12 12M18 6 6 18" />,
-  palette: (
-    <>
-      <path d="M12 3a9 9 0 0 0 0 18h1.5a1.8 1.8 0 0 0 1.5-2.7 1.8 1.8 0 0 1 1.5-2.8H18a3 3 0 0 0 3-3c0-5.2-4-9.5-9-9.5Z" />
-      <circle cx="7.5" cy="10" r=".7" />
-      <circle cx="11" cy="6.5" r=".7" />
-      <circle cx="15.5" cy="8" r=".7" />
-    </>
-  ),
-  shield: (
-    <>
-      <path d="m12 3 8 3v6c0 4.2-3.4 7.2-8 9-4.6-1.8-8-4.8-8-9V6l8-3Z" />
-      <path d="m8.5 12 2.4 2.4 4.6-5" />
-    </>
-  ),
-  calendar: (
-    <>
-      <rect x="3.5" y="5" width="17" height="16" rx="2" />
-      <path d="M7.5 3v4M16.5 3v4M3.5 10h17" />
-    </>
-  ),
-  user: (
-    <>
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M4.5 20v-2a7.5 7.5 0 0 1 15 0v2" />
-    </>
-  ),
-  play: <path d="m9 5 11 7-11 7V5Z" />,
-  spark: (
-    <path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z" />
-  ),
-  eye: (
-    <>
-      <path d="M2 12s3.5-6.5 10-6.5 10 6.5 10 6.5-3.5 6.5-10 6.5S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="2.5" />
-    </>
-  ),
-  lock: (
-    <>
-      <rect x="5.5" y="10" width="13" height="11" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </>
-  ),
-  more: (
-    <>
-      <circle cx="5" cy="12" r=".8" />
-      <circle cx="12" cy="12" r=".8" />
-      <circle cx="19" cy="12" r=".8" />
-    </>
-  ),
-  trend: <path d="m3 17 6-6 4 4 8-9M15 6h6v6" />,
-  settings: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="m12 2 2 3 3-.3 1.8 2.6-.8 2.8 3 1.9-1 3-3 .8-.8 3-3 .9-1.9-3-2.8.8-2.6-1.8.3-3L2 12l2-2.5-.3-3L6.3 5l2.8.8L12 2Z" />
-    </>
-  ),
-  mail: (
-    <>
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m3.5 6 8.5 7 8.5-7" />
-    </>
-  ),
+
+const icons: Record<string, UIIcon> = {
+  arrow: ArrowRight,
+  diagonal: ArrowUpRight,
+  down: ChevronDown,
+  chevron: ChevronRight,
+  link: Link2,
+  grid: LayoutGrid,
+  chart: BarChart3,
+  phone: Smartphone,
+  globe: Globe2,
+  bolt: Zap,
+  check: Check,
+  plus: Plus,
+  copy: Copy,
+  cursor: MousePointerClick,
+  menu: Menu,
+  close: X,
+  palette: Palette,
+  shield: ShieldCheck,
+  calendar: CalendarDays,
+  user: UserRound,
+  play: Play,
+  spark: Sparkles,
+  eye: Eye,
+  lock: LockKeyhole,
+  more: Ellipsis,
+  trend: TrendingUp,
+  settings: Settings,
+  mail: Mail,
 };
-export function Icon({
-  name,
-  size = 20,
-  className = "",
-}: {
+
+export function Icon({ name, size = 20, className = "" }: {
   name: string;
   size?: number;
   className?: string;
 }) {
-  return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {icons[name]}
-    </svg>
-  );
+  const Glyph = icons[name];
+  return Glyph ? <Glyph className={className} size={size} strokeWidth={1.7} /> : null;
 }
 export function Mark({ size = 34 }: { size?: number }) {
   return (

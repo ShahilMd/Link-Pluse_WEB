@@ -1,4 +1,4 @@
-import { Bot, Eye, Globe2, Link2, MousePointerClick, Smartphone, TrendingUp } from "lucide-react";
+import { Bot, Eye, Globe2, Link2, MousePointerClick, Smartphone, TrendingUp } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { LiveReport, ReportFilters } from "@/lib/analytics-client";

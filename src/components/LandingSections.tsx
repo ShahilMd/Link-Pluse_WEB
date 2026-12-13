@@ -333,7 +333,7 @@ export function GettingStarted() {
               num: "01",
               icon: "user",
               title: "Create your account",
-              body: "Sign up with Google or an email link.",
+              body: "Create your LinkPulse account.",
             },
             {
               num: "02",
