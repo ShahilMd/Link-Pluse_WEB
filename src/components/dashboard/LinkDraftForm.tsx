@@ -1,4 +1,7 @@
-import { useRef, useState } from "react";
+import { listCampaigns } from "@/lib/campaigns-client";
+import type { CampaignOut } from "@/lib/campaigns-client";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ChevronDown, Globe2, Link2, Smartphone, Sparkles, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -36,6 +39,15 @@ export function LinkDraftForm({
   onSave,
   onClose,
 }: Props) {
+  const [campaigns, setCampaigns] = useState<CampaignOut[]>();
+  useEffect(() => {
+    if (draft) return;
+    const controller = new AbortController();
+    void listCampaigns(controller.signal).then(setCampaigns).catch(() => {
+      if (!controller.signal.aborted) toast.error("Could not load campaigns");
+    });
+    return () => controller.abort();
+  }, [draft]);
   const [fields, setFields] = useState<LinkDraftFields>(() =>
     draft
       ? {
@@ -289,9 +301,18 @@ export function LinkDraftForm({
                 </div>
               </div>
             </details>
-            <p className="text-xs leading-5 text-muted-foreground">
-              Direct campaign assignment · Coming soon. For now, organize your links in Campaigns.
-            </p>
+            {!draft && (
+              <label className="grid gap-2 text-sm font-medium">
+                Campaign
+                <NativeSelect disabled={!campaigns} value={fields.campaign_id ?? ""} onChange={(event) => {
+                  const value = event.target.value;
+                  setFields((previous) => ({ ...previous, campaign_id: value ? Number(value) : null }));
+                }}>
+                  <NativeSelectOption value="">No campaign</NativeSelectOption>
+                  {campaigns?.map((campaign) => <NativeSelectOption key={campaign.id} value={campaign.id}>{campaign.name}</NativeSelectOption>)}
+                </NativeSelect>
+              </label>
+            )}
           </fieldset>
         </CardContent>
         <CardFooter className="flex flex-wrap justify-end gap-3 border-t border-border bg-[#fbfcff] px-4 py-4 sm:px-6">

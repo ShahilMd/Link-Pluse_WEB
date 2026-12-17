@@ -53,6 +53,29 @@
   for (const button of page.querySelectorAll("[data-embed]")) {
     button.hidden = false;
   }
+  page.addEventListener("submit", async (event) => {
+    const form = event.target;
+    if (!form?.matches?.("form[data-bio-form]")) return;
+    event.preventDefault();
+    const button = form.querySelector("button");
+    const status = form.querySelector("[role=status]");
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const response = await fetch(endpoint + "/forms/" + encodeURIComponent(form.dataset.bioForm) + "/submissions", {
+        method: "POST", credentials: "omit", redirect: "error",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: new FormData(form).get("email") }),
+      });
+      if (!response.ok) throw new Error("Submission failed");
+      form.reset();
+      status.textContent = "Thanks for subscribing.";
+    } catch {
+      status.textContent = "Could not submit your email. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
   function track(event) {
     if (event.type === "auxclick" && event.button !== 1) {
       return;

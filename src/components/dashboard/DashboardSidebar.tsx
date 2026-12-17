@@ -52,6 +52,8 @@ const groups = [
   { id: "account", label: "Manage" },
 ] as const;
 
+const railButton = "mx-auto size-11 min-h-11 w-11 rounded-xl px-0";
+
 const createOptions = [
   { id: "links", label: "Smart link" },
   { id: "bio", label: "Bio page" },
@@ -108,15 +110,15 @@ export function DashboardSidebar({
     >
       <AnimatedSidebarHeader
         className={cn(
-          "h-[72px] flex-row items-center justify-between border-b border-border",
-          collapsed ? "justify-center px-2" : "px-5",
+          "h-[72px] flex-row items-center border-b border-border py-0",
+          collapsed ? "justify-center px-0" : "justify-between px-5",
         )}
       >
         <a
           href="/dashboard"
           aria-label="LinkPulse dashboard"
           onClick={(event) => go("/dashboard", event)}
-          className="flex min-w-0 items-center gap-2.5"
+          className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <img src="/logo.svg" alt="" className="size-8 shrink-0 rounded-[9px]" />
           {!collapsed && (
@@ -132,7 +134,7 @@ export function DashboardSidebar({
         )}
       </AnimatedSidebarHeader>
 
-      <AnimatedSidebarContent className="gap-3 px-3 py-5">
+      <AnimatedSidebarContent className={cn("gap-4 py-4", collapsed ? "px-2" : "px-3")}>
         <AnimatedSidebarGroup className="p-0">
           <AnimatedSidebarGroupLabel
             className={cn("h-auto normal-case tracking-normal", collapsed && "hidden")}
@@ -145,7 +147,10 @@ export function DashboardSidebar({
                 icon={<Plus size={19} />}
                 ariaExpanded={createOpen && !collapsed}
                 onSelect={() => setCreateOpen((value) => collapsed || !value)}
-                className="min-h-10 rounded-[9px] border border-primary bg-primary font-semibold text-white shadow-[inset_0_0_0_1px_#ffffff26,0_2px_3px_#255de81a] hover:text-white hover:brightness-95 [&>span:last-child]:text-white/80"
+                className={cn(
+                  "min-h-10 rounded-xl bg-primary font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground [&>span:last-child]:text-primary-foreground/80",
+                  collapsed && railButton,
+                )}
               >
                 Create new
               </AnimatedSidebarMenuButton>
@@ -176,11 +181,14 @@ export function DashboardSidebar({
           </AnimatedSidebarMenu>
         </AnimatedSidebarGroup>
 
-        <nav aria-label="Workspace sections" className="space-y-3">
+        <nav aria-label="Workspace sections" className={cn(collapsed ? "space-y-2.5" : "space-y-4")}>
           {groups.map((group, index) => (
             <AnimatedSidebarGroup
               key={group.id}
-              className={cn("p-0", collapsed && index > 0 && "border-t border-border pt-3")}
+              className={cn(
+                "p-0",
+                collapsed && index > 0 && "pt-2.5 before:mx-auto before:mb-2.5 before:h-px before:w-6 before:bg-border",
+              )}
             >
               <AnimatedSidebarGroupLabel
                 className={cn("h-auto px-2 normal-case tracking-normal", collapsed && "hidden")}
@@ -188,7 +196,7 @@ export function DashboardSidebar({
                 {group.label}
               </AnimatedSidebarGroupLabel>
               <AnimatedSidebarGroupContent>
-                <AnimatedSidebarMenu className="m-0 list-none p-0">
+                <AnimatedSidebarMenu className="m-0 list-none gap-1 p-0">
                   {DASHBOARD_SECTIONS.filter((section) => section.group === group.id).map(
                     (section) => {
                       const SectionIcon = icons[section.id];
@@ -199,7 +207,7 @@ export function DashboardSidebar({
                             icon={<SectionIcon size={18} strokeWidth={1.8} />}
                             isActive={active === section.id}
                             onSelect={(event) => go(section.path, event)}
-                            className="min-h-10"
+                            className={cn("min-h-10 hover:bg-muted/70", collapsed && railButton)}
                           >
                             {section.label}
                           </AnimatedSidebarMenuButton>
@@ -214,7 +222,7 @@ export function DashboardSidebar({
         </nav>
       </AnimatedSidebarContent>
 
-      <AnimatedSidebarFooter className="px-3">
+      <AnimatedSidebarFooter className={cn("border-t border-border py-3", collapsed ? "px-2" : "px-3")}>
         <AnimatedSidebarMenu className="m-0 list-none p-0">
           <AnimatedSidebarMenuItem>
             <AnimatedSidebarMenuSub open={accountOpen} className="mt-0 mb-2 list-none">
@@ -253,7 +261,10 @@ export function DashboardSidebar({
                   {user ? accountInitials(name, user.email) : <UserRound size={16} />}
                 </span>
               }
-              className="min-h-[50px] rounded-lg px-2 [&>span:first-child]:size-8"
+              className={cn(
+                "min-h-[50px] rounded-xl px-2 hover:bg-muted/70 [&>span:first-child]:size-8",
+                collapsed && railButton,
+              )}
             >
               <span className="block truncate text-[13px] font-semibold text-foreground">
                 {name}

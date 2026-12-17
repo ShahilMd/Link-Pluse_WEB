@@ -1,3 +1,4 @@
+import { BioFormInbox } from "./BioFormInbox";
 import { useRef, useState } from "react";
 import {
   ArrowDown,
@@ -5,27 +6,27 @@ import {
   ChevronDown,
   Eye,
   EyeOff,
+  GripVertical,
   Image as ImageIcon,
   LayoutList,
   Link2,
   Minus,
+  Plus,
   Share2,
   Text as TextIcon,
   Trash2,
   Type,
   Video,
 } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import type { LinkOut } from "@/lib/links-client";
 import { BioBlockPicker } from "./BioBlockPicker";
-import { previewBlockCopy } from "./bio-preview-blocks";
-import type { PreviewBlock } from "./bio-preview-blocks";
 import { BioSmartLinkPicker } from "./BioSmartLinkPicker";
 import { bioBlockLabel, moveBioBlock, newBioBlock, VIDEO_PROVIDERS } from "./bio-model";
 import type { BioBlock, BioBlockType } from "./bio-model";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { parseDraftUrl } from "./overview-model";
 import type { BioDraftEditorProps } from "./bio-editor-types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 
 const blockTypes = {
+  collection: { type: "collection", category: "layout", title: "Collection", icon: LayoutList, description: "Group related links" },
+  product: { type: "product", category: "links", title: "Product", icon: Link2, description: "Feature a product link" },
+  form: { type: "form", category: "engage", title: "Form", icon: TextIcon, description: "Collect email submissions" },
   smart_link_ref: {
     type: "smart_link_ref",
     category: "links",
@@ -58,15 +62,55 @@ function BlockFields({
   block,
   change,
   reference,
+  thumbnail,
+  onThumbnailChange,
+  onImageUpload,
 }: {
   block: BioBlock;
   reference?: LinkOut;
+  thumbnail?: string;
+  onThumbnailChange: (file?: File) => void;
+  onImageUpload: (file: File) => void;
   change: (next: BioBlock) => void;
 }) {
+  const [thumbnailError, setThumbnailError] = useState(false);
   return (
     <div className="space-y-3">
       {block.type === "smart_link_ref" && (
         <BioSmartLinkPicker block={block} reference={reference} onChange={change} />
+      )}
+      {"description" in block && (
+        <>
+          <label className="block text-xs font-semibold">
+            Title
+            <Input className="mt-1.5" maxLength={120} value={block.title} onChange={(event) => change({ ...block, title: event.target.value })} />
+          </label>
+          <label className="block text-xs font-semibold">
+            Description (optional)
+            <Textarea className="mt-1.5" maxLength={240} value={block.description} onChange={(event) => change({ ...block, description: event.target.value })} />
+          </label>
+          {block.type === "form" && /^\d+$/.test(block.id) && <BioFormInbox id={block.id} />}
+          {block.type === "product" && <label className="block text-xs font-semibold">
+            Product URL
+            <Input className="mt-1.5" type="url" value={block.url} onChange={(event) => change({ ...block, url: event.target.value })} />
+          </label>}
+          {block.type === "collection" && <>
+            {block.links.map((link, index) => (
+              <div key={index} className="grid gap-2 rounded-lg border border-border p-3">
+                {(["title", "url"] as const).map((field) => (
+                  <label key={field} className="grid gap-1.5 text-xs">
+                    {field === "title" ? "Link title" : "Link URL"}
+                    <Input value={link[field]} type={field === "url" ? "url" : "text"} onChange={(event) => change({
+                      ...block, links: block.links.map((item, i) => i === index ? { ...item, [field]: event.target.value } : item),
+                    })} />
+                  </label>
+                ))}
+                <Button size="sm" variant="ghost" disabled={block.links.length === 1} onClick={() => change({ ...block, links: block.links.filter((_, i) => i !== index) })}>Remove link</Button>
+              </div>
+            ))}
+            <Button size="sm" variant="outline" disabled={block.links.length >= 20} onClick={() => change({ ...block, links: [...block.links, { title: "", url: "" }] })}>Add link to collection</Button>
+          </>}
+        </>
       )}
       {block.type === "link" && (
         <>
@@ -91,6 +135,41 @@ function BlockFields({
               placeholder="https://..."
             />
           </label>
+          <div className="space-y-2 rounded-lg border border-border p-3">
+            <label htmlFor={`thumbnail-file-${block.id}`} className="block text-xs font-semibold">
+              Upload thumbnail
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              {thumbnail && <img src={thumbnail} alt="Selected thumbnail" className="size-12 shrink-0 rounded-md object-cover" />}
+              <Input
+                id={`thumbnail-file-${block.id}`}
+                className="min-w-0 flex-1"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-describedby={`thumbnail-note-${block.id}`}
+                aria-invalid={thumbnailError}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (!file) return;
+                  const valid = ["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
+                    file.size > 0 && file.size <= 5 * 1024 * 1024;
+                  setThumbnailError(!valid);
+                  if (valid) onThumbnailChange(file);
+                }}
+              />
+              {(thumbnail || block.thumbnail) && (
+                <Button size="sm" variant="outline" onClick={() => {
+                  setThumbnailError(false);
+                  onThumbnailChange();
+                }}>Remove thumbnail</Button>
+              )}
+            </div>
+            <p id={`thumbnail-note-${block.id}`} className="text-xs text-muted-foreground">
+              Choose a JPG, PNG, or WebP up to 5 MB.
+            </p>
+            {thumbnailError && <p role="alert" className="text-xs text-destructive">Choose a JPG, PNG, or WebP image up to 5 MB.</p>}
+          </div>
           <div className="flex flex-wrap items-end gap-3">
             <label className="min-w-0 flex-1 text-xs font-semibold">
               Thumbnail URL (optional)
@@ -142,6 +221,14 @@ function BlockFields({
       {block.type === "image" && (
         <>
           <label className="block text-xs font-semibold">
+            Upload image
+            <Input className="mt-1.5" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) onImageUpload(file);
+            }} />
+          </label>
+          <label className="block text-xs font-semibold">
             Image URL
             <Input
               className="mt-1.5"
@@ -152,7 +239,7 @@ function BlockFields({
               placeholder="https://example.com/photo.jpg"
             />
             <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
-              Use a hosted image URL. Direct uploads · Coming soon
+              Paste a hosted image URL or upload an image below.
             </span>
           </label>
           <label className="block text-xs font-semibold">
@@ -216,7 +303,7 @@ function BlockFields({
       )}
       {block.type === "social_icons" && (
         <p className="text-xs leading-5 text-muted-foreground">
-          Uses the social destinations from Header.
+          Uses the social destinations from Profile.
         </p>
       )}
       {block.type === "divider" && (
@@ -234,18 +321,21 @@ export function BioContentEditor({
   links,
   selected,
   onSelect,
-  previewBlocks,
-  onAddPreview,
-  onRemovePreview,
+  thumbnails,
+  onThumbnailChange,
+  onImageUpload,
 }: BioDraftEditorProps & {
   links: ReadonlyMap<number, LinkOut>;
   selected: string | null;
   onSelect: (id: string | null) => void;
-  previewBlocks: readonly PreviewBlock[];
-  onAddPreview: (block: PreviewBlock) => void;
-  onRemovePreview: (id: string) => void;
+  thumbnails: ReadonlyMap<string, string>;
+  onThumbnailChange: (id: string, file?: File) => void;
+  onImageUpload: (id: string, file: File) => void;
 }) {
+  const [destination, setDestination] = useState("");
+  const [urlError, setUrlError] = useState(false);
   const [removeId, setRemoveId] = useState<string | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
   const pendingFocus = useRef<string | null>(null);
   function canAdd(type: BioBlockType) {
     return (
@@ -260,6 +350,7 @@ export function BioContentEditor({
     const block = newBioBlock(type, crypto.randomUUID());
     if (url && block.type === "link") {
       block.url = url;
+      block.title = new URL(url).hostname.replace(/^www\./, "").slice(0, 120);
     }
     pendingFocus.current = block.id;
     onChange((previous) => ({ ...previous, blocks: [...previous.blocks, block] }));
@@ -273,31 +364,64 @@ export function BioContentEditor({
   }
   return (
     <Card className="gap-4 py-5 shadow-none">
-      <CardHeader className="flex flex-row items-start justify-between gap-2 px-4 sm:px-5">
-        <div>
-          <CardTitle className="font-display text-lg tracking-tight">Your blocks</CardTitle>
-          <CardDescription className="mt-1.5 text-xs">
-            Edit, reorder and choose what appears on your page.
-          </CardDescription>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-          <Badge variant="secondary">{draft.blocks.length}/50</Badge>
-          <BioBlockPicker
-            options={Object.values(blockTypes)}
-            canAdd={canAdd}
-            onAdd={add}
-            onAddPreview={onAddPreview}
-            previewLimitReached={previewBlocks.length >= 8}
-            disabled={draft.blocks.length >= 50 && previewBlocks.length >= 8}
-          />
-        </div>
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-4 sm:px-5">
+        <CardTitle className="font-display text-xl tracking-tight">Links &amp; blocks</CardTitle>
+        <BioBlockPicker
+          options={Object.values(blockTypes).filter(({ type }) => type !== "smart_link_ref")}
+          canAdd={canAdd}
+          onAdd={add}
+          disabled={draft.blocks.length >= 50}
+        />
       </CardHeader>
-      <CardContent className="space-y-2 px-4 sm:px-5">
-        {!draft.blocks.length && !previewBlocks.length && (
-          <div className="flex min-h-[110px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-[#fafbfc] p-4 text-center">
-            <LayoutList size={20} className="text-primary" />
-            <p className="text-sm font-medium">Your page is ready to build.</p>
-            <p className="text-xs text-muted-foreground">Use Add block to get started.</p>
+      <CardContent className="space-y-3 px-4 sm:px-5">
+        {canAdd("link") ? (
+          <form
+            noValidate
+            className="space-y-2 rounded-xl border border-primary/20 bg-accent/60 p-3 sm:p-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const url = parseDraftUrl(destination);
+              if (!url) {
+                setUrlError(true);
+                return;
+              }
+              add("link", url);
+              setDestination("");
+              setUrlError(false);
+            }}
+          >
+            <label htmlFor="bio-quick-link" className="block text-sm font-semibold">Add a link</label>
+            <div className="flex flex-wrap gap-2">
+              <Input
+                id="bio-quick-link"
+                type="url"
+                className="min-w-40 flex-1 bg-background"
+                placeholder="https://example.com"
+                value={destination}
+                maxLength={2048}
+                aria-invalid={urlError}
+                aria-describedby={urlError ? "bio-quick-link-error" : undefined}
+                onChange={(event) => {
+                  setDestination(event.target.value);
+                  setUrlError(false);
+                }}
+              />
+              <Button type="submit" disabled={!destination.trim()}><Plus /> Add link</Button>
+            </div>
+            {urlError && (
+              <p id="bio-quick-link-error" role="alert" className="text-xs text-destructive">
+                Enter a valid link starting with https:// or http://.
+              </p>
+            )}
+          </form>
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">You’ve reached the 50-block limit.</p>
+        )}
+        {!draft.blocks.length && (
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-4 py-8 text-center">
+            <LayoutList size={22} className="text-primary" />
+            <p className="text-sm font-medium">No links or blocks yet</p>
+            <p className="text-xs text-muted-foreground">Paste a URL above or choose a block for your page.</p>
           </div>
         )}
         {draft.blocks.map((block, index) => {
@@ -306,13 +430,51 @@ export function BioContentEditor({
           return (
             <div
               key={block.id}
+              onDragOver={(event) => {
+                if (draggedId && draggedId !== block.id) {
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                }
+              }}
+              onDrop={(event) => {
+                if (!draggedId || draggedId === block.id) {
+                  return;
+                }
+                event.preventDefault();
+                onChange((previous) => {
+                  const from = previous.blocks.findIndex((item) => item.id === draggedId);
+                  const to = previous.blocks.findIndex((item) => item.id === block.id);
+                  if (from < 0 || to < 0) {
+                    return previous;
+                  }
+                  const blocks = previous.blocks.filter((item) => item.id !== draggedId);
+                  blocks.splice(to, 0, previous.blocks[from]);
+                  return { ...previous, blocks };
+                });
+                setDraggedId(null);
+              }}
               className={cn(
-                "rounded-lg border border-border",
-                expanded && "border-[#cdddfc]",
+                "rounded-xl border border-border bg-background",
+                expanded && "border-primary/40",
                 !block.is_visible && "bg-muted/40",
+                draggedId === block.id && "opacity-50",
               )}
             >
-              <div className="flex flex-wrap items-center gap-1.5 p-2">
+              <div className="flex flex-wrap items-center gap-2 p-2.5">
+                <span
+                  aria-hidden="true"
+                  title="Drag to reorder"
+                  draggable
+                  className="hidden shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing [@media(pointer:fine)]:inline-flex"
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData("text/plain", block.id);
+                    event.dataTransfer.effectAllowed = "move";
+                    setDraggedId(block.id);
+                  }}
+                  onDragEnd={() => setDraggedId(null)}
+                >
+                  <GripVertical size={16} />
+                </span>
                 <button
                   type="button"
                   aria-expanded={expanded}
@@ -323,11 +485,11 @@ export function BioContentEditor({
                     <Icon size={16} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold">
+                    <span className="block truncate text-sm font-semibold">
                       {bioBlockLabel(block)}
                     </span>
-                    <span className="mt-0.5 block text-[10px] text-muted-foreground">
-                      {blockTypes[block.type].title}
+                    <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                      {block.type === "link" && block.url ? block.url : blockTypes[block.type].title}
                       {!block.is_visible ? " · Hidden" : ""}
                     </span>
                   </span>
@@ -373,8 +535,11 @@ export function BioContentEditor({
                   <Button
                     variant="ghost"
                     size="icon-xs"
+                    role="switch"
+                    aria-checked={block.is_visible}
                     title={block.is_visible ? "Hide block" : "Show block"}
-                    aria-label={`${block.is_visible ? "Hide" : "Show"} block ${index + 1}`}
+                    aria-label={`Show ${bioBlockLabel(block)} on bio page`}
+                    className={cn(block.is_visible && "bg-accent text-primary")}
                     onClick={() => change({ ...block, is_visible: !block.is_visible })}
                   >
                     {block.is_visible ? <Eye /> : <EyeOff />}
@@ -408,6 +573,7 @@ export function BioContentEditor({
                           ...previous,
                           blocks: previous.blocks.filter((item) => item.id !== block.id),
                         }));
+                        if (thumbnails.has(block.id)) onThumbnailChange(block.id);
                         setRemoveId(null);
                         if (expanded) {
                           onSelect(null);
@@ -430,15 +596,19 @@ export function BioContentEditor({
                       (field ?? panel).focus();
                     }
                   }}
-                  className="border-t border-border p-3 motion-safe:animate-in motion-safe:fade-in"
+                  className="border-t border-border p-4 motion-safe:animate-in motion-safe:fade-in"
                 >
                   <BlockFields
+                    key={block.id}
                     block={block}
                     reference={
                       block.type === "smart_link_ref" && block.short_link_id !== null
                         ? links.get(block.short_link_id)
                         : undefined
                     }
+                    thumbnail={thumbnails.get(block.id)}
+                    onThumbnailChange={(file) => onThumbnailChange(block.id, file)}
+                    onImageUpload={(file) => onImageUpload(block.id, file)}
                     change={change}
                   />
                 </div>
@@ -446,30 +616,6 @@ export function BioContentEditor({
             </div>
           );
         })}
-        {previewBlocks.length > 0 && (
-          <section aria-label="Preview-only blocks" className="grid gap-2 pt-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-xs font-semibold text-muted-foreground">Preview-only blocks</h3>
-              <Badge variant="secondary">Coming soon</Badge>
-            </div>
-            {previewBlocks.map((block) => (
-              <div key={block.id} className="flex items-center gap-3 rounded-lg border border-dashed border-border px-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{block.title}</p>
-                  <p className="text-xs text-muted-foreground">{previewBlockCopy[block.type].title}</p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Remove preview block: ${block.title}`}
-                  onClick={() => onRemovePreview(block.id)}
-                >
-                  <Trash2 />
-                </Button>
-              </div>
-            ))}
-          </section>
-        )}
       </CardContent>
     </Card>
   );

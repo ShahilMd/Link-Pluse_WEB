@@ -1,3 +1,4 @@
+import { downloadResource } from "@/lib/resource-client";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import {
@@ -33,7 +34,7 @@ type Props = {
   account?: Account;
   accountError: boolean;
   preferences: DashboardPreferences;
-  onSavePreferences: (preferences: DashboardPreferences) => void;
+  onSavePreferences: (preferences: DashboardPreferences) => Promise<void>;
   onNavigate: (path: string) => void;
   onSignOut: () => void;
   signingOut: boolean;
@@ -80,6 +81,7 @@ export function SettingsPage({
   signingOut,
 }: Props) {
   const [draft, setDraft] = useState(preferences);
+  const [savingPreferences, setSavingPreferences] = useState(false);
   const changed =
     draft.analyticsRange !== preferences.analyticsRange ||
     draft.includeBots !== preferences.includeBots ||
@@ -90,13 +92,20 @@ export function SettingsPage({
     ? plan.charAt(0).toUpperCase() + plan.slice(1) + " plan"
     : "Plan unavailable";
 
-  function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!changed) {
+    if (!changed || savingPreferences) {
       return;
     }
-    onSavePreferences(draft);
-    toast.success("Preferences saved", "Your defaults apply in this dashboard tab.");
+    setSavingPreferences(true);
+    try {
+      await onSavePreferences(draft);
+      toast.success("Workspace preferences saved");
+    } catch (error) {
+      toast.error("Could not save preferences", error instanceof Error ? error.message : "Please retry.");
+    } finally {
+      setSavingPreferences(false);
+    }
   }
 
   return (
@@ -269,13 +278,6 @@ export function SettingsPage({
                   className="size-4 shrink-0 accent-primary"
                 />
               </label>
-              <div className="rounded-lg border border-[#dce5fa] bg-[#f7faff] px-3 py-2.5 text-xs leading-5 text-muted-foreground">
-                <span className="font-medium text-primary">Local preferences.</span> Saved defaults
-                apply until this tab is refreshed or closed.
-                <p className="mt-2 flex flex-wrap items-center gap-2">
-                  Account-wide preferences <Badge variant="secondary">Coming soon</Badge>
-                </p>
-              </div>
             </CardContent>
             <CardFooter className="flex flex-wrap justify-between gap-2 border-t border-border px-5 sm:px-6">
               <Button
@@ -285,7 +287,7 @@ export function SettingsPage({
               >
                 Restore defaults
               </Button>
-              <Button type="submit" disabled={!changed}>
+              <Button type="submit" disabled={!changed || savingPreferences}>
                 Save preferences
               </Button>
             </CardFooter>
@@ -358,10 +360,13 @@ export function SettingsPage({
               Signing out ends this session and clears unsaved dashboard drafts.
             </p>
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              Self-service account data export and deletion <Badge variant="secondary">Coming soon</Badge>
+              Account deletion <Badge variant="secondary">Coming soon</Badge>
             </p>
           </CardContent>
           <CardFooter className="border-t border-border px-5 sm:px-6">
+            <Button variant="outline" disabled={!profile} onClick={() => {
+              void downloadResource("/account/resource-export", "linkpulse-resource-export.json").catch((error: Error) => toast.error("Could not export account resources", error.message));
+            }}>Export account resources</Button>
             <Button variant="outline" disabled={!user || signingOut} onClick={onSignOut}>
               <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
             </Button>

@@ -97,6 +97,20 @@ export function parseBlock(value: unknown): BioBlock {
       }
       return { ...base, type, provider, video_url: str(payload.video_url) };
     }
+    case "collection":
+    case "product":
+    case "form": {
+      const details = { ...base, title: nullable(v.title), description: nullable(payload.description ?? null) };
+      if (type === "product") return { ...details, type, url: nullable(v.url) };
+      if (type === "collection") {
+        if (!Array.isArray(payload.links)) throw new Error("Invalid collection links.");
+        return { ...details, type, links: payload.links.map((raw) => {
+          const link = object(raw);
+          return { title: str(link.title), url: str(link.url) };
+        }) };
+      }
+      return { ...details, type };
+    }
     case "social_icons":
     case "divider":
       return { ...base, type };
@@ -132,19 +146,22 @@ export function parseProfile(value: unknown): BioProfile {
     }
     return { id: String(i), platform, url: str(s.url) };
   });
+  const overrides = object(theme.overrides);
   return {
     id: id(v.id),
     version: str(v.version),
     status: v.status,
-    overrides: object(theme.overrides),
+    overrides,
     draft: {
       username: str(v.username),
       display_name: nullable(v.display_name),
       bio: nullable(v.bio),
       avatar_url: nullable(v.avatar_url),
+      ...(isRecord(v.header) ? { header: v.header as BioDraft["header"] } : {}),
       seo_title: nullable(v.seo_title),
       seo_description: nullable(v.seo_description),
       preset: preset(theme.preset),
+      ...(Object.keys(overrides).length > 0 ? { themeOverrides: overrides } : {}),
       socials,
       blocks,
     },
@@ -255,6 +272,14 @@ export function blockPayload(block: BioBlock) {
         type: block.type,
         payload: { provider: block.provider, video_url: block.video_url },
       };
+    case "collection":
+    case "product":
+    case "form":
+      return {
+        ...base, type: block.type, title: block.title,
+        ...(block.type === "product" ? { url: block.url } : {}),
+        payload: { description: block.description, ...(block.type === "collection" ? { links: block.links } : {}) },
+      };
     case "social_icons":
     case "divider":
       return { ...base, type: block.type, payload: {} };
@@ -265,6 +290,7 @@ type BioProfilePatch = {
   display_name?: string | null;
   bio?: string | null;
   avatar_url?: string | null;
+  header?: BioDraft["header"] | null;
   seo_title?: string | null;
   seo_description?: string | null;
   social_icons?: Omit<BioDraft["socials"][number], "id">[];
@@ -308,9 +334,13 @@ export function profilePayload(d: BioDraft, base: BioProfile | null): BioProfile
       delete payload.social_icons;
     }
   }
-  // Do not reset paid overrides on an unrelated profile save.
-  if (!base || base.draft.preset !== d.preset) {
-    payload.theme = { preset: d.preset, overrides: {} };
+  if (JSON.stringify(d.header) !== JSON.stringify(base?.draft.header)) {
+    payload.header = d.header ?? null;
+  }
+  const samePreset = base?.draft.preset === d.preset;
+  const overrides = d.themeOverrides ?? (samePreset ? base.overrides : {});
+  if (!samePreset || JSON.stringify(overrides) !== JSON.stringify(base.overrides)) {
+    payload.theme = { preset: d.preset, overrides };
   }
   if (!base) {
     payload.status = "draft";
@@ -366,3 +396,16 @@ export const setBioStatus = (
   base: BioProfile,
   signal: AbortSignal,
 ) => saveDocument({ version: base.version, profile: { status } }, signal);
+
+
+export async function uploadBioImage(file: File) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size === 0 || file.size > 5 * 1024 * 1024) {
+    throw new Error("Choose a JPG, PNG or WebP image up to 5 MB.");
+  }
+  return resource("/bio/media", (raw) => {
+    const url = new URL(str(object(raw).url));
+    if (!["https:", "http:"].includes(url.protocol)) throw new Error("Invalid image URL.");
+    return url.href;
+  }, { method: "POST", headers: { "Content-Type": file.type }, body: file });
+}

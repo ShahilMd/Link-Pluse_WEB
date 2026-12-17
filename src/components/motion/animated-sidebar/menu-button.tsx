@@ -84,7 +84,7 @@ export function AnimatedSidebarMenuButton({
         <motion.span
           layoutId={context.layoutId}
           transition={context.reduce ? { duration: 0 } : SPRING_LAYOUT}
-          className="absolute inset-0 rounded-full bg-accent"
+          className="absolute inset-0 rounded-[inherit] bg-accent before:absolute before:left-0 before:top-1/2 before:h-4 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-primary"
         />
       ) : null}
       {icon ? (
@@ -108,7 +108,7 @@ export function AnimatedSidebarMenuButton({
         aria-hidden={panel.collapsed}
         className={cn(
           "relative z-10 min-w-0 flex-1 truncate",
-          panel.collapsed && "pointer-events-none",
+          panel.collapsed && "pointer-events-none absolute inset-x-0",
         )}
       >
         {children}
@@ -126,7 +126,10 @@ export function AnimatedSidebarMenuButton({
             x: panel.collapsed ? 4 : 0,
           }}
           transition={context.reduce ? { duration: 0 } : SPRING_LAYOUT}
-          className="relative z-10 grid size-4 shrink-0 place-items-center text-muted-foreground"
+          className={cn(
+            "relative z-10 grid size-4 shrink-0 place-items-center text-muted-foreground",
+            panel.collapsed && "pointer-events-none absolute right-2",
+          )}
         >
           <ChevronRight className="size-3.5" />
         </motion.span>
@@ -135,9 +138,10 @@ export function AnimatedSidebarMenuButton({
   );
 
   const interactiveClassName = cn(
-    "relative flex min-h-9 w-full min-w-0 border-0 bg-transparent items-center gap-2.5 overflow-hidden rounded-full px-3 text-left text-sm font-medium outline-none",
+    "relative flex min-h-9 w-full min-w-0 border-0 bg-transparent items-center gap-2.5 overflow-hidden rounded-xl px-3 text-left text-sm font-medium outline-none",
     "text-muted-foreground transition-colors hover:text-foreground",
     "focus-visible:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring",
+    panel.collapsed && "justify-center gap-0 px-0",
     isActive && "text-primary",
     disabled && "cursor-not-allowed opacity-40",
     className,

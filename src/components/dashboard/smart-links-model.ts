@@ -8,6 +8,7 @@ export type LinkDraftFields = {
   og_title: string;
   og_description: string;
   og_image: string;
+  campaign_id?: number | null;
 };
 
 export type LinkDraft = LinkDraftFields & {

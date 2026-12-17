@@ -1,3 +1,5 @@
+import { downloadResource } from "@/lib/resource-client";
+import { toast as downloadToast } from "@/lib/toast";
 import {
   Check,
   Copy,
@@ -184,6 +186,9 @@ export function SmartLinkTable({
                           onClick={() => void copyDestination(row)}
                         >
                           {copiedId === row.id ? <Check /> : <Copy />}
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => void downloadResource(`/links/${row.id}/qr.png`, `link-${row.id}-qr.png`).catch((error: Error) => downloadToast.error("Could not download QR code", error.message))}>
+                          QR
                         </Button>
                         <Button
                           variant="ghost"
