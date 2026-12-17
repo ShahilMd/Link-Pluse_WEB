@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
-import { Globe2, Smartphone } from "@/components/icons";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { CSSProperties } from "react";
+import { Smartphone } from "@/components/icons";
 import { getBioTheme } from "./bio-themes";
 import type { BioTheme } from "./bio-themes";
 import type { BioDraft } from "./bio-model";
@@ -9,8 +8,6 @@ import type { LinkOut } from "@/lib/links-client";
 import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
 import { bioNameFonts } from "./bio-name-style";
 import type { BioNameStyle } from "./bio-name-style";
-import { appendPreviewBlocks } from "./bio-preview-blocks";
-import type { PreviewBlock } from "./bio-preview-blocks";
 import {
   BIO_PREVIEW_DOCUMENT,
   buildBioPreview,
@@ -21,15 +18,17 @@ import "./bio-phone-mockup.css";
 function PreviewFrame({
   markup,
   avatarPreview,
+  bannerPreview,
+  thumbnails,
   headerLayout,
   nameStyle,
-  previewBlocks,
 }: {
   markup: string;
   avatarPreview?: string;
+  bannerPreview?: string;
+  thumbnails?: ReadonlyMap<string, string>;
   headerLayout: BioHeaderLayout;
   nameStyle?: BioNameStyle;
-  previewBlocks: readonly PreviewBlock[];
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -41,7 +40,18 @@ function PreviewFrame({
     }
     const scrollTop = document.scrollingElement?.scrollTop ?? 0;
     body.innerHTML = markup;
-    appendPreviewBlocks(body, previewBlocks);
+    if (thumbnails?.size) {
+      for (const slot of body.querySelectorAll<HTMLElement>("[data-thumbnail-id]")) {
+        const url = thumbnails.get(slot.dataset.thumbnailId ?? "");
+        if (url) {
+          const image = document.createElement("img");
+          image.src = url;
+          image.alt = "";
+          image.className = "bio-thumbnail";
+          slot.replaceChildren(image);
+        }
+      }
+    }
     const profile = body.querySelector<HTMLElement>(".bio-profile");
     if (profile) {
       profile.dataset.photoLayout = headerLayout;
@@ -56,19 +66,23 @@ function PreviewFrame({
       image.src = avatarPreview;
       image.alt = "";
       image.className = "bio-avatar-image";
-      profile?.querySelector(".bio-avatar")?.append(image);
-      if (headerLayout === "banner") {
-        const banner = document.createElement("img");
-        banner.src = avatarPreview;
-        banner.alt = "";
-        banner.className = "bio-preview-banner";
-        profile?.prepend(banner);
-      }
+      const slot = profile?.querySelector(".bio-avatar");
+      slot?.querySelector(".bio-avatar-image")?.remove();
+      slot?.append(image);
+    }
+    const bannerSource = bannerPreview ?? (profile?.querySelector(".bio-preview-banner") ? undefined : avatarPreview);
+    if (profile && headerLayout === "banner" && bannerSource) {
+      const banner = document.createElement("img");
+      banner.src = bannerSource;
+      banner.alt = "";
+      banner.className = "bio-preview-banner";
+      profile.querySelector(".bio-preview-banner")?.remove();
+      profile.prepend(banner);
     }
     if (document.scrollingElement) {
       document.scrollingElement.scrollTop = scrollTop;
     }
-  }, [markup, avatarPreview, headerLayout, nameStyle, previewBlocks]);
+  }, [markup, avatarPreview, bannerPreview, thumbnails, headerLayout, nameStyle]);
 
   // Keep the document and stylesheet mounted while the draft changes.
   // The shared renderer escapes text and emits only inert preview markup.
@@ -89,8 +103,9 @@ function PreviewFrame({
 type Props = {
   headerLayout?: BioHeaderLayout;
   nameStyle?: BioNameStyle;
-  previewBlocks: readonly PreviewBlock[];
   avatarPreview?: string;
+  bannerPreview?: string;
+  thumbnails?: ReadonlyMap<string, string>;
   draft: BioDraft;
   themes?: BioTheme[];
   links: ReadonlyMap<number, LinkOut>;
@@ -99,50 +114,41 @@ type Props = {
 };
 
 export function BioPagePreview({
-  draft, themes, links, plan, overrides, avatarPreview, previewBlocks, headerLayout = "classic", nameStyle,
+  draft, themes, links, plan, overrides, avatarPreview, bannerPreview, thumbnails, headerLayout = "classic", nameStyle,
 }: Props) {
   const theme = getBioTheme(draft.preset, themes);
-  const markup = renderBioPreviewContent(buildBioPreview(draft, theme, links, plan, overrides));
+  const page = buildBioPreview(draft, theme, links, plan, overrides);
+  const markup = renderBioPreviewContent(page);
   return (
-    <Card className="gap-4 py-5 shadow-none">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5">
-        <div>
-          <CardTitle className="font-display text-base tracking-[-0.025em]">Live preview</CardTitle>
-          <CardDescription className="mt-1.5 text-xs">
-            Your changes appear here instantly.
-          </CardDescription>
-        </div>
-        <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-[#f8f9fb] text-primary">
-          <Smartphone size={16} role="img" aria-label="Mobile preview" />
-        </span>
-      </CardHeader>
-      <CardContent className="px-4 sm:px-5">
-        <div className="rounded-lg border border-border bg-[#f4f6fa] p-3 sm:p-5">
-          <div className="mb-3 flex min-w-0 items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span className="flex min-w-0 items-center gap-1 truncate">
-              <Globe2 size={13} className="shrink-0" /> /@{draft.username.trim() || "username"}
-            </span>
-            <Badge variant="outline" className="bg-white">
-              Draft
-            </Badge>
+    <div className="bio-preview-stage relative flex min-w-0 flex-col items-center gap-4 rounded-2xl border border-border px-3 py-4 sm:px-6 sm:py-5">
+      <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+        <Smartphone size={16} /> Live preview
+      </h2>
+      <link rel="stylesheet" href="/bio-theme.css" precedence="default" />
+      <div className="bio-phone-preview">
+        <div
+          className="bio-phone-screen"
+          data-pattern={page.theme.background.pattern}
+          style={page.theme.css_variables as CSSProperties}
+        >
+          <div className="bio-phone-status" aria-hidden="true">
+            <span className="bio-phone-notch" />
           </div>
-          <div className="mockup-phone bio-phone-preview mx-auto shadow-[0_10px_28px_#19263b1f]">
-            <div className="mockup-phone-camera" aria-hidden="true" />
-            <div className="mockup-phone-display">
-              <PreviewFrame
-                markup={markup}
-                avatarPreview={avatarPreview}
-                headerLayout={headerLayout}
-                nameStyle={nameStyle}
-                previewBlocks={previewBlocks}
-              />
-            </div>
+          <div className="bio-phone-display">
+            <PreviewFrame
+              markup={markup}
+              avatarPreview={avatarPreview}
+              bannerPreview={bannerPreview}
+              thumbnails={thumbnails}
+              headerLayout={headerLayout}
+              nameStyle={nameStyle}
+            />
           </div>
         </div>
-        <p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">
-          External media uses placeholders. Local photos and preview styling aren’t published.
-        </p>
-      </CardContent>
-    </Card>
+      </div>
+      <p className="m-0 max-w-72 text-center text-xs leading-5 text-muted-foreground">
+        Save changes to apply your design to the published page.
+      </p>
+    </div>
   );
 }

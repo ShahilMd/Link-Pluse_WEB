@@ -383,3 +383,23 @@ test("visitor script counts after visibility/paint once and tracks a real link i
   pageListeners.auxclick({ target: link, type: "auxclick", button: 2, defaultPrevented: false });
   assert.equal(calls.length, 2);
 });
+
+
+test("renders persisted bio header, collection, product and signup blocks", () => {
+  const page = parsePublicBio({
+    ...fixture, header: { layout: "banner", name_font: "geist", name_color: "#123456", banner_url: "https://example.com/banner.jpg" },
+    blocks: [
+      { id: 101, type: "collection", title: "Portfolio", payload: { links: [{ title: "Safe", url: "https://example.com/work" }, { title: "Unsafe", url: "javascript:alert(1)" }] } },
+      { id: 102, type: "product", title: "Guide", href: "https://example.com/guide", payload: {} },
+      { id: 103, type: "form", title: "Updates", payload: {} },
+    ],
+  }, "creator");
+  const html = renderPublicBio(page, config.frontendOrigin);
+  assert.match(html, /data-photo-layout="banner"/);
+  assert.match(html, /src="https:\/\/example.com\/banner.jpg"/);
+  assert.match(html, /data-name-font="geist" style="color:#123456"/);
+  assert.match(html, /href="https:\/\/example.com\/work"/);
+  assert.match(html, /href="https:\/\/example.com\/guide"/);
+  assert.match(html, /<form class="bio-signup" data-bio-form="103">/);
+  assert.doesNotMatch(html, /javascript:alert|>Unsafe</);
+});

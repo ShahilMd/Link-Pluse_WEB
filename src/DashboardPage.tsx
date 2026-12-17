@@ -1,3 +1,5 @@
+import { resource } from "@/lib/resource-client";
+import { parseDashboardPreferences } from "./components/dashboard/settings-model";
 import { useEffect, useState } from "react";
 import { AlertCircle, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen } from "@/components/icons";
 import { DashboardSidebar } from "./components/dashboard/DashboardSidebar";
@@ -68,6 +70,11 @@ export function DashboardPage() {
           return;
         }
         setAccount(data);
+        if (data.profile) void resource("/preferences", parseDashboardPreferences, { signal: controller.signal })
+          .then(setPreferences)
+          .catch(() => {
+            if (!controller.signal.aborted) toast.error("Could not load workspace preferences");
+          });
         setRetryingAccount(false);
         if (!data.profile) {
           toast.warning(
@@ -208,8 +215,8 @@ export function DashboardPage() {
             id="dashboard-main"
             tabIndex={-1}
             className={
-              "mx-auto w-full max-w-[1280px] px-4 py-7 sm:px-8 sm:py-9" +
-              (section?.id === "bio" ? " flex flex-1 flex-col" : "")
+              "mx-auto w-full px-4 py-7 sm:px-8 sm:py-9 " +
+              (section?.id === "bio" ? "flex max-w-[1520px] flex-1 flex-col" : "max-w-[1280px]")
             }
           >
             {(accountError || (account && !account.profile)) && (
@@ -294,7 +301,7 @@ export function DashboardPage() {
             ) : section?.id === "analytics" ? (
               profile ? (
                 <AnalyticsPage
-                  key={profile.id}
+                  key={`${profile.id}:${preferences.analyticsRange}:${preferences.includeBots}`}
                   ownerKey={profile.id}
                   refreshRevision={reportRevision}
                   onNavigate={navigate}
@@ -309,7 +316,10 @@ export function DashboardPage() {
                 account={account}
                 accountError={accountError}
                 preferences={preferences}
-                onSavePreferences={setPreferences}
+                key={JSON.stringify(preferences)}
+                onSavePreferences={async (value) => {
+                  setPreferences(await resource("/preferences", parseDashboardPreferences, { method: "PUT", body: JSON.stringify(value) }));
+                }}
                 onNavigate={navigate}
                 onSignOut={logout}
                 signingOut={signingOut}

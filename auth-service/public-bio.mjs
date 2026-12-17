@@ -56,6 +56,7 @@ export function parsePublicBio(value, handle) {
   );
   return {
     ...profile,
+    header: object(value.header) ? value.header : null,
     username: handle,
     show_badge: value.show_badge,
     social_icons: value.social_icons

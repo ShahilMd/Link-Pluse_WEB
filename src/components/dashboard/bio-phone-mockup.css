@@ -1,81 +1,70 @@
-/* DaisyUI phone mockup — official phone-only source (MIT).
- * https://raw.githubusercontent.com/saadeghi/daisyui/refs/heads/master/packages/daisyui/src/components/mockup.css
- * Reused without importing the global DaisyUI theme.
- */
-.mockup-phone {
-  @layer daisyui.l1.l2.l3 {
-    display: inline-grid;
-    justify-items: center;
-    border: 5px solid #6b6b6b;
-    border-radius: 65px;
-    background-color: #000;
-    padding: 6px;
-    overflow: hidden;
-    width: 100%;
-    max-width: 462px;
-    aspect-ratio: 462 / 978;
-    @supports (corner-shape: superellipse(1.45)) {
-      border-radius: 90px;
-      corner-shape: superellipse(1.45);
-    }
-  }
-}
-.mockup-phone-camera {
-  @layer daisyui.l1.l2.l3 {
-    grid-column: 1/1;
-    grid-row: 1/1;
-    background: #000;
-    height: 3.7%;
-    width: 28%;
-    border-radius: 17px;
-    z-index: 1;
-    margin-top: 3%;
-  }
-}
-.mockup-phone-display {
-  @layer daisyui.l1.l2.l3 {
-    border-radius: 54px;
-    grid-column: 1/1;
-    grid-row: 1/1;
-    overflow: hidden;
-    width: 100%;
-    height: 100%;
-    @supports (corner-shape: superellipse(1.87)) {
-      border-radius: 101px;
-      corner-shape: superellipse(1.87);
-    }
-    & > img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  }
-}
-
-/* Fit the official frame to this smaller editor panel and keep its display scrollable. */
-.bio-phone-preview.mockup-phone {
+.bio-phone-preview {
+  container-type: inline-size;
   display: grid;
-  max-width: 274px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  border-radius: 14.1% / 6.65%;
+  width: 100%;
+  max-width: var(--bio-phone-max, 23rem);
+  aspect-ratio: 462 / 978;
+  padding: clamp(4px, 1.25vw, 7px);
+  border: 4px solid #67686c;
+  border-radius: 17% / 8%;
+  background: #16171a;
+  box-shadow: 0 18px 40px -16px #18244066, 0 4px 12px #18244022;
 }
 
-.bio-phone-preview .mockup-phone-camera {
-  pointer-events: none;
-}
-
-.bio-phone-preview .mockup-phone-display {
+.bio-phone-screen {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: clamp(32px, 13cqw, 46px) minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
-  border-radius: 12.3% / 5.65%;
+  overflow: hidden;
+  border-radius: 15% / 7%;
+  background-color: var(--lp-bg);
+  background-image: var(--lp-bg-image);
+  color: var(--lp-text);
 }
 
-@supports (corner-shape: superellipse(1.45)) {
-  .bio-phone-preview.mockup-phone {
-    border-radius: 19.5% / 9.2%;
+.bio-phone-status {
+  display: grid;
+  place-items: center;
+}
+
+.bio-phone-notch {
+  width: clamp(48px, 21cqw, 78px);
+  aspect-ratio: 3.4;
+  border-radius: 999px;
+  background: #08090b;
+}
+
+.bio-phone-display {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bio-workspace {
+  container: bio-workspace / inline-size;
+}
+
+.bio-workspace-layout[data-preview-focused="false"] .bio-workspace-preview,
+.bio-workspace-layout[data-preview-focused="true"] .bio-workspace-editor {
+  display: none;
+}
+
+.bio-preview-stage {
+  background: radial-gradient(ellipse at 50% 32%, var(--background), transparent 75%), var(--muted);
+}
+
+@container bio-workspace (min-width: 51rem) {
+  .bio-workspace-layout[data-preview-focused="false"] {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
-  .bio-phone-preview .mockup-phone-display {
-    border-radius: 23% / 10.6%;
+
+  .bio-workspace-layout[data-preview-focused="false"] .bio-workspace-preview {
+    display: block;
+    position: sticky;
+    top: 1rem;
+    --bio-phone-max: clamp(15rem, calc((100dvh - 8rem) * .47), 23rem);
   }
 }

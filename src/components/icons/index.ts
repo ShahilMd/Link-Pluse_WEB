@@ -1,4 +1,4 @@
-import { CircleIcon, Folder01Icon, Image01Icon, MouseLeftClick01Icon, SmartPhone01Icon, TextFontIcon, UserCircleIcon } from "@hugeicons/core-free-icons";
+import { CircleIcon, DragDropVerticalIcon, Folder01Icon, Image01Icon, MouseLeftClick01Icon, SmartPhone01Icon, TextFontIcon, UserCircleIcon } from "@hugeicons/core-free-icons";
 import { Activity01 as Activity01Glyph } from "@/components/animate-ui/icons/hugeicons/activity-01";
 import { OctagonAlert as OctagonAlertGlyph } from "@/components/animate-ui/icons/hugeicons/octagon-alert";
 import { TriangleAlert as TriangleAlertGlyph } from "@/components/animate-ui/icons/hugeicons/triangle-alert";
@@ -95,6 +95,7 @@ export const EyeOff = animatedIcon(EyeOffGlyph);
 export const Folder = staticIcon(Folder01Icon);
 export const FolderKanban = animatedIcon(SquareKanbanGlyph);
 export const FolderOpen = animatedIcon(FolderOpenGlyph);
+export const GripVertical = staticIcon(DragDropVerticalIcon);
 export const Globe2 = animatedIcon(Globe02Glyph);
 export const Image = staticIcon(Image01Icon);
 export const Info = animatedIcon(InfoGlyph);

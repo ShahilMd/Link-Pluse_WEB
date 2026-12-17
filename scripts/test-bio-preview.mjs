@@ -7,9 +7,18 @@ import { renderBioContent } from "../auth-service/bio-presentation.mjs";
 const vite = await createServer({ server: { middlewareMode: true, ws: false, watch: null }, appType: "custom" });
 try {
   const { BIO_THEMES } = await vite.ssrLoadModule("/src/components/dashboard/bio-themes.ts");
-  const { emptyBioDraft, newBioBlock } = await vite.ssrLoadModule("/src/components/dashboard/bio-model.ts");
+  const { emptyBioDraft, newBioBlock, socialUrl } = await vite.ssrLoadModule("/src/components/dashboard/bio-model.ts");
   const { resolvePreviewTheme, buildBioPreview, renderBioPreviewContent, BIO_PREVIEW_DOCUMENT } = await vite.ssrLoadModule("/src/components/dashboard/bio-preview-model.ts");
   const { BioPagePreview } = await vite.ssrLoadModule("/src/components/dashboard/BioPagePreview.tsx");
+
+  assert.equal(socialUrl("instagram", " @creator "), "https://www.instagram.com/creator");
+  assert.equal(socialUrl("youtube", "creator"), "https://www.youtube.com/@creator");
+  assert.equal(socialUrl("telegram", "https://t.me/creator"), "https://t.me/creator");
+  assert.equal(socialUrl("whatsapp", "+1 (555) 123-4567"), "https://wa.me/15551234567");
+  assert.equal(socialUrl("email", "creator@example.com"), "mailto:creator@example.com");
+  assert.equal(socialUrl("spotify", "@creator"), null);
+  assert.equal(socialUrl("instagram", "../creator"), null);
+  assert.equal(socialUrl("instagram", "javascript:alert(1)"), null);
 
   for (const preset of BIO_THEMES) {
     const theme = resolvePreviewTheme(preset);
@@ -78,8 +87,13 @@ try {
   assert.match(published, /data-bio-block="2"/);
   assert.match(published, /data-embed="https:\/\/www.youtube-nocookie.com/);
   assert.match(preview, /bio-media-placeholder/);
+  assert.match(preview, /data-thumbnail-id="1"/);
+  assert.doesNotMatch(renderBioContent(page), /data-thumbnail-id/);
   assert.doesNotMatch(preview, /<a\s|href=|data-bio-block|data-bio-username|data-embed|<script|<iframe|https?:\/\//);
   assert.doesNotMatch(renderBioPreviewContent(buildBioPreview(draft, BIO_THEMES[0], links, "pro")), /Made with LinkPulse/);
+  const customized = buildBioPreview({ ...draft, themeOverrides: { font: "sora", show_badge: true } }, BIO_THEMES[0], links, "pro");
+  assert.equal(customized.theme.font, "sora");
+  assert.equal(customized.show_badge, true);
   assert.match(BIO_PREVIEW_DOCUMENT, /default-src 'none'/);
   assert.match(BIO_PREVIEW_DOCUMENT, /href="\/bio-public.css"/);
   assert.doesNotMatch(BIO_PREVIEW_DOCUMENT, /<script/);

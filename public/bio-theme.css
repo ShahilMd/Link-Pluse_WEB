@@ -1,0 +1,44 @@
+@font-face{font-family:Geist;src:url('/fonts/geist/latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:Manrope;src:url('/fonts/manrope/latin.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'DM Sans';src:url('/fonts/dmsans/latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Fraunces';src:url('/fonts/fraunces/latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Inter';src:url('/fonts/inter/latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url('/fonts/plusjakartasans/latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Sora';src:url('/fonts/sora/latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('/fonts/spacegrotesk/latin.woff2') format('woff2');font-weight:400 700;font-display:swap}
+:is(.bio-page,.bio-theme-tile)[data-font=inter]{font-family:Inter,Geist,system-ui,sans-serif}
+:is(.bio-page,.bio-theme-tile)[data-font=space-grotesk]{font-family:"Space Grotesk",Manrope,system-ui,sans-serif}
+:is(.bio-page,.bio-theme-tile)[data-font=dm-sans]{font-family:"DM Sans",Manrope,system-ui,sans-serif}
+:is(.bio-page,.bio-theme-tile)[data-font=plus-jakarta-sans]{font-family:"Plus Jakarta Sans",Manrope,system-ui,sans-serif}
+:is(.bio-page,.bio-theme-tile)[data-font=sora]{font-family:Sora,Manrope,system-ui,sans-serif}
+:is(.bio-page,.bio-theme-tile)[data-font=fraunces]{font-family:Fraunces,Georgia,serif}
+/* The same texture layer is used on theme swatches and public bio pages. */
+:is(.bio-page, .bio-theme-tile, .bio-phone-screen)[data-pattern]:not([data-pattern="none"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:is(.bio-page, .bio-theme-tile, .bio-phone-screen)[data-pattern="grid"]::before {
+  background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: .09;
+}
+:is(.bio-page, .bio-theme-tile, .bio-phone-screen)[data-pattern="contour"]::before {
+  background-image: repeating-radial-gradient(ellipse at 8% 95%, transparent 0 13px, var(--lp-accent) 14px 15px, transparent 16px 23px);
+  opacity: .24;
+}
+:is(.bio-page, .bio-theme-tile, .bio-phone-screen)[data-pattern="halo"]::before {
+  background-image: radial-gradient(ellipse at 74% 28%, var(--lp-accent), transparent 58%), radial-gradient(ellipse at 8% 84%, var(--lp-accent), transparent 46%);
+  opacity: .25;
+}
+:is(.bio-page, .bio-theme-tile, .bio-phone-screen)[data-pattern="stripes"]::before {
+  background-image: repeating-linear-gradient(128deg, transparent 0 8px, var(--lp-accent) 9px 10px, transparent 11px 15px);
+  opacity: .23;
+}
+:is(.bio-page, .bio-theme-tile, .bio-phone-screen)[data-pattern="dots"]::before {
+  background-image: radial-gradient(circle, var(--lp-accent) 1px, transparent 1.5px);
+  background-size: 12px 12px;
+  opacity: .32;
+}

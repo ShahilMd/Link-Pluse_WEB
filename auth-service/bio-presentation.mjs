@@ -20,6 +20,9 @@ const socialNames = {
   whatsapp: "WhatsApp",
   email: "Email",
   website: "Website",
+  threads: "Threads",
+  snapchat: "Snapchat",
+  whatsapp_channel: "WhatsApp Channel",
 };
 const socialGlyphs = {
   instagram:
@@ -43,7 +46,7 @@ export const isSocialPlatform = (platform) => Object.hasOwn(socialNames, platfor
 function socialIcon(platform) {
   return (
     '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    socialGlyphs[platform] +
+    (socialGlyphs[platform] ?? (platform === "whatsapp_channel" ? socialGlyphs.whatsapp : socialGlyphs.website)) +
     "</svg>"
   );
 }
@@ -120,7 +123,7 @@ export function parsePresentationTheme(theme) {
     !["0px", "8px", "12px", "999px"].includes(vars["--lp-radius"]) ||
     !fonts.has(theme.font) ||
     !styles.has(theme.button.style) ||
-    !["none", "grid"].includes(theme.background.pattern)
+    !["none", "grid", "contour", "halo", "stripes", "dots"].includes(theme.background.pattern)
   ) {
     throw new Error("Invalid bio theme");
   }
@@ -220,6 +223,12 @@ function socials(page, id, preview) {
     : "";
 }
 
+function previewMediaUrl(value) {
+  const url = safePublicUrl(value);
+  const id = url && /^\/api\/v1\/public\/bio-media\/([0-9a-f]{32})$/.exec(new URL(url).pathname)?.[1];
+  return id ? "/api/public/bio-media/" + id : null;
+}
+
 function renderBlock(block, page, preview) {
   const p = block.payload,
     id = block.id,
@@ -230,22 +239,42 @@ function renderBlock(block, page, preview) {
       if (!href && !preview) {
         return "";
       }
-      const thumbnail = safePublicUrl(p.thumbnail);
-      const icon = thumbnail
-        ? preview
-          ? mediaPlaceholder("Thumbnail", "bio-thumbnail")
-          : image(thumbnail, "", "bio-thumbnail")
-        : '<span class="bio-link-symbol" aria-hidden="true">↗</span>';
+      const thumbnail = preview ? previewMediaUrl(p.thumbnail) : safePublicUrl(p.thumbnail);
+      const icon = thumbnail ? image(thumbnail, "", "bio-thumbnail") :
+        preview && p.thumbnail ? mediaPlaceholder("▧", "bio-thumbnail") : "";
       return action(
         href,
-        icon +
+        '<span class="bio-link-thumbnail" aria-hidden="true"' +
+          (preview ? ' data-thumbnail-id="' + esc(id) + '"' : "") +
+          ">" + icon + "</span>" +
           '<span class="bio-link-title">' +
           esc(txt(block.title, 120) || (preview ? "Your link title" : "Open link")) +
-          '</span><span aria-hidden="true">↗</span>',
+          '</span><span class="bio-link-arrow" aria-hidden="true">↗</span>',
         id,
         preview,
         "bio-button" + (p.style === "featured" ? " bio-featured" : ""),
       );
+    }
+    case "collection":
+    case "product":
+    case "form": {
+      const title = esc(txt(block.title, 120) || "Untitled block");
+      const description = p.description ? '<p class="bio-text">' + esc(txt(p.description, 240)) + "</p>" : "";
+      let content = "";
+      if (block.type === "collection") {
+        content = (Array.isArray(p.links) ? p.links.slice(0, 20) : []).map((link) => {
+          const destination = safePublicUrl(link?.url);
+          return destination || preview
+            ? action(destination, '<span class="bio-link-title">' + esc(txt(link?.title, 120) || "Link") + "</span>", id, preview, "bio-button bio-extra-link")
+            : "";
+        }).join("");
+      } else if (block.type === "product" && (href || preview)) {
+        content = action(href, '<span class="bio-link-title">View product</span>', id, preview, "bio-button bio-extra-link");
+      } else if (block.type === "form") {
+        content = preview ? '<p class="bio-text">Email signup form</p>' :
+          '<form class="bio-signup" data-bio-form="' + esc(id) + '"><label>Email address<input type="email" name="email" required maxlength="254" autocomplete="email"></label><button type="submit">Subscribe</button><p role="status"></p></form>';
+      }
+      return '<section class="bio-extra-block"><h2 class="bio-heading">' + title + "</h2>" + description + content + "</section>";
     }
     case "header":
       return (
@@ -264,9 +293,10 @@ function renderBlock(block, page, preview) {
       if (!src && !preview) {
         return "";
       }
-      const content = preview
+      const previewSrc = preview && previewMediaUrl(p.image_url);
+      const content = preview && !previewSrc
         ? mediaPlaceholder(txt(p.alt), "bio-image")
-        : image(src, txt(p.alt), "bio-image");
+        : image(previewSrc || src, txt(p.alt), "bio-image");
       const destination = safePublicUrl(p.link_url);
       return destination ? action(destination, content, id, preview, "bio-image-link") : content;
     }
@@ -314,7 +344,12 @@ export function renderBioContent(page, { preview = false } = {}) {
   const name =
     txt(page.display_name, 60) || (preview && !page.username ? "Your name" : "@" + page.username);
   const bio = txt(page.bio, 160),
-    avatar = safePublicUrl(page.avatar_url);
+    avatar = preview ? previewMediaUrl(page.avatar_url) : safePublicUrl(page.avatar_url);
+  const header = page.header;
+  const layout = !preview && ["classic", "hero", "banner", "cutout", "shape"].includes(header?.layout) ? header.layout : "";
+  const banner = (preview ? header?.layout : layout) === "banner" && (preview ? previewMediaUrl(header?.banner_url) : safePublicUrl(header?.banner_url));
+  const font = ["geist", "manrope", "serif", "mono"].includes(header?.name_font) && header.name_font;
+  const color = /^#[0-9a-f]{6}$/i.test(header?.name_color ?? "") ? header.name_color : "";
   const style = Object.entries(theme.css_variables)
     .map(([key, value]) => key + ":" + value)
     .join(";");
@@ -341,11 +376,15 @@ export function renderBioContent(page, { preview = false } = {}) {
     esc(theme.background.pattern) +
     '" style="' +
     esc(style) +
-    '"><div class="bio-content"><header class="bio-profile"><div class="bio-avatar"><span aria-hidden="true">' +
+    '"><div class="bio-content"><header class="bio-profile"' +
+    (layout ? ' data-photo-layout="' + esc(layout) + '"' : "") + ">" +
+    (banner ? image(banner, "", "bio-preview-banner", true) : "") +
+    '<div class="bio-avatar"><span aria-hidden="true">' +
     esc(name.replace(/^@/, "").slice(0, 1).toUpperCase()) +
     "</span>" +
-    (avatar && !preview ? image(avatar, "", "bio-avatar-image", true) : "") +
-    "</div><h1>" +
+    (avatar ? image(avatar, "", "bio-avatar-image", true) : "") +
+    "</div><h1" + (font && !preview ? ' data-name-font="' + esc(font) + '"' : "") +
+    (color && !preview ? ' style="color:' + esc(color) + '"' : "") + ">" +
     esc(name) +
     '</h1><p class="bio-handle">@' +
     esc(page.username || (preview ? "username" : "")) +

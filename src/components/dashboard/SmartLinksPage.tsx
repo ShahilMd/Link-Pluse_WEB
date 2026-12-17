@@ -324,7 +324,7 @@ export function SmartLinksPage({
             Create, organize, and manage the links that connect your audience.
           </p>
           <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            QR codes and custom domains <Badge variant="secondary">Coming soon</Badge>
+            Custom domains <Badge variant="secondary">Coming soon</Badge>
           </p>
         </div>
         <Button

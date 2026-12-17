@@ -131,6 +131,7 @@ export function linkPayload(fields: LinkDraftFields) {
   return {
     original_url: fields.original_url,
     title: fields.title || null,
+    ...(fields.campaign_id !== undefined ? { campaign_id: fields.campaign_id } : {}),
     deep_link_enabled: fields.deep_link_enabled,
     og_title: fields.og_title || null,
     og_description: fields.og_description || null,

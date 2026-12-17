@@ -1,3 +1,5 @@
+import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
+import type { BioNameStyle } from "./bio-name-style";
 import { parseDraftUrl } from "./overview-model";
 import { canUseBioTheme, getBioTheme } from "./bio-themes";
 import type { BioTheme, BioThemeId } from "./bio-themes";
@@ -11,6 +13,9 @@ export const BIO_BLOCK_TYPES = [
   "video_embed",
   "social_icons",
   "divider",
+  "collection",
+  "product",
+  "form",
 ] as const;
 export type BioBlockType = (typeof BIO_BLOCK_TYPES)[number];
 export const SOCIAL_PLATFORMS = [
@@ -24,6 +29,9 @@ export const SOCIAL_PLATFORMS = [
   "whatsapp",
   "email",
   "website",
+  "threads",
+  "snapchat",
+  "whatsapp_channel",
 ] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 export const VIDEO_PROVIDERS = ["youtube", "instagram", "tiktok"] as const;
@@ -46,17 +54,25 @@ type ImageBlock = BlockBase & { type: "image"; image_url: string; alt: string; l
 type VideoBlock = BlockBase & { type: "video_embed"; provider: VideoProvider; video_url: string };
 type StaticBlock = BlockBase & { type: "social_icons" | "divider" };
 
+type DetailBlock = BlockBase & { title: string; description: string } & (
+  { type: "collection"; links: { title: string; url: string }[] } |
+  { type: "product"; url: string } |
+  { type: "form" }
+);
+
 export type BioBlock =
-  LinkBlock | SmartLinkBlock | TextBlock | ImageBlock | VideoBlock | StaticBlock;
+  LinkBlock | SmartLinkBlock | TextBlock | ImageBlock | VideoBlock | StaticBlock | DetailBlock;
 export type BioSocial = { id: string; platform: SocialPlatform; url: string };
 export type BioDraft = {
   username: string;
   display_name: string;
   bio: string;
   avatar_url: string;
+  header?: { layout: BioHeaderLayout; banner_url?: string | null; name_font: BioNameStyle["font"]; name_color?: string | null };
   seo_title: string;
   seo_description: string;
   preset: BioThemeId;
+  themeOverrides?: Record<string, unknown>;
   socials: BioSocial[];
   blocks: BioBlock[];
 };
@@ -88,6 +104,12 @@ export function newBioBlock(type: BioBlockType, id: string): BioBlock {
       return { ...base, type, image_url: "", alt: "", link_url: "" };
     case "video_embed":
       return { ...base, type, provider: "youtube", video_url: "" };
+    case "collection":
+      return { ...base, type, title: "", description: "", links: [{ title: "", url: "" }] };
+    case "product":
+      return { ...base, type, title: "", description: "", url: "" };
+    case "form":
+      return { ...base, type, title: "", description: "" };
     case "social_icons":
     case "divider":
       return { ...base, type };
@@ -122,6 +144,7 @@ export function bioBlockLabel(block: BioBlock) {
   if (block.type === "video_embed") {
     return block.provider.charAt(0).toUpperCase() + block.provider.slice(1) + " video";
   }
+  if ("description" in block) return block.title.trim() || block.type;
   return block.type === "social_icons" ? "Social icons" : "Divider";
 }
 
@@ -165,6 +188,17 @@ const RESERVED_USERNAMES = new Set([
 const validText = (value: string, max: number, required = false) =>
   (!required || !!value.trim()) && value.trim().length <= max;
 const optionalUrl = (value: string) => !value.trim() || !!parseDraftUrl(value);
+export const socialUsernameBases: Partial<Record<SocialPlatform, string>> = {
+  instagram: "https://www.instagram.com/",
+  youtube: "https://www.youtube.com/@",
+  tiktok: "https://www.tiktok.com/@",
+  x: "https://x.com/",
+  facebook: "https://www.facebook.com/",
+  telegram: "https://t.me/",
+  threads: "https://www.threads.com/@",
+  snapchat: "https://www.snapchat.com/add/",
+};
+
 export function socialUrl(platform: SocialPlatform, value: string) {
   const trimmed = value.trim();
   if (trimmed.length > 2048) {
@@ -174,7 +208,19 @@ export function socialUrl(platform: SocialPlatform, value: string) {
     const address = trimmed.replace(/^mailto:/i, "");
     return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address) ? `mailto:${address}` : null;
   }
-  return parseDraftUrl(trimmed);
+  const link = parseDraftUrl(trimmed);
+  if (link) {
+    return link;
+  }
+  if (platform === "whatsapp") {
+    const number = trimmed.replace(/[ ().-]/g, "");
+    return /^\+?[1-9]\d{6,14}$/.test(number) ? `https://wa.me/${number.replace(/^\+/, "")}` : null;
+  }
+  const base = socialUsernameBases[platform];
+  const username = trimmed.replace(/^@/, "");
+  return base && /^[a-z0-9_][a-z0-9_.-]{0,99}$/i.test(username)
+    ? base + username
+    : null;
 }
 function isCompleteBlock(block: BioBlock): boolean {
   switch (block.type) {
@@ -198,6 +244,14 @@ function isCompleteBlock(block: BioBlock): boolean {
       );
     case "video_embed":
       return !!parseDraftUrl(block.video_url);
+    case "collection":
+      return validText(block.title, 120, true) && validText(block.description, 240) &&
+        block.links.length > 0 && block.links.length <= 20 &&
+        block.links.every((link) => validText(link.title, 120, true) && !!parseDraftUrl(link.url));
+    case "product":
+      return validText(block.title, 120, true) && validText(block.description, 240) && !!parseDraftUrl(block.url);
+    case "form":
+      return validText(block.title, 120, true) && validText(block.description, 240);
     case "social_icons":
     case "divider":
       return true;

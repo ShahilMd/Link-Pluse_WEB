@@ -157,6 +157,20 @@ try {
     ["PUT /bio/document"],
   );
   assert.deepEqual(saved.overrides, { accent: "#ABCDEF" });
+  const themeOverrides = {
+    background: { type: "gradient", from: "#152345", to: "#334455" },
+    button: { style: "outline", radius: "full" },
+    colors: { text: "#FFFFFF" },
+    font: "sora",
+    show_badge: true,
+  };
+  const header = { layout: "banner", name_font: "geist", name_color: "#112233", banner_url: "https://example.com/banner.png" };
+  const customized = await api.saveBioDraft({ ...saved.draft, themeOverrides, header }, saved, false, signal);
+  assert.deepEqual(writes.at(-1)[2].profile.header, header);
+  assert.deepEqual(customized.draft.header, header);
+  assert.deepEqual(writes.at(-1)[2].profile.theme, { preset: "midnight", overrides: themeOverrides });
+  assert.deepEqual(customized.draft.themeOverrides, themeOverrides);
+  saved = customized;
 
   profile.version = String(++revision);
   await assert.rejects(api.saveBioDraft(edited, saved, false, signal), api.BioWriteConflict);
@@ -195,6 +209,9 @@ try {
     },
     model.newBioBlock("social_icons", "7"),
     model.newBioBlock("divider", "8"),
+    { ...model.newBioBlock("collection", "9"), title: "Collection", links: [{ title: "Link", url: "https://example.com" }] },
+    { ...model.newBioBlock("product", "10"), title: "Product", url: "https://example.com" },
+    { ...model.newBioBlock("form", "11"), title: "Form", description: "Subscribe" },
   ];
   for (const block of variants) {
     const body = api.blockPayload(block);

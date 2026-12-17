@@ -89,7 +89,7 @@ export function buildBioPreview(
   theme: BioTheme,
   links: ReadonlyMap<number, LinkOut>,
   plan?: string,
-  overrides?: Record<string, unknown>,
+  overrides = draft.themeOverrides,
 ): BioPresentation {
   const blocks: PresentationBlock[] = [];
   for (const block of draft.blocks) {
@@ -99,7 +99,7 @@ export function buildBioPreview(
     const payload = blockPayload(block).payload;
     let title: string | null = null;
     let href: string | null = null;
-    if (block.type === "link") {
+    if (block.type === "link" || block.type === "product") {
       title = block.title;
       href = block.url;
     } else if (block.type === "smart_link_ref") {
@@ -112,6 +112,7 @@ export function buildBioPreview(
         : block.title || (block.short_link_id !== null ? `Smart link #${block.short_link_id}` : "");
       href = link?.short_url ?? null;
     }
+    if (block.type === "collection" || block.type === "form") title = block.title;
     blocks.push({ id: block.id, type: block.type, title, href, payload });
   }
   return {
@@ -119,10 +120,11 @@ export function buildBioPreview(
     display_name: draft.display_name.trim(),
     bio: draft.bio,
     avatar_url: draft.avatar_url,
+    header: draft.header,
     social_icons: draft.socials.map(({ platform, url }) => ({ platform, url })),
     theme: resolvePreviewTheme(theme, overrides),
     blocks,
-    show_badge: plan !== "creator" && plan !== "pro",
+    show_badge: (plan !== "creator" && plan !== "pro") || overrides?.show_badge === true,
   };
 }
 
@@ -133,8 +135,5 @@ export const renderBioPreviewContent = (page: BioPresentation) =>
 // frames, network connections, forms or third-party resources.
 export const BIO_PREVIEW_DOCUMENT =
   '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; img-src \'self\' blob:; base-uri \'none\'; form-action \'none\'"><link rel="stylesheet" href="/bio-public.css">' +
-  '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' +
-  '.bio-preview-sample{display:grid;gap:6px;padding:12px;border:1px dashed currentColor;border-radius:12px;font-size:.8rem;overflow-wrap:anywhere}' +
-  '.bio-preview-sample small{opacity:.78}.bio-preview-sample p{margin:0}' +
-  '.bio-preview-sample-action{padding:6px 8px;border-radius:6px;background:var(--lp-btn-bg);color:var(--lp-btn-text)}</style>' +
+  '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style>' +
   '<title>Bio page preview</title></head><body data-bio-preview-root></body></html>';

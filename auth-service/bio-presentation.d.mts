@@ -21,6 +21,7 @@ export type BioPresentation = {
   display_name: string | null;
   bio: string | null;
   avatar_url: string | null;
+  header?: { layout?: string; banner_url?: string | null; name_font?: string; name_color?: string | null } | null;
   social_icons: { platform: string; url: string }[];
   theme: PresentationTheme;
   blocks: PresentationBlock[];

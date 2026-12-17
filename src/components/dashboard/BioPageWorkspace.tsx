@@ -70,7 +70,6 @@ export function BioPageWorkspace({ plan, verified }: { plan?: string; verified: 
       }
       setProfile(result);
       setDraft(result.draft);
-      setResetVersion((v) => v + 1);
       toast.success(publish ? "Bio page published" : "Bio page saved");
     } catch (cause) {
       if (signal.aborted) {
@@ -175,7 +174,6 @@ export function BioPageWorkspace({ plan, verified }: { plan?: string; verified: 
         blocked={busy || !verified || uncertain || !!error}
         status={profile?.status}
         claimed={!!profile}
-        overrides={profile?.overrides}
       />
     </div>
   );
