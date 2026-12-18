@@ -38,9 +38,10 @@ async function request<T>(
   parse: (value: unknown) => T,
   init: RequestInit,
   authenticated: boolean,
+  binary = false,
 ): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body !== null && init.body !== undefined) {
+  if (init.body !== null && init.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
   const timeout = AbortSignal.timeout(15000);
@@ -52,6 +53,7 @@ async function request<T>(
     redirect: "error",
     signal: init.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
   });
+  if (binary && response.ok) return parse(await response.blob());
   const data: unknown =
     response.status === 204 ? undefined : await response.json().catch(() => null);
   if (!response.ok) {
@@ -81,4 +83,17 @@ export function publicResource<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   return request(`/api/public${path}`, parse, { signal }, false);
+}
+
+
+export async function downloadResource(path: string, filename: string) {
+  const blob = await request(`/api/resource${path}`, (value) => value as Blob, {}, true, true);
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

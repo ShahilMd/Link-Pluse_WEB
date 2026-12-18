@@ -17,6 +17,11 @@ test("resource allowlist matches only documented method and raw path combination
     ["GET", "bio/themes"],
     ["POST", "bio/blocks/reorder"],
     ["GET", "analytics/overview"],
+    ["GET", "campaigns/1/report.csv"],
+    ["GET", "bio/analytics.csv"],
+    ["GET", "bio/forms/1/submissions"],
+    ["PUT", "preferences"],
+    ["POST", "bio/media"],
   ]) {
     assert.ok(matchResource(method, "/api/resource/" + path), path);
   }
@@ -30,7 +35,8 @@ test("resource allowlist matches only documented method and raw path combination
     ["GET", "links/1/"],
     ["GET", "links/1/activate"],
     ["GET", "bio/document"],
-    ["GET", "campaigns/1/report.csv"],
+    ["POST", "campaigns/1/report.csv"],
+    ["GET", "analytics/linksXcsv"],
   ]) {
     assert.equal(matchResource(method, "/api/resource/" + path), null, path);
   }
@@ -235,4 +241,71 @@ test("public theme catalogue needs no session and forwards no identity headers",
     throw new Error("Upstream unavailable");
   };
   assert.equal((await call("/api/public/themes")).status, 503);
+});
+
+test("creator bridge proxies uploads, downloads and anonymous submissions with scoped credentials", async (t) => {
+  const calls = [];
+  const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  const upstream = createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    calls.push({ url: req.url, headers: req.headers, body: Buffer.concat(chunks) });
+    if (req.url.endsWith(".png") || req.url.includes("/public/bio-media/")) {
+      res.writeHead(200, { "content-type": "image/png", "content-disposition": 'attachment; filename="bio-qr.png"' });
+      return res.end(png);
+    }
+    if (req.url.endsWith(".csv")) {
+      res.writeHead(200, { "content-type": "text/csv", "content-disposition": 'attachment; filename="campaign-1.csv"' });
+      return res.end("date,clicks\n");
+    }
+    if (req.url.endsWith("/submissions")) {
+      res.writeHead(204);
+      return res.end();
+    }
+    res.writeHead(201, { "content-type": "application/json" });
+    return res.end('{"url":"https://links.example/api/v1/public/bio-media/example"}');
+  });
+  const apiBaseURL = await listen(upstream);
+  t.after(() => upstream.close());
+  const origin = "http://localhost:5173";
+  const identity = createIdentityServer({
+    handler: async () => new Response(null, { status: 404 }),
+    api: {
+      getSession: async ({ headers }) => headers.get("cookie") === "session=valid" ? { user: { id: "test" } } : null,
+      getToken: async () => ({ token: "server-token" }),
+    },
+  }, { baseURL: "http://localhost:3000", frontendOrigin: origin, apiBaseURL });
+  const base = await listen(identity);
+  t.after(() => identity.close());
+  const cookie = "session=valid";
+  const upload = await fetch(base + "/api/resource/bio/media", {
+    method: "POST", headers: { cookie, origin, "content-type": "image/png" }, body: png,
+  });
+  assert.equal(upload.status, 201);
+  assert.equal(calls[0].headers.authorization, "Bearer server-token");
+  assert.equal(calls[0].headers["content-type"], "image/png");
+  assert.deepEqual(calls[0].body, png);
+
+  const csv = await fetch(base + "/api/resource/campaigns/1/report.csv", { headers: { cookie } });
+  assert.equal(csv.headers.get("content-disposition"), 'attachment; filename="campaign-1.csv"');
+  assert.equal(await csv.text(), "date,clicks\n");
+  const image = await fetch(base + "/api/resource/bio/qr.png", { headers: { cookie } });
+  assert.equal(image.headers.get("content-disposition"), 'attachment; filename="bio-qr.png"');
+  assert.deepEqual(Buffer.from(await image.arrayBuffer()), png);
+
+  const body = JSON.stringify({ email: "visitor@example.com" });
+  const submission = await fetch(base + "/api/public/bio/creator/forms/12/submissions", {
+    method: "POST", headers: { origin, cookie, "content-type": "application/json" }, body,
+  });
+  assert.equal(submission.status, 204);
+  assert.equal(calls[3].url, "/api/v1/public/bio/creator/forms/12/submissions");
+  assert.equal(calls[3].headers.authorization, undefined);
+  assert.equal(calls[3].headers.cookie, undefined);
+  assert.equal(calls[3].body.toString(), body);
+  const mediaId = "0123456789abcdef0123456789abcdef";
+  const hosted = await fetch(base + "/api/public/bio-media/" + mediaId, { headers: { cookie } });
+  assert.deepEqual(Buffer.from(await hosted.arrayBuffer()), png);
+  assert.equal(hosted.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(calls[4].headers.cookie, undefined);
+
 });

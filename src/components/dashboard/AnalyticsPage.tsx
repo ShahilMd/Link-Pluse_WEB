@@ -1,3 +1,5 @@
+import { downloadResource } from "@/lib/resource-client";
+import { reportPath } from "@/lib/analytics-client";
 import { useCallback, useMemo, useState } from "react";
 import {
   ArrowDownToLine,
@@ -110,9 +112,15 @@ export function AnalyticsPage({
     }
   }
   function exportCsv() {
-    if (!preview || !example) {
+    if (!preview) {
+      const [path, queryString] = reportPath(filters).split("?");
+      const params = new URLSearchParams(queryString);
+      params.delete("limit");
+      params.delete("after_id");
+      void downloadResource(`${path}.csv?${params}`, `linkpulse-${scope}-${range}d.csv`).catch((error: Error) => toast.error("Could not download report", error.message));
       return;
     }
+    if (!example) return;
     const url = URL.createObjectURL(
       new Blob([exampleAnalyticsCsv(filters, example)], { type: "text/csv;charset=utf-8;" }),
     );
@@ -153,12 +161,11 @@ export function AnalyticsPage({
           )}
           <Button
             variant="outline"
-            disabled={!preview}
-            title={!preview ? "Live CSV export — Coming soon" : undefined}
+            disabled={!preview && !live}
             onClick={exportCsv}
           >
             <ArrowDownToLine />
-            {preview ? "Export example CSV" : "CSV export · Coming soon"}
+            {preview ? "Export example CSV" : "Export CSV"}
           </Button>
         </div>
       </div>

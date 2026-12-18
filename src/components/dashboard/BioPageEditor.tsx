@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { downloadResource } from "@/lib/resource-client";
+import { useEffect, useRef, useState } from "react";
 import {
   CircleUserRound,
   Copy,
   ExternalLink,
   Globe2,
   LayoutList,
-  Link2,
   Palette,
   Save,
   Smartphone,
@@ -14,10 +14,10 @@ import {
 import type { UIIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { BrandSpinner } from "@/components/ui/brand-loader";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { uploadBioImage } from "@/lib/bio-client";
 import { BioPagePreview } from "./BioPagePreview";
 import { BioProfileEditor } from "./BioProfileEditor";
 import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
@@ -32,7 +32,6 @@ import type { BioTheme } from "./bio-themes";
 import { validateBioDraft } from "./bio-model";
 import type { BioDraft } from "./bio-model";
 import type { BioDraftEditorProps } from "./bio-editor-types";
-import type { PreviewBlock } from "./bio-preview-blocks";
 
 type Props = BioDraftEditorProps & {
   saved: BioDraft;
@@ -43,13 +42,12 @@ type Props = BioDraftEditorProps & {
   blocked: boolean;
   status?: "draft" | "published";
   claimed: boolean;
-  overrides?: Record<string, unknown>;
   onUnpublish: () => Promise<void>;
 };
 type Tab = "profile" | "content" | "appearance" | "enhance";
 const tabs: { id: Tab; title: string; icon: UIIcon }[] = [
-  { id: "content", title: "Content", icon: LayoutList },
-  { id: "profile", title: "Header", icon: CircleUserRound },
+  { id: "content", title: "Links & blocks", icon: LayoutList },
+  { id: "profile", title: "Profile", icon: CircleUserRound },
   { id: "appearance", title: "Design", icon: Palette },
   { id: "enhance", title: "Enhance", icon: Sparkles },
 ];
@@ -65,16 +63,72 @@ export function BioPageEditor({
   blocked,
   status,
   claimed,
-  overrides,
   onUnpublish,
 }: Props) {
   const [tab, setTab] = useState<Tab>(claimed ? "content" : "profile");
   const [selected, setSelected] = useState<string | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string>();
-  const [headerLayout, setHeaderLayout] = useState<BioHeaderLayout>("classic");
-  const [nameStyle, setNameStyle] = useState<BioNameStyle>({ font: "theme" });
-  const [previewBlocks, setPreviewBlocks] = useState<PreviewBlock[]>([]);
-  const [mobilePreview, setMobilePreview] = useState(false);
+  const [bannerPreview, setBannerPreview] = useState<string>();
+  const headerLayout = draft.header?.layout ?? "classic";
+  const nameStyle: BioNameStyle = { font: draft.header?.name_font ?? "theme", color: draft.header?.name_color ?? undefined };
+  const [uploading, setUploading] = useState(false);
+  const uploadLock = useRef(false);
+  function updateHeader(patch: Partial<NonNullable<BioDraft["header"]>>) {
+    onChange((current) => ({
+      ...current, header: { layout: "classic", name_font: "theme", ...current.header, ...patch },
+    }));
+  }
+  async function upload(file: File, apply: (url: string) => void) {
+    if (uploadLock.current) return;
+    uploadLock.current = true;
+    setUploading(true);
+    try {
+      apply(await uploadBioImage(file));
+    } catch (error) {
+      toast.error("Could not upload image", error instanceof Error ? error.message : "Try again.");
+    } finally {
+      uploadLock.current = false;
+      setUploading(false);
+    }
+  }
+  const [thumbnails, setThumbnails] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const thumbnailUrls = useRef(new Map<string, string>());
+  useEffect(() => {
+    const urls = thumbnailUrls.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
+  function setThumbnail(id: string, file?: File) {
+    if (file) {
+      void upload(file, (url) => {
+        updateThumbnailPreview(id, file);
+        onChange((current) => ({
+          ...current, blocks: current.blocks.map((block) => block.id === id && block.type === "link" ? { ...block, thumbnail: url } : block),
+        }));
+      });
+    } else {
+      updateThumbnailPreview(id);
+      onChange((current) => ({
+        ...current, blocks: current.blocks.map((block) => block.id === id && block.type === "link" ? { ...block, thumbnail: "" } : block),
+      }));
+    }
+  }
+  function updateThumbnailPreview(id: string, file?: File) {
+    const urls = thumbnailUrls.current;
+    const previous = urls.get(id);
+    if (previous) {
+      URL.revokeObjectURL(previous);
+    }
+    if (file) {
+      urls.set(id, URL.createObjectURL(file));
+    } else {
+      urls.delete(id);
+    }
+    setThumbnails(new Map(urls));
+  }
+  const [previewFocused, setPreviewFocused] = useState(false);
   useEffect(() => {
     return () => {
       if (avatarPreview) {
@@ -82,9 +136,15 @@ export function BioPageEditor({
       }
     };
   }, [avatarPreview]);
+  useEffect(() => {
+    return () => {
+      if (bannerPreview) {
+        URL.revokeObjectURL(bannerPreview);
+      }
+    };
+  }, [bannerPreview]);
   const links = useBioLinkReferences(draft.blocks);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
-  const previewOverrides = draft.preset === saved.preset ? overrides : undefined;
   const publishedPath =
     status === "published" && saved.username ? "/@" + encodeURIComponent(saved.username) : null;
   async function copyPublicPage() {
@@ -99,13 +159,13 @@ export function BioPageEditor({
     }
   }
   function save(publish = false) {
-    if (blocked) {
+    if (blocked || uploadLock.current) {
       return;
     }
     const result = validateBioDraft(draft, plan, themes);
     if (!result.ok) {
       setTab(result.tab);
-      setMobilePreview(false);
+      setPreviewFocused(false);
       if (result.blockId) {
         setSelected(result.blockId);
       }
@@ -115,111 +175,77 @@ export function BioPageEditor({
     void onSave(result.draft, publish);
   }
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
-            Your bio page
-          </h1>
-          <Badge variant="secondary" className="mt-2">
-            {status === "published" ? "Published" : claimed ? "Saved draft" : "Unclaimed"}
-          </Badge>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {status === "published" ? (
-            <Button variant="outline" disabled={blocked} onClick={() => void onUnpublish()}>
-              <Globe2 /> Unpublish
-            </Button>
-          ) : (
-            <Button variant="outline" disabled={blocked} onClick={() => save(true)}>
-              <Globe2 /> Publish page
-            </Button>
-          )}
-          <Button size="lg" onClick={() => save()} disabled={blocked || (!dirty && claimed)}>
-            {busy ? (
-              <>
-                <BrandSpinner size="sm" /> Saving…
-              </>
-            ) : (
-              <>
-                <Save /> {status === "published" ? "Save changes" : "Save draft"}
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
-      <Card className="gap-0 border-[#dce5fa] bg-[#f5f8ff] py-0 shadow-none">
-        <CardContent className="flex flex-wrap items-center justify-between gap-2 px-4 py-3.5 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#dce5fa] bg-white text-primary">
-              <Link2 size={16} />
-            </span>
-            <div className="min-w-0">
-              <p className="break-all text-sm font-semibold">
-                {publishedPath || "/@" + (draft.username || "username")}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {status === "published"
-                  ? "Your published page is live. Unsaved edits stay in this editor."
-                  : claimed
-                    ? "Username reserved. Page is not published."
-                    : "Username is reserved when you save."}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary" className="bg-white">
-              {dirty ? "Unsaved changes" : claimed ? "Saved" : "Not claimed"}
-            </Badge>
+    <div className="bio-workspace min-w-0 space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="min-w-0 space-y-2">
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Bio page</h1>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <Badge variant="secondary">{publishedPath ? "Live" : "Draft"}</Badge>
+            <span className="break-all">{publishedPath || "/@" + (draft.username || "username")}</span>
             {publishedPath && (
               <>
-                <Button variant="outline" size="sm" onClick={() => void copyPublicPage()}>
-                  <Copy /> Copy link
+                <Button variant="ghost" size="icon-xs" aria-label="Copy public link" onClick={() => void copyPublicPage()}>
+                  <Copy />
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => void downloadResource("/bio/qr.png", "bio-qr.png").catch((error: Error) => toast.error("Could not download QR code", error.message))}>
+                  Download QR
                 </Button>
                 <a
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-3 py-2 text-xs font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary"
+                  className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary"
                   href={publishedPath}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <ExternalLink size={14} /> View page
+                  View page <ExternalLink size={13} />
                 </a>
               </>
             )}
           </div>
-        </CardContent>
-      </Card>
-      {overrides && Object.keys(overrides).length > 0 && (
-        <p className="text-xs text-muted-foreground">
-          Your custom theme overrides are retained and previewed until you choose another preset.
-        </p>
-      )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {dirty && <span role="status" className="text-xs text-muted-foreground">Unsaved changes</span>}
+          <Button
+            variant="outline"
+            aria-pressed={previewFocused}
+            aria-controls="bio-editor-preview"
+            onClick={() => setPreviewFocused((focused) => !focused)}
+          >
+            <Smartphone /> {previewFocused ? "Back to editing" : "Focus preview"}
+          </Button>
+          {status === "published" ? (
+            <Button variant="outline" disabled={blocked || uploading} onClick={() => void onUnpublish()}>
+              Unpublish
+            </Button>
+          ) : claimed && (
+            <Button variant="outline" disabled={blocked || uploading || !dirty} onClick={() => save()}>
+              Save draft
+            </Button>
+          )}
+          <Button
+            disabled={blocked || uploading || (status === "published" && !dirty)}
+            onClick={() => save(status !== "published")}
+          >
+            {busy ? <BrandSpinner size="sm" /> : status === "published" ? <Save /> : <Globe2 />}
+            {busy ? "Saving…" : status === "published" ? "Save changes" : "Publish page"}
+          </Button>
+          {!claimed && (
+            <Button variant="outline" disabled={blocked || uploading} onClick={() => save()}>Save draft</Button>
+          )}
+        </div>
+      </header>
+      {uploading && <p role="status" className="text-sm text-muted-foreground">Uploading image…</p>}
       {status === "published" && (
         <p className="text-xs text-muted-foreground">
           Saved changes update your published page together.
         </p>
       )}
-      <div className="flex justify-end xl:hidden">
-        <Button
-          variant="outline"
-          size="sm"
-          aria-controls="bio-editor-preview"
-          aria-expanded={mobilePreview}
-          onClick={() => setMobilePreview((visible) => !visible)}
-        >
-          <Smartphone /> {mobilePreview ? "Back to editing" : "Preview page"}
-        </Button>
-      </div>
-      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,0.72fr)]">
-        <fieldset
-          disabled={busy}
-          className={cn("m-0 min-w-0 border-0 p-0", mobilePreview && "hidden xl:block")}
-        >
-          <div className="grid min-w-0 items-start gap-3 md:grid-cols-[5rem_minmax(0,1fr)]">
+      <div className="bio-workspace-layout grid min-w-0 items-start gap-5" data-preview-focused={previewFocused}>
+        <fieldset disabled={busy || uploading} className="bio-workspace-editor m-0 min-w-0 border-0 p-0">
+          <div className="min-w-0 space-y-4">
             <div
               role="group"
               aria-label="Bio editor sections"
-              className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-background p-1 md:grid-cols-1 md:gap-2"
+              className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-background p-2 sm:flex sm:flex-wrap sm:gap-3 sm:p-2.5"
             >
               {tabs.map(({ id, title, icon: Icon }) => (
                 <Button
@@ -230,12 +256,12 @@ export function BioPageEditor({
                   aria-controls="bio-editor-section"
                   onClick={() => setTab(id)}
                   className={cn(
-                    "h-auto min-w-0 flex-col gap-1 rounded-lg px-1 py-2 text-[11px] md:py-2.5",
+                    "h-auto min-h-10 min-w-0 justify-start gap-2 rounded-lg px-3 py-2 text-left whitespace-normal has-[>svg]:px-3 sm:px-4 sm:has-[>svg]:px-4",
                     tab === id ? "bg-accent font-semibold text-primary" : "text-muted-foreground",
                   )}
                 >
-                  <Icon aria-hidden="true" className="size-5" />
-                  <span className="truncate">{title}</span>
+                  <Icon aria-hidden="true" className="size-4" />
+                  <span>{title}</span>
                 </Button>
               ))}
             </div>
@@ -244,26 +270,64 @@ export function BioPageEditor({
                 <BioProfileEditor
                   draft={draft}
                   onChange={onChange}
-                  avatarPreview={avatarPreview}
-                  onAvatarPreviewChange={setAvatarPreview}
+                  avatarPreview={avatarPreview ?? (draft.avatar_url || undefined)}
+                  onAvatarPreviewChange={(file) => {
+                    if (!file) {
+                      setAvatarPreview(undefined);
+                      onChange((current) => ({ ...current, avatar_url: "" }));
+                    } else {
+                      void upload(file, (url) => {
+                        setAvatarPreview(URL.createObjectURL(file));
+                        onChange((current) => ({ ...current, avatar_url: url }));
+                      });
+                    }
+                  }}
+                  bannerPreview={bannerPreview ?? (draft.header?.banner_url || undefined)}
+                  onBannerPreviewChange={(file) => {
+                    if (!file) {
+                      setBannerPreview(undefined);
+                      updateHeader({ banner_url: null });
+                    } else {
+                      void upload(file, (url) => {
+                        setBannerPreview(URL.createObjectURL(file));
+                        updateHeader({ banner_url: url });
+                      });
+                    }
+                  }}
                   headerLayout={headerLayout}
-                  onHeaderLayoutChange={setHeaderLayout}
+                  onHeaderLayoutChange={(layout: BioHeaderLayout) => updateHeader({ layout })}
                   nameStyle={nameStyle}
-                  onNameStyleChange={setNameStyle}
-                  themeNameColor={resolvePreviewTheme(getBioTheme(draft.preset, themes), previewOverrides).text}
+                  onNameStyleChange={(style) => updateHeader({ name_font: style.font, name_color: style.color ?? null })}
+                  themeNameColor={resolvePreviewTheme(getBioTheme(draft.preset, themes), draft.themeOverrides).text}
                 />
               )}
               {tab === "content" && (
-                <BioContentEditor
-                  draft={draft}
-                  links={links}
-                  onChange={onChange}
-                  selected={selected}
-                  onSelect={setSelected}
-                  previewBlocks={previewBlocks}
-                  onAddPreview={(block) => setPreviewBlocks((current) => [...current, block])}
-                  onRemovePreview={(id) => setPreviewBlocks((current) => current.filter((block) => block.id !== id))}
-                />
+                <div className="space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => setTab("profile")}
+                    className="flex w-full items-center gap-3 rounded-xl border border-border bg-background p-4 text-left hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-primary"
+                  >
+                    <CircleUserRound className="size-9 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{draft.display_name || "Your profile"}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{draft.bio || "Add a short bio and social links"}</span>
+                    </span>
+                    <span className="shrink-0 text-xs font-medium text-primary">Edit profile</span>
+                  </button>
+                  <BioContentEditor
+                    draft={draft}
+                    links={links}
+                    onChange={onChange}
+                    selected={selected}
+                    onSelect={setSelected}
+                    thumbnails={thumbnails}
+                    onThumbnailChange={setThumbnail}
+                    onImageUpload={(id, file) => void upload(file, (url) => onChange((current) => ({
+                      ...current, blocks: current.blocks.map((block) => block.id === id && block.type === "image" ? { ...block, image_url: url } : block),
+                    }))) }
+                  />
+                </div>
               )}
               {tab === "appearance" && (
                 <BioAppearanceEditor draft={draft} themes={themes} plan={plan} onChange={onChange} />
@@ -272,19 +336,19 @@ export function BioPageEditor({
             </div>
           </div>
         </fieldset>
-        <div id="bio-editor-preview" className={cn("min-w-0 xl:sticky xl:top-5", !mobilePreview && "hidden xl:block")}>
+        <aside id="bio-editor-preview" aria-label="Live bio preview" className="bio-workspace-preview min-w-0">
           <BioPagePreview
             draft={draft}
             avatarPreview={avatarPreview}
+            bannerPreview={bannerPreview}
+            thumbnails={thumbnails}
             headerLayout={headerLayout}
             nameStyle={nameStyle}
-            previewBlocks={previewBlocks}
             themes={themes}
             links={links}
             plan={plan}
-            overrides={previewOverrides}
           />
-        </div>
+        </aside>
       </div>
     </div>
   );
