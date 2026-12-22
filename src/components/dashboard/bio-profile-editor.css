@@ -1,0 +1,12 @@
+/* Let the anchored font list extend past the accordion's animated clips. */
+.bio-profile-editor:has(.bio-name-font-select [aria-expanded="true"]),
+.bio-profile-accordion:has(.bio-name-font-select [aria-expanded="true"]),
+.bio-profile-accordion > div:has(.bio-name-font-select [aria-expanded="true"]) > div,
+.bio-profile-accordion section:has(.bio-name-font-select [aria-expanded="true"]) {
+  overflow: visible;
+}
+
+.bio-profile-accordion > div:has(.bio-name-font-select [aria-expanded="true"]) {
+  position: relative;
+  z-index: 20;
+}

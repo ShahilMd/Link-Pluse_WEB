@@ -348,7 +348,7 @@ export function renderBioContent(page, { preview = false } = {}) {
   const header = page.header;
   const layout = !preview && ["classic", "hero", "banner", "cutout", "shape"].includes(header?.layout) ? header.layout : "";
   const banner = (preview ? header?.layout : layout) === "banner" && (preview ? previewMediaUrl(header?.banner_url) : safePublicUrl(header?.banner_url));
-  const font = ["geist", "manrope", "serif", "mono"].includes(header?.name_font) && header.name_font;
+  const font = ["geist", "manrope", "serif", "mono", "inter", "dm-sans", "fraunces", "plus-jakarta-sans", "sora", "space-grotesk", "playfair-display", "merriweather", "cormorant-garamond", "dm-serif-display", "libre-baskerville", "lora", "outfit", "poppins", "rubik", "space-mono", "bebas-neue", "oswald", "abril-fatface", "caveat", "lobster", "pacifico", "righteous", "comfortaa", "archivo-black", "josefin-sans", "playfair-display-sc", "ibm-plex-mono"].includes(header?.name_font) && header.name_font;
   const color = /^#[0-9a-f]{6}$/i.test(header?.name_color ?? "") ? header.name_color : "";
   const style = Object.entries(theme.css_variables)
     .map(([key, value]) => key + ":" + value)
