@@ -34,28 +34,28 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 
 const blockTypes = {
-  collection: { type: "collection", category: "layout", title: "Collection", icon: LayoutList, description: "Group related links" },
-  product: { type: "product", category: "links", title: "Product", icon: Link2, description: "Feature a product link" },
-  form: { type: "form", category: "engage", title: "Form", icon: TextIcon, description: "Collect email submissions" },
+  collection: { type: "collection", category: null, title: "Collection", icon: LayoutList, description: "Group related links" },
+  product: { type: "product", category: "commerce", title: "Product", icon: Link2, description: "Feature a product link" },
+  form: { type: "form", category: "contact", title: "Form", icon: TextIcon, description: "Collect email submissions" },
   smart_link_ref: {
     type: "smart_link_ref",
-    category: "links",
+    category: null,
     title: "Smart link",
     icon: Link2,
     description: "Use an existing smart link",
   },
-  link: { type: "link", category: "links", title: "Link", icon: Link2, description: "Share a destination" },
-  header: { type: "header", category: "layout", title: "Heading", icon: Type, description: "Organize sections" },
-  text: { type: "text", category: "layout", title: "Text", icon: TextIcon, description: "Tell your story" },
+  link: { type: "link", category: null, title: "Link", icon: Link2, description: "Share a destination" },
+  header: { type: "header", category: "text", title: "Heading", icon: Type, description: "Organize sections" },
+  text: { type: "text", category: "text", title: "Text", icon: TextIcon, description: "Tell your story" },
   image: { type: "image", category: "media", title: "Image", icon: ImageIcon, description: "Add visual content" },
   video_embed: { type: "video_embed", category: "media", title: "Video", icon: Video, description: "Feature a video" },
   social_icons: {
-    type: "social_icons", category: "engage",
+    type: "social_icons", category: "social",
     title: "Social icons",
     icon: Share2,
     description: "Show social profiles",
   },
-  divider: { type: "divider", category: "layout", title: "Divider", icon: Minus, description: "Separate content" },
+  divider: { type: "divider", category: "text", title: "Divider", icon: Minus, description: "Separate content" },
 } as const;
 
 function BlockFields({

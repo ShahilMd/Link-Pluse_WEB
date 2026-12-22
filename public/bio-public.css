@@ -120,3 +120,32 @@ body{margin:0;font-family:Geist,system-ui,sans-serif}
 .bio-signup label{display:grid;gap:.25rem}
 .bio-signup input,.bio-signup button{min-height:44px;padding:.5rem .75rem;border:1px solid currentColor;border-radius:8px;font:inherit;background:var(--lp-btn-bg);color:var(--lp-btn-text)}
 .bio-signup p:empty{display:none}
+
+.bio-profile h1[data-name-font="inter"]{font-family:"Inter",sans-serif}
+.bio-profile h1[data-name-font="dm-sans"]{font-family:"DM Sans",sans-serif}
+.bio-profile h1[data-name-font="fraunces"]{font-family:"Fraunces",serif}
+.bio-profile h1[data-name-font="plus-jakarta-sans"]{font-family:"Plus Jakarta Sans",sans-serif}
+.bio-profile h1[data-name-font="sora"]{font-family:"Sora",sans-serif}
+.bio-profile h1[data-name-font="space-grotesk"]{font-family:"Space Grotesk",sans-serif}
+.bio-profile h1[data-name-font="playfair-display"]{font-family:"Playfair Display",serif}
+.bio-profile h1[data-name-font="merriweather"]{font-family:"Merriweather",serif}
+.bio-profile h1[data-name-font="cormorant-garamond"]{font-family:"Cormorant Garamond",serif}
+.bio-profile h1[data-name-font="dm-serif-display"]{font-family:"DM Serif Display",serif}
+.bio-profile h1[data-name-font="libre-baskerville"]{font-family:"Libre Baskerville",serif}
+.bio-profile h1[data-name-font="lora"]{font-family:"Lora",serif}
+.bio-profile h1[data-name-font="outfit"]{font-family:"Outfit",sans-serif}
+.bio-profile h1[data-name-font="poppins"]{font-family:"Poppins",sans-serif}
+.bio-profile h1[data-name-font="rubik"]{font-family:"Rubik",sans-serif}
+.bio-profile h1[data-name-font="space-mono"]{font-family:"Space Mono",monospace}
+.bio-profile h1[data-name-font="bebas-neue"]{font-family:"Bebas Neue",sans-serif}
+.bio-profile h1[data-name-font="oswald"]{font-family:"Oswald",sans-serif}
+.bio-profile h1[data-name-font="abril-fatface"]{font-family:"Abril Fatface",serif}
+.bio-profile h1[data-name-font="caveat"]{font-family:"Caveat",cursive}
+.bio-profile h1[data-name-font="lobster"]{font-family:"Lobster",cursive}
+.bio-profile h1[data-name-font="pacifico"]{font-family:"Pacifico",cursive}
+.bio-profile h1[data-name-font="righteous"]{font-family:"Righteous",sans-serif}
+.bio-profile h1[data-name-font="comfortaa"]{font-family:"Comfortaa",sans-serif}
+.bio-profile h1[data-name-font="archivo-black"]{font-family:"Archivo Black",sans-serif}
+.bio-profile h1[data-name-font="josefin-sans"]{font-family:"Josefin Sans",sans-serif}
+.bio-profile h1[data-name-font="playfair-display-sc"]{font-family:"Playfair Display SC",serif}
+.bio-profile h1[data-name-font="ibm-plex-mono"]{font-family:"IBM Plex Mono",monospace}
