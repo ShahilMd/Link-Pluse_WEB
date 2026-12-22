@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
@@ -8,7 +9,7 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false, wat
 try {
   const { BIO_THEMES } = await vite.ssrLoadModule("/src/components/dashboard/bio-themes.ts");
   const { emptyBioDraft, newBioBlock, socialUrl } = await vite.ssrLoadModule("/src/components/dashboard/bio-model.ts");
-  const { resolvePreviewTheme, buildBioPreview, renderBioPreviewContent, BIO_PREVIEW_DOCUMENT } = await vite.ssrLoadModule("/src/components/dashboard/bio-preview-model.ts");
+  const { resolvePreviewTheme, buildBioPreview, renderBioPreviewContent } = await vite.ssrLoadModule("/src/components/dashboard/bio-preview-model.ts");
   const { BioPagePreview } = await vite.ssrLoadModule("/src/components/dashboard/BioPagePreview.tsx");
 
   assert.equal(socialUrl("instagram", " @creator "), "https://www.instagram.com/creator");
@@ -94,10 +95,13 @@ try {
   const customized = buildBioPreview({ ...draft, themeOverrides: { font: "sora", show_badge: true } }, BIO_THEMES[0], links, "pro");
   assert.equal(customized.theme.font, "sora");
   assert.equal(customized.show_badge, true);
+  const BIO_PREVIEW_DOCUMENT = readFileSync(new URL("../public/bio-preview.html", import.meta.url), "utf8");
   assert.match(BIO_PREVIEW_DOCUMENT, /default-src 'none'/);
   assert.match(BIO_PREVIEW_DOCUMENT, /href="\/bio-public.css"/);
   assert.doesNotMatch(BIO_PREVIEW_DOCUMENT, /<script/);
   const editor = renderToStaticMarkup(React.createElement(BioPagePreview, { draft, links, plan: "free" }));
+  assert.match(editor, /src="\/bio-preview.html"/);
+  assert.doesNotMatch(editor, /srcDoc=/i);
   assert.match(editor, /sandbox="allow-same-origin"/);
   assert.match(editor, /title="Mobile bio preview"/);
   assert.doesNotMatch(editor, /allow-scripts|allow-forms|allow-popups/);
