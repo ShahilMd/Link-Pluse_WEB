@@ -210,7 +210,7 @@ export function BioPageEditor({
             aria-controls="bio-editor-preview"
             onClick={() => setPreviewFocused((focused) => !focused)}
           >
-            <Smartphone /> {previewFocused ? "Back to editing" : "Focus preview"}
+            <Smartphone /> {previewFocused ? "Back to editing" : "Show live preview"}
           </Button>
           {status === "published" ? (
             <Button variant="outline" disabled={blocked || uploading} onClick={() => void onUnpublish()}>

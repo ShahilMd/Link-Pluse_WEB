@@ -1,6 +1,7 @@
 .bio-phone-preview {
   container-type: inline-size;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   width: 100%;
   max-width: var(--bio-phone-max, 23rem);
   aspect-ratio: 462 / 978;
@@ -56,7 +57,7 @@
   background: radial-gradient(ellipse at 50% 32%, var(--background), transparent 75%), var(--muted);
 }
 
-@container bio-workspace (min-width: 51rem) {
+@container bio-workspace (min-width: 46rem) {
   .bio-workspace-layout[data-preview-focused="false"] {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
