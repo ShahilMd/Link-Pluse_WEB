@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, CircleUserRound, Palette, Search } from "@/components/icons";
-import { Separator } from "@/components/ui/separator";
+import { CircleUserRound, Palette, Search, UsersRound } from "@/components/icons";
+import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
 import { checkUsername } from "@/lib/bio-client";
 import { toast } from "@/lib/toast";
 import type { BioDraft } from "./bio-model";
@@ -8,14 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import type { BioDraftEditorProps } from "./bio-editor-types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { BioMediaLibrary } from "./BioMediaLibrary";
 import { BioHeaderLayoutPicker } from "./BioHeaderLayoutPicker";
 import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
-import { bioNameFonts } from "./bio-name-style";
+import { BioNameFontPicker } from "./BioNameFontPicker";
 import type { BioNameStyle } from "./bio-name-style";
 import { BioSocialProfiles } from "./BioSocialProfiles";
+import "./bio-profile-editor.css";
 
 const avatarTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -79,7 +79,7 @@ export function BioProfileEditor({
     setPreview(file);
   }
   return (
-    <Card className="@container gap-0 overflow-hidden py-0 shadow-none">
+    <Card className="bio-profile-editor @container gap-0 overflow-hidden py-0 shadow-none">
       <CardHeader className="flex flex-row items-center gap-3 border-b border-border bg-muted/40 px-4 py-5 sm:px-6">
         <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
           <CircleUserRound size={21} aria-hidden="true" />
@@ -159,156 +159,157 @@ export function BioProfileEditor({
             placeholder="Tell your audience a little about yourself."
           />
         </div>
-        <Separator />
-        <BioSocialProfiles socials={draft.socials} onChange={onChange} />
-        <details className="group overflow-hidden rounded-xl border border-border">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-muted/35 px-4 py-3 text-sm font-semibold hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <Palette size={17} className="shrink-0 text-primary" aria-hidden="true" />
-            <span className="flex-1">Profile photo & styling</span>
-            <ChevronDown size={15} className="text-muted-foreground group-open:rotate-180" />
-          </summary>
-          <div className="space-y-4 border-t border-border p-4">
-            <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-3">
-              <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-accent font-semibold text-primary">
-                {avatarPreview ? (
-                  <img src={avatarPreview} alt="" className="size-full object-cover" />
-                ) : draft.display_name.trim() ? (
-                  draft.display_name.trim()[0].toUpperCase()
-                ) : (
-                  <CircleUserRound size={24} />
-                )}
-              </span>
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <label htmlFor="bio-avatar-file" className="text-sm font-semibold">Profile photo</label>
+        <BouncyAccordion
+          defaultValue="social"
+          classNames={{
+            root: "bio-profile-accordion overflow-hidden rounded-xl border border-border bg-background [&>div+div]:border-t [&>div+div]:border-border",
+            item: "bg-background",
+            trigger: "min-h-12 gap-3 rounded-lg px-3 hover:bg-muted/50 aria-expanded:bg-muted/35 focus-visible:outline-ring sm:px-4",
+            icon: "size-8 rounded-lg bg-primary/10 text-primary",
+            title: "text-sm font-semibold",
+            description: "text-foreground",
+          }}
+          items={[
+            {
+              id: "social",
+              title: "Social profiles",
+              icon: <UsersRound size={17} />,
+              description: <BioSocialProfiles socials={draft.socials} onChange={onChange} />,
+            },
+            {
+              id: "photo",
+              title: "Profile photo & styling",
+              icon: <Palette size={17} />,
+              description: (
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-3">
+                    <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-accent font-semibold text-primary">
+                      {avatarPreview ? (
+                        <img src={avatarPreview} alt="" className="size-full object-cover" />
+                      ) : draft.display_name.trim() ? (
+                        draft.display_name.trim()[0].toUpperCase()
+                      ) : (
+                        <CircleUserRound size={24} />
+                      )}
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label htmlFor="bio-avatar-file" className="text-sm font-semibold">Profile photo</label>
 
-                </div>
-                <Input
-                  id="bio-avatar-file"
-                  className="h-auto cursor-pointer py-1.5 file:mr-2 file:rounded file:bg-primary/10 file:px-2 file:text-primary"
-                  type="file"
-                  accept={avatarTypes.join(",")}
-                  aria-describedby="bio-avatar-file-note"
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    event.currentTarget.value = "";
-                    if (file) {
-                      previewImage(file, onAvatarPreviewChange);
-                    }
-                  }}
-                />
-                <p id="bio-avatar-file-note" className="text-xs leading-5 text-muted-foreground">
-                  Uploaded photos are applied when you save your bio.
-                </p>
-                {avatarPreview && (
-                  <Button type="button" size="sm" variant="ghost" onClick={() => onAvatarPreviewChange()}>
-                    Remove profile photo
-                  </Button>
-                )}
-              </div>
-            </div>
-            <BioMediaLibrary />
-            <BioHeaderLayoutPicker value={headerLayout} onChange={onHeaderLayoutChange} photo={avatarPreview} banner={bannerPreview} />
-            {headerLayout === "banner" && (
-              <div className="space-y-2.5 rounded-lg border border-border bg-muted/30 p-3">
-                <label htmlFor="bio-banner-file" className="block text-sm font-semibold">Banner background image</label>
-                {bannerPreview && <img src={bannerPreview} alt="Selected banner background" className="aspect-[4/1] w-full rounded-md object-cover" />}
-                <Input
-                  id="bio-banner-file"
-                  className="h-auto cursor-pointer py-1.5 file:mr-2 file:rounded file:bg-primary/10 file:px-2 file:text-primary"
-                  type="file"
-                  accept={avatarTypes.join(",")}
-                  aria-describedby="bio-banner-file-note"
-                  onChange={(event) => {
-                    const file = event.currentTarget.files?.[0];
-                    event.currentTarget.value = "";
-                    if (file) {
-                      previewImage(file, onBannerPreviewChange);
-                    }
-                  }}
-                />
-                <p id="bio-banner-file-note" className="text-xs leading-5 text-muted-foreground">
-                  Choose a JPG, PNG, or WebP up to 5 MB.
-                </p>
-                {bannerPreview && (
-                  <Button size="sm" variant="ghost" onClick={() => onBannerPreviewChange()}>
-                    Clear banner background
-                  </Button>
-                )}
-              </div>
-            )}
-            <div className="grid gap-4 rounded-lg border border-border p-3 @md:grid-cols-2">
-              <label className="grid content-start gap-2 text-sm font-medium">
-                Display name font
-                <NativeSelect
-                  value={nameStyle.font}
-                  onChange={(event) => {
-                    const font = bioNameFonts.find(({ id }) => id === event.target.value);
-                    if (font) {
-                      onNameStyleChange({ ...nameStyle, font: font.id });
-                    }
-                  }}
-                >
-                  {bioNameFonts.map(({ id, label }) => (
-                    <NativeSelectOption key={id} value={id}>{label}</NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </label>
-              <div className="grid content-start gap-2">
-                <label htmlFor="bio-name-color" className="text-sm font-medium">Display name color</label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Input
-                    id="bio-name-color"
-                    type="color"
-                    value={nameStyle.color ?? themeNameColor}
-                    onChange={(event) => onNameStyleChange({ ...nameStyle, color: event.target.value })}
-                    className="w-12 cursor-pointer px-1"
-                  />
-                  <span className="text-xs text-muted-foreground">{(nameStyle.color ?? themeNameColor).toUpperCase()}</span>
-                  {nameStyle.color && (
-                    <Button variant="ghost" size="sm" onClick={() => onNameStyleChange({ font: nameStyle.font })}>
-                      Reset
-                    </Button>
+                      </div>
+                      <Input
+                        id="bio-avatar-file"
+                        className="h-auto cursor-pointer py-1.5 file:mr-2 file:rounded file:bg-primary/10 file:px-2 file:text-primary"
+                        type="file"
+                        accept={avatarTypes.join(",")}
+                        aria-describedby="bio-avatar-file-note"
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          event.currentTarget.value = "";
+                          if (file) {
+                            previewImage(file, onAvatarPreviewChange);
+                          }
+                        }}
+                      />
+                      <p id="bio-avatar-file-note" className="text-xs leading-5 text-muted-foreground">
+                        Uploaded photos are applied when you save your bio.
+                      </p>
+                      {avatarPreview && (
+                        <Button type="button" size="sm" variant="ghost" onClick={() => onAvatarPreviewChange()}>
+                          Remove profile photo
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <BioMediaLibrary />
+                  <BioHeaderLayoutPicker value={headerLayout} onChange={onHeaderLayoutChange} photo={avatarPreview} banner={bannerPreview} />
+                  {headerLayout === "banner" && (
+                    <div className="space-y-2.5 rounded-lg border border-border bg-muted/30 p-3">
+                      <label htmlFor="bio-banner-file" className="block text-sm font-semibold">Banner background image</label>
+                      {bannerPreview && <img src={bannerPreview} alt="Selected banner background" className="aspect-[4/1] w-full rounded-md object-cover" />}
+                      <Input
+                        id="bio-banner-file"
+                        className="h-auto cursor-pointer py-1.5 file:mr-2 file:rounded file:bg-primary/10 file:px-2 file:text-primary"
+                        type="file"
+                        accept={avatarTypes.join(",")}
+                        aria-describedby="bio-banner-file-note"
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          event.currentTarget.value = "";
+                          if (file) {
+                            previewImage(file, onBannerPreviewChange);
+                          }
+                        }}
+                      />
+                      <p id="bio-banner-file-note" className="text-xs leading-5 text-muted-foreground">
+                        Choose a JPG, PNG, or WebP up to 5 MB.
+                      </p>
+                      {bannerPreview && (
+                        <Button size="sm" variant="ghost" onClick={() => onBannerPreviewChange()}>
+                          Clear banner background
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
-              </div>
-              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground @md:col-span-2">
+                  <div className="grid gap-4 rounded-lg border border-border p-3 @md:grid-cols-2">
+                    <BioNameFontPicker value={nameStyle.font} name={draft.display_name} onChange={(font) => onNameStyleChange({ ...nameStyle, font })} />
+                    <div className="grid content-start gap-2">
+                      <label htmlFor="bio-name-color" className="text-sm font-medium">Display name color</label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Input
+                          id="bio-name-color"
+                          type="color"
+                          value={nameStyle.color ?? themeNameColor}
+                          onChange={(event) => onNameStyleChange({ ...nameStyle, color: event.target.value })}
+                          className="w-12 cursor-pointer px-1"
+                        />
+                        <span className="text-xs text-muted-foreground">{(nameStyle.color ?? themeNameColor).toUpperCase()}</span>
+                        {nameStyle.color && (
+                          <Button variant="ghost" size="sm" onClick={() => onNameStyleChange({ font: nameStyle.font })}>
+                            Reset
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground @md:col-span-2">
 
-                Save changes to apply your name styling.
-              </p>
-            </div>
-          </div>
-        </details>
-        <details className="group overflow-hidden rounded-xl border border-border">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-muted/35 px-4 py-3 text-sm font-semibold hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-            <Search size={17} className="shrink-0 text-primary" aria-hidden="true" />
-            <span className="flex-1">Search appearance</span>
-            <span className="ml-auto text-xs font-normal text-muted-foreground">Optional</span>
-            <ChevronDown size={15} className="text-muted-foreground group-open:rotate-180" />
-          </summary>
-          <div className="space-y-3 border-t border-border p-4">
-            <label className="block text-xs font-semibold">
-              SEO title
-              <Input
-                className="mt-1.5"
-                value={draft.seo_title}
-                maxLength={70}
-                onChange={(event) => update("seo_title", event.target.value)}
-                placeholder="Your creator page"
-              />
-            </label>
-            <label className="block text-xs font-semibold">
-              SEO description
-              <Textarea
-                className="mt-1.5"
-                value={draft.seo_description}
-                maxLength={160}
-                onChange={(event) => update("seo_description", event.target.value)}
-                placeholder="A short search description"
-              />
-            </label>
-          </div>
-        </details>
+                      Save changes to apply your name styling.
+                    </p>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              id: "search",
+              title: "Search appearance",
+              icon: <Search size={17} />,
+              description: (
+                <div className="space-y-3">
+                  <label className="block text-xs font-semibold">
+                    SEO title
+                    <Input
+                      className="mt-1.5"
+                      value={draft.seo_title}
+                      maxLength={70}
+                      onChange={(event) => update("seo_title", event.target.value)}
+                      placeholder="Your creator page"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold">
+                    SEO description
+                    <Textarea
+                      className="mt-1.5"
+                      value={draft.seo_description}
+                      maxLength={160}
+                      onChange={(event) => update("seo_description", event.target.value)}
+                      placeholder="A short search description"
+                    />
+                  </label>
+                </div>
+              ),
+            },
+          ]}
+        />
       </CardContent>
     </Card>
   );
