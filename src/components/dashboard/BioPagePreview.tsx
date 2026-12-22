@@ -9,7 +9,6 @@ import type { BioHeaderLayout } from "./BioHeaderLayoutPicker";
 import { bioNameFonts } from "./bio-name-style";
 import type { BioNameStyle } from "./bio-name-style";
 import {
-  BIO_PREVIEW_DOCUMENT,
   buildBioPreview,
   renderBioPreviewContent,
 } from "./bio-preview-model";
@@ -93,7 +92,7 @@ function PreviewFrame({
       ref={frame}
       title="Mobile bio preview"
       sandbox="allow-same-origin"
-      srcDoc={BIO_PREVIEW_DOCUMENT}
+      src="/bio-preview.html"
       onLoad={syncContent}
       className="block h-full w-full border-0"
     />

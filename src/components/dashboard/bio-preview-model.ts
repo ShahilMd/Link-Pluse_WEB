@@ -130,10 +130,3 @@ export function buildBioPreview(
 
 export const renderBioPreviewContent = (page: BioPresentation) =>
   renderBioContent(page, { preview: true });
-
-// Same-origin stylesheet and local brand assets only. No scripts, embedded
-// frames, network connections, forms or third-party resources.
-export const BIO_PREVIEW_DOCUMENT =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'self\' \'unsafe-inline\'; font-src \'self\'; img-src \'self\' blob:; base-uri \'none\'; form-action \'none\'"><link rel="stylesheet" href="/bio-public.css">' +
-  '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style>' +
-  '<title>Bio page preview</title></head><body data-bio-preview-root></body></html>';
